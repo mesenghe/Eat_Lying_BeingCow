@@ -1,0 +1,107 @@
+#include "ELB_PlayerController.h"
+
+#include "Blueprint/AIBlueprintHelperLibrary.h"
+#include "ELB_RoomObject.h"
+#include "Engine/HitResult.h"
+#include "Engine/LocalPlayer.h"
+#include "GameFramework/Pawn.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "NavigationSystem.h"
+
+// 플레이 중 마우스 커서가 계속 보이게 한다.
+AELB_PlayerController::AELB_PlayerController()
+{
+	bShowMouseCursor = true;
+}
+
+// 커서가 클릭 중에도 사라지지 않게 입력 모드를 정하고 입력 매핑을 등록한다.
+void AELB_PlayerController::BeginPlay()
+{
+	Super::BeginPlay();
+
+	FInputModeGameAndUI InputMode;
+	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	InputMode.SetHideCursorDuringCapture(false);
+	SetInputMode(InputMode);
+
+	if (ClickMappingContext == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: ClickMappingContext가 지정되지 않았습니다."), *GetName());
+		return;
+	}
+
+	if (UEnhancedInputLocalPlayerSubsystem* InputSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+	{
+		InputSubsystem->AddMappingContext(ClickMappingContext, 0);
+	}
+}
+
+// 버튼을 누른 순간 한 번만 처리되도록 Started 이벤트에 클릭을 연결한다.
+void AELB_PlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+
+	if (ClickAction == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: ClickAction이 지정되지 않았습니다."), *GetName());
+		return;
+	}
+
+	if (UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(InputComponent))
+	{
+		EnhancedInput->BindAction(ClickAction, ETriggerEvent::Started, this, &AELB_PlayerController::HandleClick);
+	}
+}
+
+// 커서 아래 액터가 가구일 때만 이동 명령을 내린다. 이동 중 새 명령은 이전 목적지를 대체한다.
+void AELB_PlayerController::HandleClick()
+{
+	FHitResult HitResult;
+	if (!GetHitResultUnderCursor(ECC_Visibility, false, HitResult))
+	{
+		return;
+	}
+
+	const AELB_RoomObject* RoomObject = Cast<AELB_RoomObject>(HitResult.GetActor());
+	if (RoomObject == nullptr)
+	{
+		UE_LOG(LogTemp, Log, TEXT("%s: 클릭한 대상이 가구가 아니어서 무시합니다 (%s)."), *GetName(), *GetNameSafe(HitResult.GetActor()));
+		return;
+	}
+
+	// 길찾기 데이터가 없으면 이동 명령이 조용히 무시되므로 원인을 로그로 남긴다.
+	const UNavigationSystemV1* NavigationSystem = UNavigationSystemV1::GetCurrent(GetWorld());
+	if (NavigationSystem == nullptr || NavigationSystem->GetDefaultNavDataInstance() == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: 맵에 길찾기 데이터(RecastNavMesh)가 없어 %s(으)로 이동할 수 없습니다."), *GetName(), *RoomObject->GetName());
+		return;
+	}
+
+	const APawn* ControlledPawn = GetPawn();
+	if (ControlledPawn == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: 조종 중인 캐릭터가 없어 이동할 수 없습니다."), *GetName());
+		return;
+	}
+
+	// 출발점이나 도착점이 길찾기 영역 밖이면 이동 명령이 조용히 실패하므로 어느 쪽인지 로그로 남긴다.
+	const FVector StartLocation = ControlledPawn->GetActorLocation();
+	const FVector ArrivalLocation = RoomObject->GetArrivalLocation();
+	FNavLocation ProjectedLocation;
+	const bool bStartOnNavigation = NavigationSystem->ProjectPointToNavigation(StartLocation, ProjectedLocation);
+	const bool bArrivalOnNavigation = NavigationSystem->ProjectPointToNavigation(ArrivalLocation, ProjectedLocation);
+	if (!bStartOnNavigation || !bArrivalOnNavigation)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: 길찾기 영역 밖이라 이동할 수 없습니다. 출발점 %s (%s), 도착점 %s (%s)"),
+			*GetName(),
+			*StartLocation.ToCompactString(), bStartOnNavigation ? TEXT("영역 안") : TEXT("영역 밖"),
+			*ArrivalLocation.ToCompactString(), bArrivalOnNavigation ? TEXT("영역 안") : TEXT("영역 밖"));
+		return;
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("%s: %s의 도착 지점으로 이동합니다."), *GetName(), *RoomObject->GetName());
+	UAIBlueprintHelperLibrary::SimpleMoveToLocation(this, ArrivalLocation);
+}

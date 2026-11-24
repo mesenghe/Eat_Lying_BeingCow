@@ -6,7 +6,7 @@
 
 - 다른 문서는 이 정보를 다시 적지 않고 이 문서를 가리킵니다.
 - 범위가 바뀌는 task(새 게임 모드, 새 장르 요소, 플랫폼 추가·제외)를 시작하기 전에 `현재 범위`와 `범위 변경 기록`, 그리고 `Design/GDD.md`의 해당 절을 먼저 갱신합니다.
-- `(작성)` 표시가 남아 있으면 `Tools/Docs/check_docs.ps1`이 경고합니다.
+- 채우지 않은 항목 표시가 남아 있으면 `Tools/Docs/check_docs.ps1`이 경고합니다.
 
 <!-- 새 프로젝트 시작 시 아래 항목을 모두 채운다. -->
 
@@ -21,7 +21,7 @@
 | 엔진 설치 경로 | `C:\Program Files\Epic Games\UE_5.8` |
 | 프로젝트 루트 | `D:\UE_Project\Eat_Lying_BeingCow` |
 | `.uproject` 파일 | `Eat_Lying_BeingCow.uproject` |
-| 주요 맵 | 아직 없음. 첫 task에서 원룸 맵을 만들어 기록 (현재 기본 맵: 엔진 템플릿 `/Engine/Maps/Templates/OpenWorld`) |
+| 주요 맵 | `/Game/Maps/L_Room` (원룸, 에디터 시작 맵과 게임 기본 맵) |
 | 대상 플랫폼 | Windows |
 | 멀티플레이 | 없음 |
 | 형상관리 | Git + Git LFS, 기본 브랜치 `main`, 원격 없음 |

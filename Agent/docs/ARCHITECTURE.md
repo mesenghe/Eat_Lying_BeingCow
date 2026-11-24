@@ -33,6 +33,11 @@
 - C++ 파일 하나하나의 설명은 적지 않는다. 클래스 책임은 각 헤더 상단 주석(docs/STYLEGUIDE.md)에 둔다.
 -->
 
+- `Source/Eat_Lying_BeingCow/`: 게임 모듈 C++. 플레이어 조작과 원룸 오브젝트의 공통 동작 (예: `ELB_PlayerController`, `ELB_RoomObject`)
+- `Content/Maps/`: 레벨 (예: `L_Room`)
+- `Content/Blueprints/`: C++ 클래스를 상속한 Blueprint와 게임 모드, 캐릭터 (예: `BP_ELB_GameMode`, `BP_Table`)
+- `Content/Input/`: Enhanced Input 액션과 매핑 컨텍스트 (예: `IA_Click`, `IMC_Default`)
+
 
 ## 권장 파일 배치
 
