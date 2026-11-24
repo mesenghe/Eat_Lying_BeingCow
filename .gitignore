@@ -1,0 +1,35 @@
+# Unreal 생성 폴더 (패키징 결과물은 Saved/Packages에 생성됨)
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# 플러그인 생성 폴더
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# Visual Studio / Rider / VS Code 생성 파일
+.vs/
+.idea/
+.vscode/
+*.sln
+*.slnx
+*.suo
+*.user
+*.VC.db
+*.opendb
+*.code-workspace
+
+# 개인 에이전트 설정
+.claude/settings.local.json
+
+# 비밀값
+.env
+.env.*
+*.pem
+*.key
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
