@@ -107,8 +107,8 @@ else {
                 $cells = Split-Row $row
                 $step = if ($stepCol -ge 0 -and $stepCol -lt $cells.Count) { $cells[$stepCol] } else { '?' }
                 $status = if ($statusCol -lt $cells.Count) { $cells[$statusCol] } else { '' }
-                if (@('예정', '진행중', '완료') -notcontains $status) {
-                    Write-CheckError "PLANS $step : 상태 값 '$status' 은(는) 예정/진행중/완료가 아닙니다."
+                if (@('예정', '진행중', '확인대기', '완료') -notcontains $status) {
+                    Write-CheckError "PLANS $step : 상태 값 '$status' 은(는) 예정/진행중/확인대기/완료가 아닙니다."
                 }
                 if ($status -eq '진행중') {
                     $inProgress.Add($step)

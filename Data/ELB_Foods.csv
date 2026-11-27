@@ -1,0 +1,28 @@
+---,DisplayName,Tags,BaseScore
+Milk,"Milk","(Dairy)",10
+Yogurt,"Yogurt","(Dairy)",10
+IceCream,"Ice Cream","(Dairy)",10
+Bibimbap,"Bibimbap","(Korea)",10
+Tteokbokki,"Tteokbokki","(Korea)",10
+KimchiStew,"Kimchi Stew","(Korea)",10
+Jjajangmyeon,"Jjajangmyeon","(Korea,China)",10
+Sushi,"Sushi","(Japan)",10
+Ramen,"Ramen","(Japan)",10
+Onigiri,"Onigiri","(Japan)",10
+JapaneseCurry,"Japanese Curry","(Japan,India)",10
+HotDog,"Hot Dog","(USA)",10
+FriedChicken,"Fried Chicken","(USA)",10
+Pancakes,"Pancakes","(USA)",10
+CaliforniaRoll,"California Roll","(USA,Japan)",10
+FishAndChips,"Fish and Chips","(UK)",10
+BlackTea,"Black Tea","(UK)",10
+Scone,"Scone","(UK,Dairy)",10
+Curry,"Curry","(India)",10
+Naan,"Naan","(India)",10
+Lassi,"Lassi","(India,Dairy)",10
+Malatang,"Malatang","(China)",10
+DimSum,"Dim Sum","(China)",10
+Guobaorou,"Guobaorou","(China)",10
+Pasta,"Pasta","(Italy)",10
+Risotto,"Risotto","(Italy)",10
+Pizza,"Pizza","(Italy,Dairy)",10

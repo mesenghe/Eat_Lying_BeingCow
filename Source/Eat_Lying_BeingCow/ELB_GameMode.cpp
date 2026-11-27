@@ -1,0 +1,402 @@
+#include "ELB_GameMode.h"
+
+#include "ELB_DiningTable.h"
+#include "Engine/DataTable.h"
+#include "Engine/Engine.h"
+#include "EngineUtils.h"
+
+namespace
+{
+	// 화면 임시 텍스트를 매 프레임 같은 줄에 덮어쓰기 위한 고유 키.
+	constexpr uint64 MealStatusMessageKey = 0xE1B0001;
+
+	// 로그용 한국어 끼니 이름과 화면 임시 텍스트용 영어 끼니 이름. 엔진 디버그 글꼴은 한글을 표시하지 못한다.
+	const TCHAR* const MealNamesKorean[] = { TEXT("아침"), TEXT("점심"), TEXT("저녁") };
+	const TCHAR* const MealNamesEnglish[] = { TEXT("Breakfast"), TEXT("Lunch"), TEXT("Dinner") };
+
+	// 계열 이름을 로그·화면용 문자열로 바꾼다. enum에 적은 이름(Korea 등)을 그대로 쓴다.
+	FString GetCategoryName(EELB_CowCategory Category)
+	{
+		return StaticEnum<EELB_CowCategory>()->GetNameStringByValue(static_cast<int64>(Category));
+	}
+}
+
+// 끼니 타이머가 매 프레임 흘러야 하므로 Tick을 켠다. 배율 구간은 GDD의 시작값이다.
+AELB_GameMode::AELB_GameMode()
+{
+	PrimaryActorTick.bCanEverTick = true;
+
+	LieDownTiers.Add(FELB_LieDownTier(2.0f, 2.0f));
+	LieDownTiers.Add(FELB_LieDownTier(5.0f, 1.5f));
+	LieDownTiers.Add(FELB_LieDownTier(10.0f, 1.0f));
+}
+
+// 데이터 테이블과 맵의 식탁이 모두 준비되어야 끼니를 진행할 수 있다.
+void AELB_GameMode::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (!ValidateDataTables())
+	{
+		return;
+	}
+
+	for (TActorIterator<AELB_DiningTable> It(GetWorld()); It; ++It)
+	{
+		if (DiningTable == nullptr)
+		{
+			DiningTable = *It;
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("%s: 식탁이 여러 개입니다. %s만 사용합니다."), *GetName(), *DiningTable->GetName());
+			break;
+		}
+	}
+
+	if (DiningTable == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: 맵에 ELB_DiningTable을 부모로 하는 식탁이 없어 끼니를 시작할 수 없습니다."), *GetName());
+		return;
+	}
+
+	StartMeal(0);
+}
+
+// 테이블 지정 누락이나 다른 행 구조의 테이블을 잘못 고른 경우를 시작할 때 바로 알린다.
+bool AELB_GameMode::ValidateDataTables() const
+{
+	if (FoodTable == nullptr || FoodTable->GetRowStruct() != FELB_FoodRow::StaticStruct())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: Food Table이 비어 있거나 행 구조가 ELB_FoodRow가 아니어서 끼니를 시작할 수 없습니다."), *GetName());
+		return false;
+	}
+
+	if (CowTable == nullptr || CowTable->GetRowStruct() != FELB_CowRow::StaticStruct())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: Cow Table이 비어 있거나 행 구조가 ELB_CowRow가 아니어서 끼니를 시작할 수 없습니다."), *GetName());
+		return false;
+	}
+
+	return true;
+}
+
+// 단계마다 제한 시간이 지나면 다음 단계로 넘긴다.
+void AELB_GameMode::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	if (Phase != EMealPhase::Finished)
+	{
+		PhaseElapsedSeconds += DeltaSeconds;
+	}
+
+	switch (Phase)
+	{
+	case EMealPhase::Table:
+		if (PhaseElapsedSeconds >= TableTimeLimit)
+		{
+			EatRemainingFoodsAtRandom();
+		}
+		break;
+
+	case EMealPhase::AfterMeal:
+		if (PhaseElapsedSeconds >= AfterMealTimeLimit)
+		{
+			FinishMeal(HoldOutMultiplier, true);
+		}
+		break;
+
+	case EMealPhase::Lying:
+		if (PhaseElapsedSeconds >= LyingFastForwardTime)
+		{
+			StartMeal(MealIndex + 1);
+		}
+		break;
+
+	case EMealPhase::Finished:
+		break;
+	}
+
+	ShowDebugStatus();
+}
+
+// 다른 식탁이나 이미 먹은 자리, 식탁 단계가 아닐 때의 클릭은 무시한다.
+bool AELB_GameMode::TryEatFood(AELB_DiningTable& Table, int32 SlotIndex)
+{
+	if (Phase != EMealPhase::Table || &Table != DiningTable || !Table.IsFoodServed(SlotIndex))
+	{
+		return false;
+	}
+
+	EatFood(SlotIndex, false);
+	return true;
+}
+
+// 걷는 시간이 불리하지 않도록 클릭한 순간의 경과 시간으로 배율을 확정한다.
+bool AELB_GameMode::TryLieDown()
+{
+	if (Phase != EMealPhase::AfterMeal)
+	{
+		return false;
+	}
+
+	FinishMeal(ELB_CowJudge::GetLieDownMultiplier(LieDownTiers, HoldOutMultiplier, PhaseElapsedSeconds), false);
+	return true;
+}
+
+// 끼니 번호를 바꾸고 음식을 새로 뽑아 올린다. 9끼가 지나면 식탁을 비우고 판정한다.
+void AELB_GameMode::StartMeal(int32 NewMealIndex)
+{
+	MealIndex = NewMealIndex;
+	PhaseElapsedSeconds = 0.0f;
+	EatenFoodRowNames.Reset();
+
+	if (MealIndex >= DayCount * MealsPerDay)
+	{
+		Phase = EMealPhase::Finished;
+		ServedFoodRowNames.Reset();
+		DiningTable->ClearAllFoods();
+		JudgeFinalResult();
+		return;
+	}
+
+	Phase = EMealPhase::Table;
+	PickFoodsForMeal();
+	DiningTable->ServeAllFoods();
+
+	TArray<FString> FoodNames;
+	for (const FName FoodRowName : ServedFoodRowNames)
+	{
+		FoodNames.Add(GetFoodDisplayName(FoodRowName));
+	}
+	UE_LOG(LogTemp, Log, TEXT("%s: [%s] 끼니를 시작합니다. 음식: %s"), *GetName(), *GetMealLabel(), *FString::Join(FoodNames, TEXT(", ")));
+}
+
+// 전체 음식 목록을 앞에서부터 섞어 자리 수만큼 고른다(부분 피셔-예이츠). 한 끼니 안에서는 겹치지 않는다.
+void AELB_GameMode::PickFoodsForMeal()
+{
+	TArray<FName> AllFoodRowNames = FoodTable->GetRowNames();
+	const int32 PickCount = FMath::Min(DiningTable->GetFoodSlotCount(), AllFoodRowNames.Num());
+	if (PickCount < DiningTable->GetFoodSlotCount())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: 음식 데이터가 %d개뿐이라 식탁 자리를 다 채울 수 없습니다."), *GetName(), AllFoodRowNames.Num());
+	}
+
+	for (int32 Index = 0; Index < PickCount; ++Index)
+	{
+		AllFoodRowNames.Swap(Index, FMath::RandRange(Index, AllFoodRowNames.Num() - 1));
+	}
+
+	ServedFoodRowNames.Reset();
+	ServedFoodRowNames.Append(AllFoodRowNames.GetData(), PickCount);
+}
+
+// 두 번째 음식을 먹은 순간부터 식후 타이머를 센다.
+void AELB_GameMode::EatFood(int32 SlotIndex, bool bEatenAutomatically)
+{
+	if (!ServedFoodRowNames.IsValidIndex(SlotIndex))
+	{
+		return;
+	}
+
+	const FName FoodRowName = ServedFoodRowNames[SlotIndex];
+	EatenFoodRowNames.Add(FoodRowName);
+	DiningTable->RemoveFood(SlotIndex);
+
+	UE_LOG(LogTemp, Log, TEXT("%s: [%s] %s을(를) 먹었습니다%s (%d/%d)"),
+		*GetName(), *GetMealLabel(), *GetFoodDisplayName(FoodRowName), bEatenAutomatically ? TEXT(" (시간 초과로 자동)") : TEXT(""),
+		EatenFoodRowNames.Num(), FoodsPerMeal);
+
+	if (EatenFoodRowNames.Num() >= FoodsPerMeal)
+	{
+		Phase = EMealPhase::AfterMeal;
+		PhaseElapsedSeconds = 0.0f;
+	}
+}
+
+// 남은 음식 중에서 무작위로 골라 2개를 채운다.
+void AELB_GameMode::EatRemainingFoodsAtRandom()
+{
+	while (Phase == EMealPhase::Table)
+	{
+		const TArray<int32> ServedIndices = DiningTable->GetServedFoodSlotIndices();
+		if (ServedIndices.IsEmpty())
+		{
+			// 음식 자리가 모자라 2개를 채울 수 없으면 먹은 만큼으로 식후 단계에 들어간다.
+			UE_LOG(LogTemp, Warning, TEXT("%s: [%s] 남은 음식이 없어 %d개만 먹고 넘어갑니다."), *GetName(), *GetMealLabel(), EatenFoodRowNames.Num());
+			Phase = EMealPhase::AfterMeal;
+			PhaseElapsedSeconds = 0.0f;
+			return;
+		}
+
+		EatFood(ServedIndices[FMath::RandRange(0, ServedIndices.Num() - 1)], true);
+	}
+}
+
+// 배율이 확정된 순간에 그 끼니 음식 전체의 점수를 쌓는다. 버팀이면 누움 없이 바로 다음 끼니로 간다.
+void AELB_GameMode::FinishMeal(float Multiplier, bool bHeldOut)
+{
+	FELB_CategoryScores MealScores;
+	TArray<FString> FoodNames;
+	for (const FName FoodRowName : EatenFoodRowNames)
+	{
+		FoodNames.Add(GetFoodDisplayName(FoodRowName));
+		if (const FELB_FoodRow* Food = FindFood(FoodRowName))
+		{
+			ELB_CowJudge::AddFoodScore(MealScores, Food->Tags, Food->BaseScore, Multiplier);
+		}
+	}
+
+	for (const TPair<EELB_CowCategory, float>& MealScore : MealScores)
+	{
+		CategoryScores.FindOrAdd(MealScore.Key) += MealScore.Value;
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("%s: [%s] 끼니 종료. 먹은 음식: %s / %s x%.1f (식후 %.1f초) / 획득 점수: %s"),
+		*GetName(), *GetMealLabel(), *FString::Join(FoodNames, TEXT(", ")),
+		bHeldOut ? TEXT("버팀") : TEXT("눕기 배율"), Multiplier, PhaseElapsedSeconds,
+		*FormatCategoryScores(MealScores, false));
+
+	if (bHeldOut)
+	{
+		StartMeal(MealIndex + 1);
+		return;
+	}
+
+	Phase = EMealPhase::Lying;
+	PhaseElapsedSeconds = 0.0f;
+}
+
+// 판정 기준값은 Blueprint에서 조정한 값을 쓴다.
+void AELB_GameMode::JudgeFinalResult()
+{
+	FELB_JudgeThresholds Thresholds;
+	Thresholds.HalfCowMinPower = HalfCowMinPower;
+	Thresholds.CowMinPower = CowMinPower;
+	FinalResult = ELB_CowJudge::Judge(CategoryScores, Thresholds);
+
+	UE_LOG(LogTemp, Log, TEXT("%s: %d끼가 모두 끝났습니다. 계열 점수: %s"),
+		*GetName(), DayCount * MealsPerDay, *FormatCategoryScores(CategoryScores, true));
+	UE_LOG(LogTemp, Log, TEXT("%s: 판정 결과: %s / 소력 %.1f / 1위 계열 %s / 순도 %.0f%%"),
+		*GetName(), *GetResultDisplayName(), FinalResult.CowPower, *GetCategoryName(FinalResult.TopCategory), FinalResult.PurityPercent);
+}
+
+// 행 구조는 시작할 때 확인했으므로 행 이름으로 바로 찾는다.
+const FELB_FoodRow* AELB_GameMode::FindFood(FName FoodRowName) const
+{
+	return FoodTable != nullptr ? FoodTable->FindRow<FELB_FoodRow>(FoodRowName, TEXT("AELB_GameMode::FindFood"), false) : nullptr;
+}
+
+// 데이터에 이름이 비어 있으면 행 이름으로 대신한다.
+FString AELB_GameMode::GetFoodDisplayName(FName FoodRowName) const
+{
+	const FELB_FoodRow* Food = FindFood(FoodRowName);
+	return Food != nullptr && !Food->DisplayName.IsEmpty() ? Food->DisplayName.ToString() : FoodRowName.ToString();
+}
+
+// 소가 된 경우에는 소 데이터에서 1위 계열의 소를 찾아 이름과 나라를 쓴다.
+FString AELB_GameMode::GetResultDisplayName() const
+{
+	switch (FinalResult.Outcome)
+	{
+	case EELB_JudgeOutcome::Human:
+		return TEXT("Still human");
+
+	case EELB_JudgeOutcome::HalfCow:
+		return TEXT("Half cow");
+
+	case EELB_JudgeOutcome::Cow:
+		break;
+	}
+
+	if (CowTable != nullptr)
+	{
+		for (const TPair<FName, uint8*>& RowPair : CowTable->GetRowMap())
+		{
+			const FELB_CowRow* Cow = reinterpret_cast<const FELB_CowRow*>(RowPair.Value);
+			if (Cow != nullptr && Cow->Category == FinalResult.TopCategory)
+			{
+				return FString::Printf(TEXT("%s (%s)"), *Cow->CowName.ToString(), *Cow->Country.ToString());
+			}
+		}
+	}
+
+	return FString::Printf(TEXT("Cow of %s (no cow data)"), *GetCategoryName(FinalResult.TopCategory));
+}
+
+// 계열 목록 순서대로 적어 로그를 읽기 쉽게 한다.
+FString AELB_GameMode::FormatCategoryScores(const FELB_CategoryScores& Scores, bool bIncludeZero)
+{
+	TArray<FString> Parts;
+	for (const EELB_CowCategory Category : TEnumRange<EELB_CowCategory>())
+	{
+		const float Score = Scores.FindRef(Category);
+		if (bIncludeZero || Score > 0.0f)
+		{
+			Parts.Add(FString::Printf(TEXT("%s %.1f"), *GetCategoryName(Category), Score));
+		}
+	}
+	return Parts.IsEmpty() ? TEXT("없음") : FString::Join(Parts, TEXT(", "));
+}
+
+// 끼니 번호를 "N일차 아침/점심/저녁"으로 바꾼다.
+FString AELB_GameMode::GetMealLabel() const
+{
+	return FString::Printf(TEXT("%d일차 %s"), MealIndex / MealsPerDay + 1, MealNamesKorean[MealIndex % MealsPerDay]);
+}
+
+// 정식 HUD가 생기기 전까지 쓰는 임시 표시. 플레이 중에는 계열 정보를 보여 주지 않는다(GDD 진행 피드백 규칙).
+void AELB_GameMode::ShowDebugStatus() const
+{
+	if (GEngine == nullptr)
+	{
+		return;
+	}
+
+	const int32 TotalMealCount = DayCount * MealsPerDay;
+	TArray<FString> Lines;
+
+	if (Phase == EMealPhase::Finished)
+	{
+		Lines.Add(FString::Printf(TEXT("Meals %d / %d - All meals finished"), TotalMealCount, TotalMealCount));
+		Lines.Add(FString::Printf(TEXT("Result: %s"), *GetResultDisplayName()));
+		Lines.Add(FString::Printf(TEXT("Cow power %.1f, purity %.0f%%"), FinalResult.CowPower, FinalResult.PurityPercent));
+	}
+	else
+	{
+		Lines.Add(FString::Printf(TEXT("Day %d / %d - %s (meal %d / %d)"),
+			MealIndex / MealsPerDay + 1, DayCount, MealNamesEnglish[MealIndex % MealsPerDay], MealIndex + 1, TotalMealCount));
+
+		switch (Phase)
+		{
+		case EMealPhase::Table:
+			Lines.Add(FString::Printf(TEXT("Table: eaten %d / %d, %.1fs left"),
+				EatenFoodRowNames.Num(), FoodsPerMeal, FMath::Max(0.0f, TableTimeLimit - PhaseElapsedSeconds)));
+			break;
+
+		case EMealPhase::AfterMeal:
+			Lines.Add(FString::Printf(TEXT("After meal: %.1fs, lie down now = x%.1f, hold-out in %.1fs"),
+				PhaseElapsedSeconds, ELB_CowJudge::GetLieDownMultiplier(LieDownTiers, HoldOutMultiplier, PhaseElapsedSeconds),
+				FMath::Max(0.0f, AfterMealTimeLimit - PhaseElapsedSeconds)));
+			break;
+
+		case EMealPhase::Lying:
+			Lines.Add(FString::Printf(TEXT("Lying: next meal in %.1fs"), FMath::Max(0.0f, LyingFastForwardTime - PhaseElapsedSeconds)));
+			break;
+
+		case EMealPhase::Finished:
+			break;
+		}
+
+		// 음식 메시가 생기기 전까지 모양 이름으로 어느 자리가 어떤 음식인지 알려 준다.
+		for (int32 SlotIndex = 0; SlotIndex < ServedFoodRowNames.Num(); ++SlotIndex)
+		{
+			Lines.Add(FString::Printf(TEXT("  %s: %s%s"),
+				*DiningTable->GetFoodSlotShapeName(SlotIndex), *GetFoodDisplayName(ServedFoodRowNames[SlotIndex]),
+				DiningTable->IsFoodServed(SlotIndex) ? TEXT("") : TEXT(" (eaten)")));
+		}
+	}
+
+	GEngine->AddOnScreenDebugMessage(MealStatusMessageKey, 1.0f, FColor::White, FString::Join(Lines, TEXT("\n")), true, FVector2D(1.5f, 1.5f));
+}

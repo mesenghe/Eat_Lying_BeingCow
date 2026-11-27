@@ -1,15 +1,47 @@
 #include "ELB_PlayerController.h"
 
 #include "Blueprint/AIBlueprintHelperLibrary.h"
+#include "ELB_DiningTable.h"
+#include "ELB_GameMode.h"
 #include "ELB_RoomObject.h"
 #include "Engine/HitResult.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "NavigationSystem.h"
+
+namespace
+{
+	// 클릭한 가구와 부위를 게임 모드에 전달한다. 지금 먹을 수 있는지, 누울 수 있는지는 게임 모드가 판단한다.
+	void ReportClickToGameMode(const UWorld* World, AELB_RoomObject& RoomObject, const FHitResult& HitResult)
+	{
+		AELB_GameMode* GameMode = World != nullptr ? World->GetAuthGameMode<AELB_GameMode>() : nullptr;
+		if (GameMode == nullptr)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("게임 모드가 ELB_GameMode를 부모로 하지 않아 먹기·눕기를 처리할 수 없습니다."));
+			return;
+		}
+
+		if (AELB_DiningTable* DiningTable = Cast<AELB_DiningTable>(&RoomObject))
+		{
+			const int32 FoodSlotIndex = DiningTable->FindFoodSlotIndex(HitResult.GetComponent());
+			if (FoodSlotIndex != INDEX_NONE)
+			{
+				GameMode->TryEatFood(*DiningTable, FoodSlotIndex);
+			}
+			return;
+		}
+
+		if (RoomObject.CanLieDown())
+		{
+			GameMode->TryLieDown();
+		}
+	}
+}
 
 // 플레이 중 마우스 커서가 계속 보이게 한다.
 AELB_PlayerController::AELB_PlayerController()
@@ -56,7 +88,7 @@ void AELB_PlayerController::SetupInputComponent()
 	}
 }
 
-// 커서 아래 액터가 가구일 때만 이동 명령을 내린다. 이동 중 새 명령은 이전 목적지를 대체한다.
+// 커서 아래 액터가 가구일 때만 먹기·눕기를 게임 모드에 알리고 이동 명령을 내린다. 이동 중 새 명령은 이전 목적지를 대체한다.
 void AELB_PlayerController::HandleClick()
 {
 	FHitResult HitResult;
@@ -65,12 +97,15 @@ void AELB_PlayerController::HandleClick()
 		return;
 	}
 
-	const AELB_RoomObject* RoomObject = Cast<AELB_RoomObject>(HitResult.GetActor());
+	AELB_RoomObject* RoomObject = Cast<AELB_RoomObject>(HitResult.GetActor());
 	if (RoomObject == nullptr)
 	{
 		UE_LOG(LogTemp, Log, TEXT("%s: 클릭한 대상이 가구가 아니어서 무시합니다 (%s)."), *GetName(), *GetNameSafe(HitResult.GetActor()));
 		return;
 	}
+
+	// 먹기와 눕기는 클릭한 순간에 확정되므로, 이동 가능 여부와 상관없이 먼저 알린다.
+	ReportClickToGameMode(GetWorld(), *RoomObject, HitResult);
 
 	// 길찾기 데이터가 없으면 이동 명령이 조용히 무시되므로 원인을 로그로 남긴다.
 	const UNavigationSystemV1* NavigationSystem = UNavigationSystemV1::GetCurrent(GetWorld());

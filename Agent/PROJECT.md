@@ -24,7 +24,7 @@
 | 주요 맵 | `/Game/Maps/L_Room` (원룸, 에디터 시작 맵과 게임 기본 맵) |
 | 대상 플랫폼 | Windows |
 | 멀티플레이 | 없음 |
-| 형상관리 | Git + Git LFS, 기본 브랜치 `main`, 원격 없음 |
+| 형상관리 | Git + Git LFS, 기본 브랜치 `main`, 원격 없음. `.uasset`·`.umap`은 lockable이지만 저장소 로컬 설정 `lfs.setlockablereadonly=false`로 읽기 전용 전환을 끔(켜져 있으면 에디터 저장 때 Check Out 창이 뜸) |
 | C++ 클래스 접두어 | `ELB_` |
 | 적용한 에이전트 템플릿 버전 | 1.0.0 |
 

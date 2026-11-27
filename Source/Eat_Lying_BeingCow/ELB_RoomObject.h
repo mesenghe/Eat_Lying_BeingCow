@@ -1,4 +1,4 @@
-// 원룸의 클릭 가능한 가구(식탁, 침대, 소파)가 공통으로 갖는 외형과 캐릭터 도착 지점을 책임진다.
+// 원룸의 클릭 가능한 가구(식탁, 침대, 소파)가 공통으로 갖는 외형, 캐릭터 도착 지점, 누울 수 있는 가구인지 여부를 책임진다.
 
 #pragma once
 
@@ -23,7 +23,14 @@ public:
 	// 이 가구를 클릭했을 때 캐릭터가 걸어갈 월드 위치를 돌려준다.
 	FVector GetArrivalLocation() const;
 
+	// 침대·소파처럼 클릭하면 눕기로 처리되는 가구인지 돌려준다.
+	bool CanLieDown() const { return bCanLieDown; }
+
 private:
+	// 켜 두면 이 가구를 클릭할 때 눕기로 처리한다. 침대·소파 Blueprint의 Class Defaults에서 켠다.
+	UPROPERTY(EditDefaultsOnly, Category = "Room Object")
+	bool bCanLieDown = false;
+
 	// 메시와 도착 지점을 따로 옮길 수 있게 묶어 주는 기준 컴포넌트.
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<USceneComponent> RootScene;
