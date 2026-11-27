@@ -7,6 +7,8 @@
 #include "Engine/GameInstance.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "TimerManager.h"
+#include "UnrealClient.h"
 #include "UI/ELB_HUD.h"
 #include "Engine/DataTable.h"
 #include "Engine/Engine.h"
@@ -14,6 +16,12 @@
 
 namespace
 {
+#if !UE_BUILD_SHIPPING
+	// 확인용 설정: N이면 N번째 끼니가 시작될 때 게임 화면 스크린샷을 Saved/Screenshots에 남긴다.
+	TAutoConsoleVariable<int32> CVarShotAtMeal(TEXT("ELB.ShotAtMeal"), 0,
+		TEXT("확인용: N이면 N번째 끼니가 시작될 때 게임 화면(UI 포함) 스크린샷을 남긴다."));
+#endif
+
 	// 로그용 한국어 끼니 이름. 화면의 끼니 이름은 플레이 HUD가 문구 테이블에서 가져온다.
 	const TCHAR* const MealNamesKorean[] = { TEXT("아침"), TEXT("점심"), TEXT("저녁") };
 
@@ -408,6 +416,15 @@ void AELB_GameMode::StartMeal(int32 NewMealIndex)
 	}
 	UE_LOG(LogTemp, Log, TEXT("%s: [%s] 끼니를 시작합니다. 음식: %s%s"), *GetName(), *GetMealLabel(), *FString::Join(FoodNames, TEXT(", ")),
 		GuaranteedMeals.IsValidIndex(MealIndex) && GuaranteedMeals[MealIndex] ? TEXT(" (목표 계열 보장)") : TEXT(""));
+
+#if !UE_BUILD_SHIPPING
+	// 확인용: 정한 끼니가 시작되면 플레이 HUD가 그려진 뒤 엔진이 게임 화면(UI 포함)만 스크린샷으로 남긴다.
+	if (CVarShotAtMeal.GetValueOnGameThread() == MealIndex + 1)
+	{
+		FTimerHandle ShotTimer;
+		GetWorldTimerManager().SetTimer(ShotTimer, FTimerDelegate::CreateLambda([]() { FScreenshotRequest::RequestScreenshot(true); }), 0.3f, false);
+	}
+#endif
 }
 
 // 한 끼니 안에서는 겹치지 않게 고른다. 어느 음식이 보장 음식인지는 화면에 드러내지 않는다.
