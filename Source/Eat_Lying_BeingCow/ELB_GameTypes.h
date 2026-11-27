@@ -1,4 +1,4 @@
-// 게임 전체가 함께 쓰는 데이터 형식(소 계열 목록, 음식·소 데이터 테이블의 행 구조, 눕기 배율 구간)을 정의한다.
+// 게임 전체가 함께 쓰는 데이터 형식(소 계열 목록, 음식·소·별자리·설날 데이터 테이블의 행 구조, 프로필, 눕기 배율·나이 구간)을 정의한다.
 
 #pragma once
 
@@ -85,4 +85,149 @@ struct FELB_LieDownTier
 	// 이 구간에 누웠을 때 확정되는 배율.
 	UPROPERTY(EditAnywhere, Category = "Meal")
 	float Multiplier = 1.0f;
+};
+
+// 별자리 12개. 경계 날짜는 DT_Zodiacs에 둔다.
+UENUM(BlueprintType)
+enum class EELB_ZodiacSign : uint8
+{
+	Aries,
+	Taurus,
+	Gemini,
+	Cancer,
+	Leo,
+	Virgo,
+	Libra,
+	Scorpio,
+	Sagittarius,
+	Capricorn,
+	Aquarius,
+	Pisces
+};
+
+// 띠 12개. 쥐띠부터 12년마다 돈다.
+UENUM(BlueprintType)
+enum class EELB_ChineseZodiac : uint8
+{
+	Rat,
+	Ox,
+	Tiger,
+	Rabbit,
+	Dragon,
+	Snake,
+	Horse,
+	Goat,
+	Monkey,
+	Rooster,
+	Dog,
+	Pig
+};
+
+// 띠가 바뀌는 날의 기준.
+UENUM(BlueprintType)
+enum class EELB_ZodiacYearBasis : uint8
+{
+	SolarYear,		// 양력 1월 1일부터 새 띠
+	LunarNewYear	// 그해 음력 설날부터 새 띠
+};
+
+// 성별. 결과 이름과 연출에만 쓰고 저장하지 않는다(GDD 7번).
+UENUM(BlueprintType)
+enum class EELB_Gender : uint8
+{
+	Female,
+	Male
+};
+
+// 별자리 데이터 테이블(DT_Zodiacs)의 한 행. 시작 날짜부터 다음 별자리 시작 전날까지가 이 별자리다.
+USTRUCT(BlueprintType)
+struct FELB_ZodiacRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zodiac")
+	EELB_ZodiacSign Sign = EELB_ZodiacSign::Aries;
+
+	// 이 별자리가 시작하는 양력 월.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zodiac", meta = (ClampMin = "1", ClampMax = "12"))
+	int32 StartMonth = 1;
+
+	// 이 별자리가 시작하는 양력 일.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zodiac", meta = (ClampMin = "1", ClampMax = "31"))
+	int32 StartDay = 1;
+
+	// 오늘의 운세로 알려 주는 행운 계열. 이 계열 태그 점수에 행운 보정이 붙는다.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zodiac")
+	EELB_CowCategory LuckyCategory = EELB_CowCategory::Dairy;
+
+	// 화면에 보이는 별자리 이름.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zodiac")
+	FText DisplayName;
+};
+
+// 설날 날짜표(DT_LunarNewYear)의 한 행. 행 이름은 연도다.
+USTRUCT(BlueprintType)
+struct FELB_LunarNewYearRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lunar New Year")
+	int32 Year = 2000;
+
+	// 그해 설날의 양력 월.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lunar New Year", meta = (ClampMin = "1", ClampMax = "12"))
+	int32 Month = 1;
+
+	// 그해 설날의 양력 일.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Lunar New Year", meta = (ClampMin = "1", ClampMax = "31"))
+	int32 Day = 1;
+};
+
+// 판 시작에 입력하는 프로필. 그 판 동안만 쓰고 저장하지 않는다.
+USTRUCT(BlueprintType)
+struct FELB_PlayerProfile
+{
+	GENERATED_BODY()
+
+	// 양력 생년.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Profile", meta = (ClampMin = "1920", ClampMax = "2026"))
+	int32 BirthYear = 2000;
+
+	// 양력 생월.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Profile", meta = (ClampMin = "1", ClampMax = "12"))
+	int32 BirthMonth = 1;
+
+	// 양력 생일.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Profile", meta = (ClampMin = "1", ClampMax = "31"))
+	int32 BirthDay = 1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Profile")
+	EELB_Gender Gender = EELB_Gender::Female;
+
+	// 띠 계산 기준.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Profile")
+	EELB_ZodiacYearBasis YearBasis = EELB_ZodiacYearBasis::SolarYear;
+};
+
+// 만 나이가 MaxAge 이하일 때 눕기 배율 구간의 초에 곱하는 나이 계수 한 구간.
+USTRUCT()
+struct FELB_AgeTier
+{
+	GENERATED_BODY()
+
+	FELB_AgeTier() = default;
+
+	FELB_AgeTier(int32 InMaxAge, float InTimeScale)
+		: MaxAge(InMaxAge)
+		, TimeScale(InTimeScale)
+	{
+	}
+
+	// 이 구간에 드는 최대 만 나이.
+	UPROPERTY(EditAnywhere, Category = "Profile")
+	int32 MaxAge = 0;
+
+	// 배율 구간의 초와 식후 최대 시간에 곱하는 값. 젊을수록 작아서 더 빨리 누워야 한다.
+	UPROPERTY(EditAnywhere, Category = "Profile")
+	float TimeScale = 1.0f;
 };

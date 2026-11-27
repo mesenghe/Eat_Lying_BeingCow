@@ -19,9 +19,22 @@ namespace
 	{
 		return StaticEnum<EELB_CowCategory>()->GetNameStringByValue(static_cast<int64>(Category));
 	}
+
+	// UENUM 값을 enum에 적은 영어 이름(Aries, Ox 등)으로 바꾼다.
+	template <typename TEnum>
+	FString GetEnumName(TEnum Value)
+	{
+		return StaticEnum<TEnum>()->GetNameStringByValue(static_cast<int64>(Value));
+	}
+
+	// 데이터 테이블이 지정되어 있고 행 구조가 맞는지 확인한다.
+	bool IsTableValid(const UDataTable* Table, const UScriptStruct* RowStruct)
+	{
+		return Table != nullptr && Table->GetRowStruct() == RowStruct;
+	}
 }
 
-// 끼니 타이머가 매 프레임 흘러야 하므로 Tick을 켠다. 배율 구간은 GDD의 시작값이다.
+// 끼니 타이머가 매 프레임 흘러야 하므로 Tick을 켠다. 배율 구간과 나이 계수는 GDD의 시작값이다.
 AELB_GameMode::AELB_GameMode()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -29,6 +42,10 @@ AELB_GameMode::AELB_GameMode()
 	LieDownTiers.Add(FELB_LieDownTier(2.0f, 2.0f));
 	LieDownTiers.Add(FELB_LieDownTier(5.0f, 1.5f));
 	LieDownTiers.Add(FELB_LieDownTier(10.0f, 1.0f));
+
+	AgeTiers.Add(FELB_AgeTier(19, 0.8f));
+	AgeTiers.Add(FELB_AgeTier(39, 1.0f));
+	AgeTiers.Add(FELB_AgeTier(59, 1.2f));
 }
 
 // 데이터 테이블과 맵의 식탁이 모두 준비되어야 끼니를 진행할 수 있다.
@@ -60,25 +77,71 @@ void AELB_GameMode::BeginPlay()
 		return;
 	}
 
+	ApplyProfile();
 	StartMeal(0);
 }
 
 // 테이블 지정 누락이나 다른 행 구조의 테이블을 잘못 고른 경우를 시작할 때 바로 알린다.
 bool AELB_GameMode::ValidateDataTables() const
 {
-	if (FoodTable == nullptr || FoodTable->GetRowStruct() != FELB_FoodRow::StaticStruct())
+	const struct
 	{
-		UE_LOG(LogTemp, Warning, TEXT("%s: Food Table이 비어 있거나 행 구조가 ELB_FoodRow가 아니어서 끼니를 시작할 수 없습니다."), *GetName());
-		return false;
-	}
+		const UDataTable* Table;
+		const UScriptStruct* RowStruct;
+		const TCHAR* Label;
+	} Checks[] = {
+		{ FoodTable, FELB_FoodRow::StaticStruct(), TEXT("Food Table") },
+		{ CowTable, FELB_CowRow::StaticStruct(), TEXT("Cow Table") },
+		{ ZodiacTable, FELB_ZodiacRow::StaticStruct(), TEXT("Zodiac Table") },
+		{ LunarNewYearTable, FELB_LunarNewYearRow::StaticStruct(), TEXT("Lunar New Year Table") },
+	};
 
-	if (CowTable == nullptr || CowTable->GetRowStruct() != FELB_CowRow::StaticStruct())
+	for (const auto& Check : Checks)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("%s: Cow Table이 비어 있거나 행 구조가 ELB_CowRow가 아니어서 끼니를 시작할 수 없습니다."), *GetName());
-		return false;
+		if (!IsTableValid(Check.Table, Check.RowStruct))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("%s: %s이(가) 비어 있거나 행 구조가 %s가 아니어서 끼니를 시작할 수 없습니다."),
+				*GetName(), Check.Label, *Check.RowStruct->GetName());
+			return false;
+		}
 	}
 
 	return true;
+}
+
+// 생년월일이 날짜로 맞지 않으면 보정 없이(나이 계수 1.0) 진행해 끼니 확인은 계속할 수 있게 한다.
+void AELB_GameMode::ApplyProfile()
+{
+	const FELB_PlayerProfile& Profile = TemporaryProfile;
+	const bool bValid = ELB_ProfileCalc::Evaluate(Profile, *ZodiacTable, *LunarNewYearTable, AgeTiers, OverAgeTimeScale, FDateTime::Today(), ProfileResult);
+
+	ScoreBonus = FELB_ScoreBonus();
+	if (bValid)
+	{
+		ScoreBonus.LuckyCategory = ProfileResult.LuckyCategory;
+		ScoreBonus.LuckyMultiplier = LuckyCategoryMultiplier;
+		ScoreBonus.GlobalMultiplier = ProfileResult.ChineseZodiac == EELB_ChineseZodiac::Ox ? OxYearMultiplier : 1.0f;
+	}
+	else
+	{
+		ProfileResult = FELB_ProfileResult();
+		UE_LOG(LogTemp, Warning, TEXT("%s: 임시 프로필의 생년월일 %d-%02d-%02d이(가) 없는 날짜라 프로필 보정 없이 진행합니다."),
+			*GetName(), Profile.BirthYear, Profile.BirthMonth, Profile.BirthDay);
+	}
+
+	EffectiveLieDownTiers = ELB_ProfileCalc::ScaleLieDownTiers(LieDownTiers, ProfileResult.AgeTimeScale);
+	EffectiveAfterMealTimeLimit = AfterMealTimeLimit * ProfileResult.AgeTimeScale;
+
+	if (ProfileResult.bUsedSolarYearFallback)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: 설날 날짜표에 %d년이 없어 양력 연도 기준으로 띠를 계산했습니다."), *GetName(), Profile.BirthYear);
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("%s: 프로필: 생년월일 %d-%02d-%02d, 성별 %s, 띠 기준 %s / 별자리 %s, 행운 계열 %s, 띠 %s%s / 만 %d세, 나이 계수 x%.1f (식후 최대 %.1f초)"),
+		*GetName(), Profile.BirthYear, Profile.BirthMonth, Profile.BirthDay, *GetEnumName(Profile.Gender), *GetEnumName(Profile.YearBasis),
+		*GetEnumName(ProfileResult.ZodiacSign), ProfileResult.LuckyCategory.IsSet() ? *GetCategoryName(ProfileResult.LuckyCategory.GetValue()) : TEXT("없음"),
+		*GetEnumName(ProfileResult.ChineseZodiac), ScoreBonus.GlobalMultiplier > 1.0f ? TEXT(" (소띠 보정)") : TEXT(""),
+		ProfileResult.Age, ProfileResult.AgeTimeScale, EffectiveAfterMealTimeLimit);
 }
 
 // 단계마다 제한 시간이 지나면 다음 단계로 넘긴다.
@@ -101,7 +164,7 @@ void AELB_GameMode::Tick(float DeltaSeconds)
 		break;
 
 	case EMealPhase::AfterMeal:
-		if (PhaseElapsedSeconds >= AfterMealTimeLimit)
+		if (PhaseElapsedSeconds >= EffectiveAfterMealTimeLimit)
 		{
 			FinishMeal(HoldOutMultiplier, true);
 		}
@@ -141,7 +204,7 @@ bool AELB_GameMode::TryLieDown()
 		return false;
 	}
 
-	FinishMeal(ELB_CowJudge::GetLieDownMultiplier(LieDownTiers, HoldOutMultiplier, PhaseElapsedSeconds), false);
+	FinishMeal(ELB_CowJudge::GetLieDownMultiplier(EffectiveLieDownTiers, HoldOutMultiplier, PhaseElapsedSeconds), false);
 	return true;
 }
 
@@ -234,7 +297,7 @@ void AELB_GameMode::EatRemainingFoodsAtRandom()
 	}
 }
 
-// 배율이 확정된 순간에 그 끼니 음식 전체의 점수를 쌓는다. 버팀이면 누움 없이 바로 다음 끼니로 간다.
+// 배율이 확정된 순간에 그 끼니 음식 전체의 점수를 프로필 보정과 함께 쌓는다. 버팀이면 누움 없이 바로 다음 끼니로 간다.
 void AELB_GameMode::FinishMeal(float Multiplier, bool bHeldOut)
 {
 	FELB_CategoryScores MealScores;
@@ -244,7 +307,7 @@ void AELB_GameMode::FinishMeal(float Multiplier, bool bHeldOut)
 		FoodNames.Add(GetFoodDisplayName(FoodRowName));
 		if (const FELB_FoodRow* Food = FindFood(FoodRowName))
 		{
-			ELB_CowJudge::AddFoodScore(MealScores, Food->Tags, Food->BaseScore, Multiplier);
+			ELB_CowJudge::AddFoodScore(MealScores, Food->Tags, Food->BaseScore, Multiplier, ScoreBonus);
 		}
 	}
 
@@ -280,6 +343,10 @@ void AELB_GameMode::JudgeFinalResult()
 		*GetName(), DayCount * MealsPerDay, *FormatCategoryScores(CategoryScores, true));
 	UE_LOG(LogTemp, Log, TEXT("%s: 판정 결과: %s / 소력 %.1f / 1위 계열 %s / 순도 %.0f%%"),
 		*GetName(), *GetResultDisplayName(), FinalResult.CowPower, *GetCategoryName(FinalResult.TopCategory), FinalResult.PurityPercent);
+	UE_LOG(LogTemp, Log, TEXT("%s: 판정에 쓴 프로필: 별자리 %s, 띠 %s, 행운 계열 %s, 만 %d세, 나이 계수 x%.1f"),
+		*GetName(), *GetEnumName(ProfileResult.ZodiacSign), *GetEnumName(ProfileResult.ChineseZodiac),
+		ProfileResult.LuckyCategory.IsSet() ? *GetCategoryName(ProfileResult.LuckyCategory.GetValue()) : TEXT("없음"),
+		ProfileResult.Age, ProfileResult.AgeTimeScale);
 }
 
 // 행 구조는 시작할 때 확인했으므로 행 이름으로 바로 찾는다.
@@ -362,6 +429,9 @@ void AELB_GameMode::ShowDebugStatus() const
 		Lines.Add(FString::Printf(TEXT("Meals %d / %d - All meals finished"), TotalMealCount, TotalMealCount));
 		Lines.Add(FString::Printf(TEXT("Result: %s"), *GetResultDisplayName()));
 		Lines.Add(FString::Printf(TEXT("Cow power %.1f, purity %.0f%%"), FinalResult.CowPower, FinalResult.PurityPercent));
+		Lines.Add(FString::Printf(TEXT("Zodiac %s, year of the %s, lucky %s"),
+			*GetEnumName(ProfileResult.ZodiacSign), *GetEnumName(ProfileResult.ChineseZodiac),
+			ProfileResult.LuckyCategory.IsSet() ? *GetCategoryName(ProfileResult.LuckyCategory.GetValue()) : TEXT("none")));
 	}
 	else
 	{
@@ -377,8 +447,8 @@ void AELB_GameMode::ShowDebugStatus() const
 
 		case EMealPhase::AfterMeal:
 			Lines.Add(FString::Printf(TEXT("After meal: %.1fs, lie down now = x%.1f, hold-out in %.1fs"),
-				PhaseElapsedSeconds, ELB_CowJudge::GetLieDownMultiplier(LieDownTiers, HoldOutMultiplier, PhaseElapsedSeconds),
-				FMath::Max(0.0f, AfterMealTimeLimit - PhaseElapsedSeconds)));
+				PhaseElapsedSeconds, ELB_CowJudge::GetLieDownMultiplier(EffectiveLieDownTiers, HoldOutMultiplier, PhaseElapsedSeconds),
+				FMath::Max(0.0f, EffectiveAfterMealTimeLimit - PhaseElapsedSeconds)));
 			break;
 
 		case EMealPhase::Lying:

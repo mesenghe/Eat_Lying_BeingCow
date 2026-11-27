@@ -22,6 +22,8 @@ GAME_MODE_BP = "/Game/Blueprints/BP_ELB_GameMode"
 TABLES = [
     ("ELB_Foods.csv", "DT_Foods", "/Script/Eat_Lying_BeingCow.ELB_FoodRow", "food_table"),
     ("ELB_Cows.csv", "DT_Cows", "/Script/Eat_Lying_BeingCow.ELB_CowRow", "cow_table"),
+    ("ELB_Zodiacs.csv", "DT_Zodiacs", "/Script/Eat_Lying_BeingCow.ELB_ZodiacRow", "zodiac_table"),
+    ("ELB_LunarNewYear.csv", "DT_LunarNewYear", "/Script/Eat_Lying_BeingCow.ELB_LunarNewYearRow", "lunar_new_year_table"),
 ]
 
 

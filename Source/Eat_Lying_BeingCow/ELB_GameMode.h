@@ -1,10 +1,11 @@
-// 3일 × 3끼의 진행 순서와 끼니 안의 단계(식탁, 식후, 누움)를 관리하고, 끼니 음식 출제와 점수 누적, 9끼 뒤 판정 호출을 맡는다. 계산 자체는 ELB_CowJudge가 한다.
+// 3일 × 3끼의 진행 순서와 끼니 안의 단계(식탁, 식후, 누움)를 관리하고, 끼니 음식 출제와 점수 누적, 9끼 뒤 판정 호출을 맡는다. 판 시작에 프로필 보정을 정한다. 계산 자체는 ELB_CowJudge·ELB_ProfileCalc가 한다.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "ELB_CowJudge.h"
 #include "ELB_GameTypes.h"
+#include "ELB_ProfileCalc.h"
 #include "GameFramework/GameModeBase.h"
 #include "ELB_GameMode.generated.h"
 
@@ -51,6 +52,9 @@ private:
 	// 데이터 테이블이 지정되어 있고 행 구조가 맞는지 확인한다. 문제가 있으면 로그를 남기고 false.
 	bool ValidateDataTables() const;
 
+	// 임시 프로필로 별자리·띠·나이를 계산하고, 점수 보정과 나이 계수를 적용한 시간 값을 정한다.
+	void ApplyProfile();
+
 	// 해당 번호의 끼니를 시작하고 음식을 뽑는다. 마지막 끼니를 넘으면 판정한다.
 	void StartMeal(int32 NewMealIndex);
 
@@ -94,6 +98,34 @@ private:
 	// 소 데이터 테이블. 행 구조는 ELB_CowRow.
 	UPROPERTY(EditDefaultsOnly, Category = "Data")
 	TObjectPtr<UDataTable> CowTable;
+
+	// 별자리 데이터 테이블. 행 구조는 ELB_ZodiacRow.
+	UPROPERTY(EditDefaultsOnly, Category = "Data")
+	TObjectPtr<UDataTable> ZodiacTable;
+
+	// 설날 양력 날짜표. 행 구조는 ELB_LunarNewYearRow.
+	UPROPERTY(EditDefaultsOnly, Category = "Data")
+	TObjectPtr<UDataTable> LunarNewYearTable;
+
+	// 프로필 입력 화면이 생기기 전까지 쓰는 임시 프로필.
+	UPROPERTY(EditDefaultsOnly, Category = "Profile")
+	FELB_PlayerProfile TemporaryProfile;
+
+	// 만 나이 구간별 나이 계수. 낮은 나이 구간부터 순서대로 둔다.
+	UPROPERTY(EditDefaultsOnly, Category = "Profile")
+	TArray<FELB_AgeTier> AgeTiers;
+
+	// 모든 나이 구간을 넘은 나이의 나이 계수.
+	UPROPERTY(EditDefaultsOnly, Category = "Profile", meta = (ClampMin = "0.1"))
+	float OverAgeTimeScale = 1.4f;
+
+	// 행운 계열 태그 몫에 곱하는 값.
+	UPROPERTY(EditDefaultsOnly, Category = "Profile", meta = (ClampMin = "0.0"))
+	float LuckyCategoryMultiplier = 1.5f;
+
+	// 소띠일 때 모든 점수에 곱하는 값.
+	UPROPERTY(EditDefaultsOnly, Category = "Profile", meta = (ClampMin = "0.0"))
+	float OxYearMultiplier = 1.1f;
 
 	// 음식이 놓인 뒤 2개를 고를 수 있는 최대 시간(초).
 	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "0.1"))
@@ -140,6 +172,16 @@ private:
 
 	// 이번 끼니에 먹은 음식의 행 이름.
 	TArray<FName> EatenFoodRowNames;
+
+	// 판 시작에 계산한 프로필 결과.
+	FELB_ProfileResult ProfileResult;
+
+	// 프로필로 정한 점수 보정.
+	FELB_ScoreBonus ScoreBonus;
+
+	// 나이 계수를 곱한 눕기 배율 구간과 식후 최대 시간. 판 동안 이 값을 쓴다.
+	TArray<FELB_LieDownTier> EffectiveLieDownTiers;
+	float EffectiveAfterMealTimeLimit = 10.0f;
 
 	// 지금까지 쌓인 계열 점수. 플레이 중 화면에는 보이지 않는다.
 	FELB_CategoryScores CategoryScores;

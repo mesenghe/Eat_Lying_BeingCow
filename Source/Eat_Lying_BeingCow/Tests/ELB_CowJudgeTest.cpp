@@ -42,6 +42,16 @@ bool FELB_CowJudgeFoodScoreTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("한국 = 15 + 10"), Scores.FindRef(EELB_CowCategory::Korea), 25.0f);
 	TestEqual(TEXT("중국 = 10"), Scores.FindRef(EELB_CowCategory::China), 10.0f);
 	TestEqual(TEXT("먹지 않은 계열은 0"), Scores.FindRef(EELB_CowCategory::Japan), 0.0f);
+
+	// 짜장면(한국+중국) x2.0, 행운 계열 중국 x1.5, 소띠 x1.1: 한국 10 x 1.1 = 11, 중국 10 x 1.5 x 1.1 = 16.5.
+	FELB_ScoreBonus Bonus;
+	Bonus.LuckyCategory = EELB_CowCategory::China;
+	Bonus.LuckyMultiplier = 1.5f;
+	Bonus.GlobalMultiplier = 1.1f;
+	FELB_CategoryScores BonusScores;
+	ELB_CowJudge::AddFoodScore(BonusScores, { EELB_CowCategory::Korea, EELB_CowCategory::China }, 10.0f, 2.0f, Bonus);
+	TestEqual(TEXT("보정: 한국 = 11"), BonusScores.FindRef(EELB_CowCategory::Korea), 11.0f, 0.001f);
+	TestEqual(TEXT("보정: 중국(행운) = 16.5"), BonusScores.FindRef(EELB_CowCategory::China), 16.5f, 0.001f);
 	return true;
 }
 

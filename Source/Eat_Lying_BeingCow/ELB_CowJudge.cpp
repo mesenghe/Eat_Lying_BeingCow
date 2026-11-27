@@ -13,18 +13,20 @@ float ELB_CowJudge::GetLieDownMultiplier(const TArray<FELB_LieDownTier>& Tiers, 
 	return HoldOutMultiplier;
 }
 
-// 태그가 2개인 혼합 음식은 계열마다 반점만 받는다(GDD 7번 점수 규칙).
-void ELB_CowJudge::AddFoodScore(FELB_CategoryScores& InOutScores, const TArray<EELB_CowCategory>& Tags, float BaseScore, float Multiplier)
+// 태그가 2개인 혼합 음식은 계열마다 반점만 받는다(GDD 7번 점수 규칙). 행운 보정은 행운 계열 몫에만 붙는다.
+void ELB_CowJudge::AddFoodScore(FELB_CategoryScores& InOutScores, const TArray<EELB_CowCategory>& Tags, float BaseScore, float Multiplier,
+	const FELB_ScoreBonus& Bonus)
 {
 	if (Tags.IsEmpty())
 	{
 		return;
 	}
 
-	const float ScorePerTag = BaseScore * Multiplier / Tags.Num();
+	const float ScorePerTag = BaseScore * Multiplier * Bonus.GlobalMultiplier / Tags.Num();
 	for (const EELB_CowCategory Tag : Tags)
 	{
-		InOutScores.FindOrAdd(Tag) += ScorePerTag;
+		const bool bLucky = Bonus.LuckyCategory.IsSet() && Bonus.LuckyCategory.GetValue() == Tag;
+		InOutScores.FindOrAdd(Tag) += bLucky ? ScorePerTag * Bonus.LuckyMultiplier : ScorePerTag;
 	}
 }
 
