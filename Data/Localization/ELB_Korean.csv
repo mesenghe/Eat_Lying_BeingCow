@@ -1,0 +1,61 @@
+Namespace,Key,Korean
+ST_Foods,Milk,우유
+ST_Foods,Yogurt,요거트
+ST_Foods,IceCream,아이스크림
+ST_Foods,Bibimbap,비빔밥
+ST_Foods,Tteokbokki,떡볶이
+ST_Foods,KimchiStew,김치찌개
+ST_Foods,Jjajangmyeon,짜장면
+ST_Foods,Sushi,초밥
+ST_Foods,Ramen,라멘
+ST_Foods,Onigiri,오니기리
+ST_Foods,JapaneseCurry,일본식 카레
+ST_Foods,HotDog,핫도그
+ST_Foods,FriedChicken,프라이드치킨
+ST_Foods,Pancakes,팬케이크
+ST_Foods,CaliforniaRoll,캘리포니아롤
+ST_Foods,FishAndChips,피시앤칩스
+ST_Foods,BlackTea,홍차
+ST_Foods,Scone,스콘
+ST_Foods,Curry,카레
+ST_Foods,Naan,난
+ST_Foods,Lassi,라씨
+ST_Foods,Malatang,마라탕
+ST_Foods,DimSum,딤섬
+ST_Foods,Guobaorou,꿔바로우
+ST_Foods,Pasta,파스타
+ST_Foods,Risotto,리소토
+ST_Foods,Pizza,피자
+ST_Cows,Holstein,홀스타인
+ST_Cows,Hanwoo,한우
+ST_Cows,Wagyu,와규
+ST_Cows,AmericanBuffalo,아메리칸 버팔로
+ST_Cows,Highland,하이랜드
+ST_Cows,Gir,기르
+ST_Cows,WaterBuffalo,물소
+ST_Cows,Chianina,키아니나
+ST_Cows,Country_Dairy,유제품
+ST_Cows,Country_Korea,한국
+ST_Cows,Country_Japan,일본
+ST_Cows,Country_USA,미국
+ST_Cows,Country_UK,영국
+ST_Cows,Country_India,인도
+ST_Cows,Country_China,중국
+ST_Cows,Country_Italy,이탈리아
+ST_Zodiacs,Aries,양자리
+ST_Zodiacs,Taurus,황소자리
+ST_Zodiacs,Gemini,쌍둥이자리
+ST_Zodiacs,Cancer,게자리
+ST_Zodiacs,Leo,사자자리
+ST_Zodiacs,Virgo,처녀자리
+ST_Zodiacs,Libra,천칭자리
+ST_Zodiacs,Scorpio,전갈자리
+ST_Zodiacs,Sagittarius,사수자리
+ST_Zodiacs,Capricorn,염소자리
+ST_Zodiacs,Aquarius,물병자리
+ST_Zodiacs,Pisces,물고기자리
+ST_UI,Result_Human,사람 그대로
+ST_UI,Result_HalfCow,반인반소
+ST_UI,Result_Hybrid,{0} × {1} 잡종소
+ST_UI,Result_Golden,황금소 ({0})
+ST_UI,CowWithCountry,{0} ({1})

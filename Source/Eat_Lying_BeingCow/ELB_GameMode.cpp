@@ -450,23 +450,24 @@ FString AELB_GameMode::GetFoodDisplayName(FName FoodRowName) const
 	return Food != nullptr && !Food->DisplayName.IsEmpty() ? Food->DisplayName.ToString() : FoodRowName.ToString();
 }
 
-// 소가 된 경우에는 소 데이터에서 1위 계열의 소를 찾아 이름과 나라를 쓴다.
+// 소가 된 경우에는 소 데이터에서 1위 계열의 소를 찾아 이름과 나라를 쓴다. 문구는 ST_UI 문구 테이블에서 지금 언어로 가져온다.
 FString AELB_GameMode::GetResultDisplayName() const
 {
 	switch (FinalResult.Outcome)
 	{
 	case EELB_JudgeOutcome::Human:
-		return TEXT("Still human");
+		return FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_Human")).ToString();
 
 	case EELB_JudgeOutcome::HalfCow:
-		return TEXT("Half cow");
+		return FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_HalfCow")).ToString();
 
 	case EELB_JudgeOutcome::Hybrid:
-		return FString::Printf(TEXT("Hybrid of %s x %s"),
-			*GetCowDisplayName(FinalResult.TopCategory), *GetCowDisplayName(FinalResult.SecondCategory));
+		return FText::Format(FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_Hybrid")),
+			FText::FromString(GetCowDisplayName(FinalResult.TopCategory)), FText::FromString(GetCowDisplayName(FinalResult.SecondCategory))).ToString();
 
 	case EELB_JudgeOutcome::Golden:
-		return FString::Printf(TEXT("Golden cow (%s)"), *GetCowDisplayName(FinalResult.TopCategory));
+		return FText::Format(FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_Golden")),
+			FText::FromString(GetCowDisplayName(FinalResult.TopCategory))).ToString();
 
 	case EELB_JudgeOutcome::Cow:
 		break;
@@ -485,7 +486,7 @@ FString AELB_GameMode::GetCowDisplayName(EELB_CowCategory Category) const
 			const FELB_CowRow* Cow = reinterpret_cast<const FELB_CowRow*>(RowPair.Value);
 			if (Cow != nullptr && Cow->Category == Category)
 			{
-				return FString::Printf(TEXT("%s (%s)"), *Cow->CowName.ToString(), *Cow->Country.ToString());
+				return FText::Format(FText::FromStringTable(TEXT("ST_UI"), TEXT("CowWithCountry")), Cow->CowName, Cow->Country).ToString();
 			}
 		}
 	}

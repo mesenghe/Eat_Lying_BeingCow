@@ -40,7 +40,13 @@
 - `Content/Blueprints/`: C++ 클래스를 상속한 Blueprint와 게임 모드, 캐릭터 (예: `BP_ELB_GameMode`, `BP_Table`)
 - `Content/Input/`: Enhanced Input 액션과 매핑 컨텍스트 (예: `IA_Click`, `IMC_Default`)
 - `Content/Data/`: `Data/`의 CSV에서 가져온 데이터 테이블 (예: `DT_Foods`, `DT_Cows`)
-- `Tools/Data/`: 데이터 테이블 가져오기와 Blueprint 기본값 지정용 에디터 Python 스크립트, 데이터 CSV 생성 스크립트 (예: `import_data_tables.py`, `make_lunar_new_year_csv.py`)
+- `Content/StringTables/`: 화면 문구 원문 테이블 CSV. 게임 모듈이 시작할 때 등록한다 (예: `ST_Foods.csv`, `ST_UI.csv`)
+- `Content/Localization/`: 현지화 수집·번역·컴파일 결과(언어별 Game.po, Game.locres). `Tools/Localization/run_localization.ps1`이 만든다
+- `Content/Fonts/`: 글꼴 면 에셋 (예: `FF_NotoSansKR_Regular`)
+- `Data/Localization/`: 한국어 번역 원본 CSV (예: `ELB_Korean.csv`)
+- `Data/Fonts/`: 글꼴 원본 파일과 라이선스 원문 (예: `NotoSansKR-Regular.otf`, `OFL.txt`)
+- `Tools/Localization/`: 현지화 실행과 번역 채우기 스크립트 (예: `run_localization.ps1`, `apply_korean_po.py`)
+- `Tools/Data/`: 데이터 테이블 가져오기와 Blueprint 기본값 지정용 에디터 Python 스크립트, 데이터 CSV 생성 스크립트, 글꼴 가져오기 (예: `import_data_tables.py`, `make_lunar_new_year_csv.py`, `import_fonts.py`)
 
 
 ## 권장 파일 배치

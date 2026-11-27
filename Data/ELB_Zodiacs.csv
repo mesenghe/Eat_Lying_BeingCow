@@ -1,13 +1,13 @@
 ---,Sign,StartMonth,StartDay,LuckyCategory,DisplayName
-Aries,Aries,3,21,India,Aries
-Taurus,Taurus,4,20,Korea,Taurus
-Gemini,Gemini,5,21,USA,Gemini
-Cancer,Cancer,6,22,Japan,Cancer
-Leo,Leo,7,23,Italy,Leo
-Virgo,Virgo,8,23,UK,Virgo
-Libra,Libra,9,23,Japan,Libra
-Scorpio,Scorpio,10,23,China,Scorpio
-Sagittarius,Sagittarius,11,23,USA,Sagittarius
-Capricorn,Capricorn,12,25,Dairy,Capricorn
-Aquarius,Aquarius,1,20,Dairy,Aquarius
-Pisces,Pisces,2,19,UK,Pisces
+Aries,Aries,3,21,India,"LOCTABLE(""ST_Zodiacs"", ""Aries"")"
+Taurus,Taurus,4,20,Korea,"LOCTABLE(""ST_Zodiacs"", ""Taurus"")"
+Gemini,Gemini,5,21,USA,"LOCTABLE(""ST_Zodiacs"", ""Gemini"")"
+Cancer,Cancer,6,22,Japan,"LOCTABLE(""ST_Zodiacs"", ""Cancer"")"
+Leo,Leo,7,23,Italy,"LOCTABLE(""ST_Zodiacs"", ""Leo"")"
+Virgo,Virgo,8,23,UK,"LOCTABLE(""ST_Zodiacs"", ""Virgo"")"
+Libra,Libra,9,23,Japan,"LOCTABLE(""ST_Zodiacs"", ""Libra"")"
+Scorpio,Scorpio,10,23,China,"LOCTABLE(""ST_Zodiacs"", ""Scorpio"")"
+Sagittarius,Sagittarius,11,23,USA,"LOCTABLE(""ST_Zodiacs"", ""Sagittarius"")"
+Capricorn,Capricorn,12,25,Dairy,"LOCTABLE(""ST_Zodiacs"", ""Capricorn"")"
+Aquarius,Aquarius,1,20,Dairy,"LOCTABLE(""ST_Zodiacs"", ""Aquarius"")"
+Pisces,Pisces,2,19,UK,"LOCTABLE(""ST_Zodiacs"", ""Pisces"")"

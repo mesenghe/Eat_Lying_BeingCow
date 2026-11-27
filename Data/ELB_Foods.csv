@@ -1,28 +1,28 @@
 ---,DisplayName,Tags,BaseScore
-Milk,"Milk","(Dairy)",10
-Yogurt,"Yogurt","(Dairy)",10
-IceCream,"Ice Cream","(Dairy)",10
-Bibimbap,"Bibimbap","(Korea)",10
-Tteokbokki,"Tteokbokki","(Korea)",10
-KimchiStew,"Kimchi Stew","(Korea)",10
-Jjajangmyeon,"Jjajangmyeon","(Korea,China)",10
-Sushi,"Sushi","(Japan)",10
-Ramen,"Ramen","(Japan)",10
-Onigiri,"Onigiri","(Japan)",10
-JapaneseCurry,"Japanese Curry","(Japan,India)",10
-HotDog,"Hot Dog","(USA)",10
-FriedChicken,"Fried Chicken","(USA)",10
-Pancakes,"Pancakes","(USA)",10
-CaliforniaRoll,"California Roll","(USA,Japan)",10
-FishAndChips,"Fish and Chips","(UK)",10
-BlackTea,"Black Tea","(UK)",10
-Scone,"Scone","(UK,Dairy)",10
-Curry,"Curry","(India)",10
-Naan,"Naan","(India)",10
-Lassi,"Lassi","(India,Dairy)",10
-Malatang,"Malatang","(China)",10
-DimSum,"Dim Sum","(China)",10
-Guobaorou,"Guobaorou","(China)",10
-Pasta,"Pasta","(Italy)",10
-Risotto,"Risotto","(Italy)",10
-Pizza,"Pizza","(Italy,Dairy)",10
+Milk,"LOCTABLE(""ST_Foods"", ""Milk"")",(Dairy),10
+Yogurt,"LOCTABLE(""ST_Foods"", ""Yogurt"")",(Dairy),10
+IceCream,"LOCTABLE(""ST_Foods"", ""IceCream"")",(Dairy),10
+Bibimbap,"LOCTABLE(""ST_Foods"", ""Bibimbap"")",(Korea),10
+Tteokbokki,"LOCTABLE(""ST_Foods"", ""Tteokbokki"")",(Korea),10
+KimchiStew,"LOCTABLE(""ST_Foods"", ""KimchiStew"")",(Korea),10
+Jjajangmyeon,"LOCTABLE(""ST_Foods"", ""Jjajangmyeon"")","(Korea,China)",10
+Sushi,"LOCTABLE(""ST_Foods"", ""Sushi"")",(Japan),10
+Ramen,"LOCTABLE(""ST_Foods"", ""Ramen"")",(Japan),10
+Onigiri,"LOCTABLE(""ST_Foods"", ""Onigiri"")",(Japan),10
+JapaneseCurry,"LOCTABLE(""ST_Foods"", ""JapaneseCurry"")","(Japan,India)",10
+HotDog,"LOCTABLE(""ST_Foods"", ""HotDog"")",(USA),10
+FriedChicken,"LOCTABLE(""ST_Foods"", ""FriedChicken"")",(USA),10
+Pancakes,"LOCTABLE(""ST_Foods"", ""Pancakes"")",(USA),10
+CaliforniaRoll,"LOCTABLE(""ST_Foods"", ""CaliforniaRoll"")","(USA,Japan)",10
+FishAndChips,"LOCTABLE(""ST_Foods"", ""FishAndChips"")",(UK),10
+BlackTea,"LOCTABLE(""ST_Foods"", ""BlackTea"")",(UK),10
+Scone,"LOCTABLE(""ST_Foods"", ""Scone"")","(UK,Dairy)",10
+Curry,"LOCTABLE(""ST_Foods"", ""Curry"")",(India),10
+Naan,"LOCTABLE(""ST_Foods"", ""Naan"")",(India),10
+Lassi,"LOCTABLE(""ST_Foods"", ""Lassi"")","(India,Dairy)",10
+Malatang,"LOCTABLE(""ST_Foods"", ""Malatang"")",(China),10
+DimSum,"LOCTABLE(""ST_Foods"", ""DimSum"")",(China),10
+Guobaorou,"LOCTABLE(""ST_Foods"", ""Guobaorou"")",(China),10
+Pasta,"LOCTABLE(""ST_Foods"", ""Pasta"")",(Italy),10
+Risotto,"LOCTABLE(""ST_Foods"", ""Risotto"")",(Italy),10
+Pizza,"LOCTABLE(""ST_Foods"", ""Pizza"")","(Italy,Dairy)",10

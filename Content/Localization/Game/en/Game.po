@@ -1,0 +1,435 @@
+﻿# Game English translation.
+# Fill out your copyright notice in the Description page of Project Settings.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Game\n"
+"POT-Creation-Date: 2026-11-27 04:35\n"
+"PO-Revision-Date: 2026-11-27 04:35\n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Key:	AmericanBuffalo
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,AmericanBuffalo"
+msgid "American Buffalo"
+msgstr "American Buffalo"
+
+#. Key:	Chianina
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Chianina"
+msgid "Chianina"
+msgstr "Chianina"
+
+#. Key:	Country_China
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_China"
+msgid "China"
+msgstr "China"
+
+#. Key:	Country_Dairy
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_Dairy"
+msgid "Dairy"
+msgstr "Dairy"
+
+#. Key:	Country_India
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_India"
+msgid "India"
+msgstr "India"
+
+#. Key:	Country_Italy
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_Italy"
+msgid "Italy"
+msgstr "Italy"
+
+#. Key:	Country_Japan
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_Japan"
+msgid "Japan"
+msgstr "Japan"
+
+#. Key:	Country_Korea
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_Korea"
+msgid "Korea"
+msgstr "Korea"
+
+#. Key:	Country_UK
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_UK"
+msgid "UK"
+msgstr "UK"
+
+#. Key:	Country_USA
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_USA"
+msgid "USA"
+msgstr "USA"
+
+#. Key:	Gir
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Gir"
+msgid "Gir"
+msgstr "Gir"
+
+#. Key:	Hanwoo
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Hanwoo"
+msgid "Hanwoo"
+msgstr "Hanwoo"
+
+#. Key:	Highland
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Highland"
+msgid "Highland"
+msgstr "Highland"
+
+#. Key:	Holstein
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Holstein"
+msgid "Holstein"
+msgstr "Holstein"
+
+#. Key:	Wagyu
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Wagyu"
+msgid "Wagyu"
+msgstr "Wagyu"
+
+#. Key:	WaterBuffalo
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,WaterBuffalo"
+msgid "Water Buffalo"
+msgstr "Water Buffalo"
+
+#. Key:	Bibimbap
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Bibimbap"
+msgid "Bibimbap"
+msgstr "Bibimbap"
+
+#. Key:	BlackTea
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,BlackTea"
+msgid "Black Tea"
+msgstr "Black Tea"
+
+#. Key:	CaliforniaRoll
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,CaliforniaRoll"
+msgid "California Roll"
+msgstr "California Roll"
+
+#. Key:	Curry
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Curry"
+msgid "Curry"
+msgstr "Curry"
+
+#. Key:	DimSum
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,DimSum"
+msgid "Dim Sum"
+msgstr "Dim Sum"
+
+#. Key:	FishAndChips
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,FishAndChips"
+msgid "Fish and Chips"
+msgstr "Fish and Chips"
+
+#. Key:	FriedChicken
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,FriedChicken"
+msgid "Fried Chicken"
+msgstr "Fried Chicken"
+
+#. Key:	Guobaorou
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Guobaorou"
+msgid "Guobaorou"
+msgstr "Guobaorou"
+
+#. Key:	HotDog
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,HotDog"
+msgid "Hot Dog"
+msgstr "Hot Dog"
+
+#. Key:	IceCream
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,IceCream"
+msgid "Ice Cream"
+msgstr "Ice Cream"
+
+#. Key:	JapaneseCurry
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,JapaneseCurry"
+msgid "Japanese Curry"
+msgstr "Japanese Curry"
+
+#. Key:	Jjajangmyeon
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Jjajangmyeon"
+msgid "Jjajangmyeon"
+msgstr "Jjajangmyeon"
+
+#. Key:	KimchiStew
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,KimchiStew"
+msgid "Kimchi Stew"
+msgstr "Kimchi Stew"
+
+#. Key:	Lassi
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Lassi"
+msgid "Lassi"
+msgstr "Lassi"
+
+#. Key:	Malatang
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Malatang"
+msgid "Malatang"
+msgstr "Malatang"
+
+#. Key:	Milk
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Milk"
+msgid "Milk"
+msgstr "Milk"
+
+#. Key:	Naan
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Naan"
+msgid "Naan"
+msgstr "Naan"
+
+#. Key:	Onigiri
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Onigiri"
+msgid "Onigiri"
+msgstr "Onigiri"
+
+#. Key:	Pancakes
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Pancakes"
+msgid "Pancakes"
+msgstr "Pancakes"
+
+#. Key:	Pasta
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Pasta"
+msgid "Pasta"
+msgstr "Pasta"
+
+#. Key:	Pizza
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Pizza"
+msgid "Pizza"
+msgstr "Pizza"
+
+#. Key:	Ramen
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Ramen"
+msgid "Ramen"
+msgstr "Ramen"
+
+#. Key:	Risotto
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Risotto"
+msgid "Risotto"
+msgstr "Risotto"
+
+#. Key:	Scone
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Scone"
+msgid "Scone"
+msgstr "Scone"
+
+#. Key:	Sushi
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Sushi"
+msgid "Sushi"
+msgstr "Sushi"
+
+#. Key:	Tteokbokki
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Tteokbokki"
+msgid "Tteokbokki"
+msgstr "Tteokbokki"
+
+#. Key:	Yogurt
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Yogurt"
+msgid "Yogurt"
+msgstr "Yogurt"
+
+#. Key:	CowWithCountry
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,CowWithCountry"
+msgid "{0} ({1})"
+msgstr "{0} ({1})"
+
+#. Key:	Result_Golden
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_Golden"
+msgid "Golden cow ({0})"
+msgstr "Golden cow ({0})"
+
+#. Key:	Result_HalfCow
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_HalfCow"
+msgid "Half cow"
+msgstr "Half cow"
+
+#. Key:	Result_Human
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_Human"
+msgid "Still human"
+msgstr "Still human"
+
+#. Key:	Result_Hybrid
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_Hybrid"
+msgid "Hybrid of {0} x {1}"
+msgstr "Hybrid of {0} x {1}"
+
+#. Key:	Aquarius
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Aquarius"
+msgid "Aquarius"
+msgstr "Aquarius"
+
+#. Key:	Aries
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Aries"
+msgid "Aries"
+msgstr "Aries"
+
+#. Key:	Cancer
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Cancer"
+msgid "Cancer"
+msgstr "Cancer"
+
+#. Key:	Capricorn
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Capricorn"
+msgid "Capricorn"
+msgstr "Capricorn"
+
+#. Key:	Gemini
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Gemini"
+msgid "Gemini"
+msgstr "Gemini"
+
+#. Key:	Leo
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Leo"
+msgid "Leo"
+msgstr "Leo"
+
+#. Key:	Libra
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Libra"
+msgid "Libra"
+msgstr "Libra"
+
+#. Key:	Pisces
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Pisces"
+msgid "Pisces"
+msgstr "Pisces"
+
+#. Key:	Sagittarius
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Sagittarius"
+msgid "Sagittarius"
+msgstr "Sagittarius"
+
+#. Key:	Scorpio
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Scorpio"
+msgid "Scorpio"
+msgstr "Scorpio"
+
+#. Key:	Taurus
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Taurus"
+msgid "Taurus"
+msgstr "Taurus"
+
+#. Key:	Virgo
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Virgo"
+msgid "Virgo"
+msgstr "Virgo"
+

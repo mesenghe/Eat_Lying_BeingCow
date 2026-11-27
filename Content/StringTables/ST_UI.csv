@@ -1,0 +1,6 @@
+Key,SourceString
+Result_Human,Still human
+Result_HalfCow,Half cow
+Result_Hybrid,Hybrid of {0} x {1}
+Result_Golden,Golden cow ({0})
+CowWithCountry,{0} ({1})

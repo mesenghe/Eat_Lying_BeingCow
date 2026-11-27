@@ -3,6 +3,8 @@
 #include "ELB_SaveGame.h"
 #include "Internationalization/Culture.h"
 #include "Internationalization/Internationalization.h"
+#include "Internationalization/TextLocalizationManager.h"
+#include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 
 namespace
@@ -29,6 +31,58 @@ void UELB_SaveSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		UE_LOG(LogTemp, Log, TEXT("ELB_SaveSubsystem: 저장 파일이 없어 새로 만듭니다. 시작 언어: %s"),
 			*StaticEnum<EELB_Language>()->GetNameStringByValue(static_cast<int64>(SaveGame->Language)));
 	}
+
+	ApplyLanguage();
+
+	LanguageCommand = IConsoleManager::Get().RegisterConsoleCommand(TEXT("ELB.Language"),
+		TEXT("화면 언어를 바꾸고 저장한다(설정 화면 전 임시). 예: ELB.Language Korean / ELB.Language English"),
+		FConsoleCommandWithArgsDelegate::CreateUObject(this, &UELB_SaveSubsystem::HandleLanguageCommand));
+}
+
+void UELB_SaveSubsystem::Deinitialize()
+{
+	if (LanguageCommand != nullptr)
+	{
+		IConsoleManager::Get().UnregisterConsoleObject(LanguageCommand);
+		LanguageCommand = nullptr;
+	}
+
+	if (GIsEditor)
+	{
+		FTextLocalizationManager::Get().DisableGameLocalizationPreview();
+	}
+
+	Super::Deinitialize();
+}
+
+// PIE에서 SetCurrentCulture를 쓰면 에디터 화면까지 한국어로 바뀌므로, 에디터에서는 게임 문구 미리 보기만 켠다.
+void UELB_SaveSubsystem::ApplyLanguage() const
+{
+	const FString CultureName = SaveGame->Language == EELB_Language::Korean ? TEXT("ko") : TEXT("en");
+	if (GIsEditor)
+	{
+		FTextLocalizationManager::Get().EnableGameLocalizationPreview(CultureName);
+	}
+	else
+	{
+		FInternationalization::Get().SetCurrentCulture(CultureName);
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("ELB_SaveSubsystem: 화면 언어 %s(%s) 적용. 예: %s, %s"),
+		*StaticEnum<EELB_Language>()->GetNameStringByValue(static_cast<int64>(SaveGame->Language)), *CultureName,
+		*FText::FromStringTable(TEXT("ST_Foods"), TEXT("Jjajangmyeon")).ToString(),
+		*FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_HalfCow")).ToString());
+}
+
+void UELB_SaveSubsystem::HandleLanguageCommand(const TArray<FString>& Args)
+{
+	const int64 Value = Args.IsEmpty() ? INDEX_NONE : StaticEnum<EELB_Language>()->GetValueByNameString(Args[0]);
+	if (Value == INDEX_NONE)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ELB_SaveSubsystem: 사용법: ELB.Language Korean 또는 ELB.Language English"));
+		return;
+	}
+	SetLanguage(static_cast<EELB_Language>(Value));
 }
 
 bool UELB_SaveSubsystem::RecordJudgeResult(const FELB_JudgeResult& Result)
@@ -68,6 +122,7 @@ void UELB_SaveSubsystem::SetLanguage(EELB_Language NewLanguage)
 		SaveGame->Language = NewLanguage;
 		Save();
 	}
+	ApplyLanguage();
 }
 
 FString UELB_SaveSubsystem::DescribeRecords() const
