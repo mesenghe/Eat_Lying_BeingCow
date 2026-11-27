@@ -43,14 +43,14 @@ void UELB_FortuneWidget::BuildContent(UVerticalBox& Content)
 
 	UHorizontalBox* ButtonRow = AddRow(Content);
 	AddButton(*ButtonRow, UIText(TEXT("Common_Back")), GET_FUNCTION_NAME_CHECKED(UELB_FortuneWidget, HandleBack));
-	AddButton(*ButtonRow, UIText(TEXT("Fortune_Start")), GET_FUNCTION_NAME_CHECKED(UELB_FortuneWidget, HandleStart), 30);
+	AddButton(*ButtonRow, UIText(TEXT("Common_Next")), GET_FUNCTION_NAME_CHECKED(UELB_FortuneWidget, HandleNext), 30);
 }
 
-void UELB_FortuneWidget::HandleStart()
+void UELB_FortuneWidget::HandleNext()
 {
 	if (AELB_HUD* Hud = GetHud())
 	{
-		Hud->StartRun(Profile);
+		Hud->ShowTargetSelect(Profile);
 	}
 }
 

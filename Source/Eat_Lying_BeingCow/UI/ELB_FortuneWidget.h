@@ -1,4 +1,4 @@
-// 운세 화면: 입력한 생년월일로 계산한 별자리, 띠, 오늘의 운세(행운 계열)를 보여 주고 판을 시작한다. 나이와 나이 계수는 보여 주지 않는다(GDD 7번).
+// 운세 화면: 입력한 생년월일로 계산한 별자리, 띠, 오늘의 운세(행운 계열)를 보여 주고 목표 소 선택으로 넘어간다. 나이와 나이 계수는 보여 주지 않는다(GDD 7번).
 
 #pragma once
 
@@ -22,7 +22,7 @@ protected:
 
 private:
 	UFUNCTION()
-	void HandleStart();
+	void HandleNext();
 
 	UFUNCTION()
 	void HandleBack();

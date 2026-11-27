@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-27 04:49\n"
-"PO-Revision-Date: 2026-11-27 04:49\n"
+"POT-Creation-Date: 2026-11-27 05:00\n"
+"PO-Revision-Date: 2026-11-27 05:00\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -412,6 +412,83 @@ msgctxt "ST_UI,Gender_Male"
 msgid "Male"
 msgstr "Male"
 
+#. Key:	Hud_Breakfast
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_Breakfast"
+msgid "Breakfast"
+msgstr "Breakfast"
+
+#. Key:	Hud_CowParts
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_CowParts"
+msgid "Cow parts: {0}"
+msgstr "Cow parts: {0}"
+
+#. Key:	Hud_DayMeal
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_DayMeal"
+msgid "Day {0} · {1}  ({2}/{3})"
+msgstr "Day {0} · {1}  ({2}/{3})"
+
+#. Key:	Hud_Dinner
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_Dinner"
+msgid "Dinner"
+msgstr "Dinner"
+
+#. Key:	Hud_Food
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_Food"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#. Key:	Hud_FoodEaten
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_FoodEaten"
+msgid "{0}: {1} (eaten)"
+msgstr "{0}: {1} (eaten)"
+
+#. Key:	Hud_LieDown
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_LieDown"
+msgid "Lie down on the bed or sofa! Now x{0} · {1}s"
+msgstr "Lie down on the bed or sofa! Now x{0} · {1}s"
+
+#. Key:	Hud_Lunch
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_Lunch"
+msgid "Lunch"
+msgstr "Lunch"
+
+#. Key:	Hud_Lying
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_Lying"
+msgid "Resting... the next meal is coming"
+msgstr "Resting... the next meal is coming"
+
+#. Key:	Hud_None
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_None"
+msgid "none"
+msgstr "none"
+
+#. Key:	Hud_PickFoods
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_PickFoods"
+msgid "Click {1} dishes to eat ({0}/{1}) · {2}s"
+msgstr "Click {1} dishes to eat ({0}/{1}) · {2}s"
+
 #. Key:	Language_English
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
@@ -425,6 +502,34 @@ msgstr "English"
 msgctxt "ST_UI,Language_Korean"
 msgid "한국어"
 msgstr "한국어"
+
+#. Key:	Part_Ears
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Part_Ears"
+msgid "Ears"
+msgstr "Ears"
+
+#. Key:	Part_Horns
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Part_Horns"
+msgid "Horns"
+msgstr "Horns"
+
+#. Key:	Part_Nose
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Part_Nose"
+msgid "Nose"
+msgstr "Nose"
+
+#. Key:	Part_Tail
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Part_Tail"
+msgid "Tail"
+msgstr "Tail"
 
 #. Key:	Profile_BirthDate
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -537,6 +642,48 @@ msgstr "Language"
 msgctxt "ST_UI,Settings_Title"
 msgid "Settings"
 msgstr "Settings"
+
+#. Key:	Shape_Cone
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Shape_Cone"
+msgid "Cone"
+msgstr "Cone"
+
+#. Key:	Shape_Cube
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Shape_Cube"
+msgid "Cube"
+msgstr "Cube"
+
+#. Key:	Shape_Cylinder
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Shape_Cylinder"
+msgid "Cylinder"
+msgstr "Cylinder"
+
+#. Key:	Shape_Sphere
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Shape_Sphere"
+msgid "Ball"
+msgstr "Ball"
+
+#. Key:	Target_Hint
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Target_Hint"
+msgid "Eat that country's food and lie down right after eating."
+msgstr "Eat that country's food and lie down right after eating."
+
+#. Key:	Target_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Target_Title"
+msgid "Which cow do you want to become?"
+msgstr "Which cow do you want to become?"
 
 #. Key:	Title_CowDex
 #. SourceLocation:	StringTables/ST_UI.csv

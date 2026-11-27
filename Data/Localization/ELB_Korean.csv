@@ -103,3 +103,24 @@ ST_Zodiacs,Animal_Monkey,원숭이띠
 ST_Zodiacs,Animal_Rooster,닭띠
 ST_Zodiacs,Animal_Dog,개띠
 ST_Zodiacs,Animal_Pig,돼지띠
+ST_UI,Target_Title,어떤 소가 되고 싶나요?
+ST_UI,Target_Hint,그 나라 음식을 먹고 바로 누우세요.
+ST_UI,Hud_DayMeal,{0}일차 {1} ({2}/{3}끼)
+ST_UI,Hud_Breakfast,아침
+ST_UI,Hud_Lunch,점심
+ST_UI,Hud_Dinner,저녁
+ST_UI,Hud_PickFoods,음식 {1}개를 클릭해 드세요 ({0}/{1}) · {2}초
+ST_UI,Hud_LieDown,침대나 소파에 누우세요! 지금 x{0} · {1}초
+ST_UI,Hud_Lying,누워서 쉬는 중... 곧 다음 끼니
+ST_UI,Hud_Food,{0}: {1}
+ST_UI,Hud_FoodEaten,{0}: {1} (먹음)
+ST_UI,Hud_CowParts,돋아난 소 부위: {0}
+ST_UI,Hud_None,없음
+ST_UI,Part_Ears,귀
+ST_UI,Part_Tail,꼬리
+ST_UI,Part_Horns,뿔
+ST_UI,Part_Nose,코
+ST_UI,Shape_Sphere,공
+ST_UI,Shape_Cone,원뿔
+ST_UI,Shape_Cylinder,원기둥
+ST_UI,Shape_Cube,상자

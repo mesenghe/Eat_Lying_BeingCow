@@ -1,4 +1,4 @@
-// 판 시작 전 화면 위젯들의 공통 바탕. 위젯 에셋 없이 C++에서 위젯 트리(어두운 배경 + 가운데 세로 목록)를 만들고, 글자·버튼을 붙이는 도우미를 준다.
+// 화면 위젯들의 공통 바탕. 위젯 에셋 없이 C++에서 위젯 트리(어두운 전체 배경 + 가운데 세로 목록, 또는 왼쪽 위 반투명 칸)를 만들고, 글자·버튼을 붙이는 도우미를 준다.
 
 #pragma once
 
@@ -37,6 +37,9 @@ public:
 protected:
 	// 화면마다 세로 목록 안에 글자와 버튼을 채운다.
 	virtual void BuildContent(UVerticalBox& Content) {}
+
+	// true면 전체 화면 배경 대신 왼쪽 위 작은 반투명 칸으로 만들고 클릭을 통과시킨다(플레이 중 HUD).
+	virtual bool IsCornerOverlay() const { return false; }
 
 	// ST_UI 문구 테이블의 문구.
 	static FText UIText(const TCHAR* Key);

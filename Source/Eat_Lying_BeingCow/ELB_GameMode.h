@@ -13,6 +13,46 @@ class AELB_DiningTable;
 class UDataTable;
 class UFontFace;
 
+// 플레이 HUD가 읽는 지금 끼니 상태. 계열·점수·소력처럼 결과를 드러내는 값은 넣지 않는다(GDD 6번 진행 피드백 규칙).
+struct FELB_MealHudState
+{
+	enum class EPhase : uint8
+	{
+		NotStarted,
+		Table,
+		AfterMeal,
+		Lying,
+		Finished
+	};
+
+	struct FFood
+	{
+		FText Name;
+
+		// 음식 메시가 생기기 전까지 자리를 구분하는 모양 이름(Sphere 등).
+		FString ShapeName;
+
+		bool bEaten = false;
+	};
+
+	EPhase Phase = EPhase::NotStarted;
+	int32 MealIndex = 0;
+	int32 MealCount = 9;
+	int32 MealsPerDay = 3;
+	int32 EatenCount = 0;
+	int32 FoodsPerMeal = 2;
+
+	// 지금 단계의 남은 시간(초)과 남은 시간 비율(1 → 0).
+	float SecondsLeft = 0.0f;
+	float TimeFraction = 0.0f;
+
+	// 식후 단계에서 지금 누우면 받는 배율. 버팀 구간이면 버팀 배율.
+	float CurrentMultiplier = 1.0f;
+
+	TArray<FFood> Foods;
+	int32 CowPartStage = 0;
+};
+
 // 중립 소 부위가 하나 돋아날 때 불린다. Part는 새로 돋아난 부위, Stage는 지금까지 돋아난 부위 수다.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FELB_OnCowPartGrown, EELB_CowPart, Part, int32, Stage);
 
@@ -26,8 +66,17 @@ public:
 	// 매 프레임 끼니 타이머를 진행하도록 Tick을 켜고 GDD 시작값으로 배율 구간을 채운다. 화면 흐름은 AELB_HUD가 맡는다.
 	AELB_GameMode();
 
-	// 프로필을 받아 한 판(9끼)을 시작한다. 이미 시작했거나 준비가 안 됐으면 false.
-	bool StartRun(const FELB_PlayerProfile& Profile);
+	// 프로필과 목표 소의 계열을 받아 한 판(9끼)을 시작한다. 이미 시작했거나 준비가 안 됐으면 false.
+	bool StartRun(const FELB_PlayerProfile& Profile, EELB_CowCategory InTargetCategory);
+
+	// 목표 소 선택 화면에 보여 줄 소 데이터. 계열 순서대로 돌려준다.
+	TArray<FELB_CowRow> GetCowRows() const;
+
+	// 플레이 HUD가 매 프레임 읽는 지금 끼니 상태.
+	FELB_MealHudState GetMealHudState() const;
+
+	// 빠른 확인용 임시 목표 소의 계열(콘솔 명령 ELB.QuickStart가 씀).
+	EELB_CowCategory GetTemporaryTargetCategory() const { return TemporaryTargetCategory; }
 
 	// 판을 시작하지 않고 프로필 계산 결과만 돌려준다(운세 화면용). 날짜가 맞지 않거나 데이터가 없으면 false.
 	bool EvaluateProfile(const FELB_PlayerProfile& Profile, FELB_ProfileResult& OutResult) const;
@@ -126,8 +175,11 @@ private:
 	// 로그용 끼니 이름(예: "1일차 아침")을 돌려준다.
 	FString GetMealLabel() const;
 
-	// 현재 일차·끼니·단계·남은 시간·배율·식탁 음식 또는 판정 결과를 화면 왼쪽 위에 임시 텍스트로 표시한다.
+	// 9끼 뒤 판정 결과를 화면 왼쪽 위에 임시 텍스트로 표시한다. 결과 카드(task 06-4) 전까지 쓴다. 플레이 중 정보는 플레이 HUD가 보여 준다.
 	void ShowDebugStatus() const;
+
+	// 음식 행 이름으로 화면용 음식 이름(지금 언어)을 돌려준다.
+	FText GetFoodDisplayText(FName FoodRowName) const;
 
 	// 음식 데이터 테이블. 행 구조는 ELB_FoodRow.
 	UPROPERTY(EditDefaultsOnly, Category = "Data")
@@ -173,7 +225,7 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Profile", meta = (ClampMin = "0.0"))
 	float OxYearMultiplier = 1.1f;
 
-	// 목표 소 선택 화면이 생기기 전까지 쓰는 임시 목표 소의 계열.
+	// 콘솔 명령 ELB.QuickStart로 바로 시작할 때 쓰는 임시 목표 소의 계열.
 	UPROPERTY(EditDefaultsOnly, Category = "Target")
 	EELB_CowCategory TemporaryTargetCategory = EELB_CowCategory::Korea;
 
@@ -247,6 +299,9 @@ private:
 
 	// 출제에 쓰는 난수. 판 시작에 새 씨앗으로 초기화한다.
 	FRandomStream FoodRandom;
+
+	// 이번 판의 목표 소 계열. StartRun에서 정한다.
+	EELB_CowCategory TargetCategory = EELB_CowCategory::Korea;
 
 	// 판정 결과가 목표 소와 같은지. Finished 단계에서만 의미가 있다.
 	bool bTargetAchieved = false;

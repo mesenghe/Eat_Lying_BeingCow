@@ -36,3 +36,24 @@ Fortune_Lucky,Lucky cuisine today: {0}
 Fortune_NoLucky,None
 Fortune_OxBonus,Year of the Ox! You'll turn into a cow a little more easily.
 Fortune_Start,Let's eat
+Target_Title,Which cow do you want to become?
+Target_Hint,Eat that country's food and lie down right after eating.
+Hud_DayMeal,Day {0} · {1}  ({2}/{3})
+Hud_Breakfast,Breakfast
+Hud_Lunch,Lunch
+Hud_Dinner,Dinner
+Hud_PickFoods,Click {1} dishes to eat ({0}/{1}) · {2}s
+Hud_LieDown,Lie down on the bed or sofa! Now x{0} · {1}s
+Hud_Lying,Resting... the next meal is coming
+Hud_Food,{0}: {1}
+Hud_FoodEaten,{0}: {1} (eaten)
+Hud_CowParts,Cow parts: {0}
+Hud_None,none
+Part_Ears,Ears
+Part_Tail,Tail
+Part_Horns,Horns
+Part_Nose,Nose
+Shape_Sphere,Ball
+Shape_Cone,Cone
+Shape_Cylinder,Cylinder
+Shape_Cube,Cube

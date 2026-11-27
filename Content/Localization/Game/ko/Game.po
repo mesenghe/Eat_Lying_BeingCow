@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-27 04:49\n"
-"PO-Revision-Date: 2026-11-27 04:49\n"
+"POT-Creation-Date: 2026-11-27 05:00\n"
+"PO-Revision-Date: 2026-11-27 05:00\n"
 "Language-Team: \n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
@@ -412,6 +412,83 @@ msgctxt "ST_UI,Gender_Male"
 msgid "Male"
 msgstr "남성"
 
+#. Key:	Hud_Breakfast
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_Breakfast"
+msgid "Breakfast"
+msgstr "아침"
+
+#. Key:	Hud_CowParts
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_CowParts"
+msgid "Cow parts: {0}"
+msgstr "돋아난 소 부위: {0}"
+
+#. Key:	Hud_DayMeal
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_DayMeal"
+msgid "Day {0} · {1}  ({2}/{3})"
+msgstr "{0}일차 {1} ({2}/{3}끼)"
+
+#. Key:	Hud_Dinner
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_Dinner"
+msgid "Dinner"
+msgstr "저녁"
+
+#. Key:	Hud_Food
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_Food"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#. Key:	Hud_FoodEaten
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_FoodEaten"
+msgid "{0}: {1} (eaten)"
+msgstr "{0}: {1} (먹음)"
+
+#. Key:	Hud_LieDown
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_LieDown"
+msgid "Lie down on the bed or sofa! Now x{0} · {1}s"
+msgstr "침대나 소파에 누우세요! 지금 x{0} · {1}초"
+
+#. Key:	Hud_Lunch
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_Lunch"
+msgid "Lunch"
+msgstr "점심"
+
+#. Key:	Hud_Lying
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_Lying"
+msgid "Resting... the next meal is coming"
+msgstr "누워서 쉬는 중... 곧 다음 끼니"
+
+#. Key:	Hud_None
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_None"
+msgid "none"
+msgstr "없음"
+
+#. Key:	Hud_PickFoods
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_PickFoods"
+msgid "Click {1} dishes to eat ({0}/{1}) · {2}s"
+msgstr "음식 {1}개를 클릭해 드세요 ({0}/{1}) · {2}초"
+
 #. Key:	Language_English
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
@@ -425,6 +502,34 @@ msgstr "English"
 msgctxt "ST_UI,Language_Korean"
 msgid "한국어"
 msgstr "한국어"
+
+#. Key:	Part_Ears
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Part_Ears"
+msgid "Ears"
+msgstr "귀"
+
+#. Key:	Part_Horns
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Part_Horns"
+msgid "Horns"
+msgstr "뿔"
+
+#. Key:	Part_Nose
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Part_Nose"
+msgid "Nose"
+msgstr "코"
+
+#. Key:	Part_Tail
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Part_Tail"
+msgid "Tail"
+msgstr "꼬리"
 
 #. Key:	Profile_BirthDate
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -537,6 +642,48 @@ msgstr "언어"
 msgctxt "ST_UI,Settings_Title"
 msgid "Settings"
 msgstr "설정"
+
+#. Key:	Shape_Cone
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Shape_Cone"
+msgid "Cone"
+msgstr "원뿔"
+
+#. Key:	Shape_Cube
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Shape_Cube"
+msgid "Cube"
+msgstr "상자"
+
+#. Key:	Shape_Cylinder
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Shape_Cylinder"
+msgid "Cylinder"
+msgstr "원기둥"
+
+#. Key:	Shape_Sphere
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Shape_Sphere"
+msgid "Ball"
+msgstr "공"
+
+#. Key:	Target_Hint
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Target_Hint"
+msgid "Eat that country's food and lie down right after eating."
+msgstr "그 나라 음식을 먹고 바로 누우세요."
+
+#. Key:	Target_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Target_Title"
+msgid "Which cow do you want to become?"
+msgstr "어떤 소가 되고 싶나요?"
 
 #. Key:	Title_CowDex
 #. SourceLocation:	StringTables/ST_UI.csv
