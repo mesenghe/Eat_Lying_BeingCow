@@ -49,14 +49,14 @@ GDD 9번 현지화 방침대로 음식·소 이름을 번역 가능한 문구 �
 
 ### 결과 확인
 - 참고(06-2 이후): PIE를 시작하면 타이틀 화면이 먼저 나온다. 아래 확인은 콘솔(`~` 키)에 `ELB.QuickStart`를 입력해 바로 끼니를 시작하거나, `시작` → `다음` → `먹으러 가기`로 들어가서 한다. `Temporary Profile`을 바꿔 보는 확인은 `ELB.QuickStart`로 시작하거나 프로필 화면에 같은 값을 입력한다.
-- [ ] 1. 에디터를 열면 Content Browser에 `Content/Fonts`(`FF_NotoSansKR_Regular`, `FF_NotoSansKR_Bold`)와 `Content/Localization/Game`(`en`, `ko` 폴더)이 보인다. `DT_Foods`를 열면 `Display Name`이 `Milk`처럼 영어 원문으로 보인다.
+- [x] 1. 에디터를 열면 Content Browser에 `Content/Fonts`(`FF_NotoSansKR_Regular`, `FF_NotoSansKR_Bold`)와 `Content/Localization/Game`(`en`, `ko` 폴더)이 보인다. `DT_Foods`를 열면 `Display Name`이 `Milk`처럼 영어 원문으로 보인다.
   - (참고) 2026-11-27 정식 빌드 성공, 데이터 테이블 다시 가져오기 문제 0개, 번역 60개 채움과 컴파일 성공
-- [ ] 2. `Session Frontend`에서 `EatLyingBeingCow` 테스트 11개가 모두 성공한다.
+- [x] 2. `Session Frontend`에서 `EatLyingBeingCow` 테스트 11개가 모두 성공한다.
   - (참고) 2026-11-27 명령줄 자동 테스트 11개 모두 성공
   - (참고) 2026-11-27 명령줄 자동 테스트 11개 모두 성공(06-4 기준)
-- [ ] 3. PIE를 실행하고 `` ` ``(물결표 키)로 콘솔을 열어 `ELB.Language Korean`을 입력하면 Output Log에 `화면 언어 Korean(ko) 적용. 예: 짜장면, 반인반소`가 남는다. 에디터 메뉴 글자는 바뀌지 않는다.
+- [x] 3. PIE를 실행하고 `` ` ``(물결표 키)로 콘솔을 열어 `ELB.Language Korean`을 입력하면 Output Log에 `화면 언어 Korean(ko) 적용. 예: 짜장면, 반인반소`가 남는다. 에디터 메뉴 글자는 바뀌지 않는다.
   - (참고) 2026-11-27 화면 없는 게임 실행에서 같은 명령으로 `짜장면, 반인반소`, 판정 `사람 그대로`, `목표 소 한우 (한국)` 확인
-- [ ] 4. 이어서 끼니를 진행하면 Output Log의 `끼니를 시작합니다. 음식: …`이 `비빔밥, 피자`처럼 한국어로 나온다.
+- [x] 4. 이어서 끼니를 진행하면 Output Log의 `끼니를 시작합니다. 음식: …`이 `비빔밥, 피자`처럼 한국어로 나온다.
   - (참고) 2026-11-27 `ELB.Language Korean` 뒤 끼니 로그가 `짜장면, 떡볶이`처럼 한국어
-- [ ] 5. PIE를 끄고 다시 실행하면 Output Log의 `도감 기록을 불러왔습니다 … 언어 Korean`과 `화면 언어 Korean(ko) 적용`이 보인다(저장된 언어로 시작). 확인 뒤 `ELB.Language English`로 되돌리면 `Jjajangmyeon, Half cow`로 돌아온다.
+- [x] 5. PIE를 끄고 다시 실행하면 Output Log의 `도감 기록을 불러왔습니다 … 언어 Korean`과 `화면 언어 Korean(ko) 적용`이 보인다(저장된 언어로 시작). 확인 뒤 `ELB.Language English`로 되돌리면 `Jjajangmyeon, Half cow`로 돌아온다.
   - (참고) 2026-11-27 저장된 언어로 시작(5번 재실행 중 유지 확인), `ELB.Language English`로 바꾸면 `Jjajangmyeon, Half cow`. 남은 것: PIE에서 에디터 메뉴 글자가 바뀌지 않는지는 에디터 안에서만 확인 가능
