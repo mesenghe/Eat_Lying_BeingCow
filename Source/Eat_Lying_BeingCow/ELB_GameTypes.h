@@ -97,6 +97,14 @@ enum class EELB_CowPart : uint8
 	Nose
 };
 
+// 화면 언어. 설정에서 바꾸고 저장한다.
+UENUM(BlueprintType)
+enum class EELB_Language : uint8
+{
+	Korean,
+	English
+};
+
 // 별자리 12개. 경계 날짜는 DT_Zodiacs에 둔다.
 UENUM(BlueprintType)
 enum class EELB_ZodiacSign : uint8

@@ -1,0 +1,53 @@
+// 게임이 켜져 있는 동안 저장 데이터(도감 기록, 언어 설정)를 들고 있고, 바뀔 때마다 디스크에 저장한다. 게임 인스턴스와 함께 자동으로 만들어진다.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "ELB_GameTypes.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "ELB_SaveSubsystem.generated.h"
+
+class UELB_SaveGame;
+struct FELB_JudgeResult;
+
+UCLASS()
+class EAT_LYING_BEINGCOW_API UELB_SaveSubsystem : public UGameInstanceSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	// 저장 파일을 불러온다. 없으면 새로 만들고 언어는 시스템 언어(한국어가 아니면 English)로 시작한다.
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
+	// 판정 결과를 도감에 기록하고 저장한다. 새로 발견했거나 최고 순도가 올랐으면 true.
+	bool RecordJudgeResult(const FELB_JudgeResult& Result);
+
+	// 이 키(ELB_CowDex 키)의 결과를 발견했는지.
+	UFUNCTION(BlueprintPure, Category = "Save")
+	bool IsDiscovered(FName ResultKey) const;
+
+	// 이 키의 최고 순도(%). 발견하지 않았으면 0.
+	UFUNCTION(BlueprintPure, Category = "Save")
+	float GetBestPurity(FName ResultKey) const;
+
+	// 발견한 결과 수.
+	UFUNCTION(BlueprintPure, Category = "Save")
+	int32 GetDiscoveredCount() const;
+
+	UFUNCTION(BlueprintPure, Category = "Save")
+	EELB_Language GetLanguage() const;
+
+	// 언어 설정값을 바꾸고 저장한다.
+	UFUNCTION(BlueprintCallable, Category = "Save")
+	void SetLanguage(EELB_Language NewLanguage);
+
+	// 로그용으로 발견한 결과를 "Cow_Korea 75%, Human 20%"처럼 만든다.
+	FString DescribeRecords() const;
+
+private:
+	// 지금 데이터를 저장 슬롯에 쓴다. 실패하면 경고를 남긴다.
+	void Save() const;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UELB_SaveGame> SaveGame;
+};

@@ -2,6 +2,9 @@
 
 #include "ELB_DiningTable.h"
 #include "ELB_MealPicker.h"
+#include "ELB_SaveGame.h"
+#include "ELB_SaveSubsystem.h"
+#include "Engine/GameInstance.h"
 #include "Engine/DataTable.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
@@ -78,6 +81,12 @@ void AELB_GameMode::BeginPlay()
 	{
 		UE_LOG(LogTemp, Warning, TEXT("%s: 맵에 ELB_DiningTable을 부모로 하는 식탁이 없어 끼니를 시작할 수 없습니다."), *GetName());
 		return;
+	}
+
+	if (const UELB_SaveSubsystem* SaveSubsystem = GetGameInstance()->GetSubsystem<UELB_SaveSubsystem>())
+	{
+		UE_LOG(LogTemp, Log, TEXT("%s: 도감 기록을 불러왔습니다: %d개 발견 (%s), 언어 %s"), *GetName(),
+			SaveSubsystem->GetDiscoveredCount(), *SaveSubsystem->DescribeRecords(), *GetEnumName(SaveSubsystem->GetLanguage()));
 	}
 
 	ApplyProfile();
@@ -403,6 +412,14 @@ void AELB_GameMode::JudgeFinalResult()
 		ProfileResult.Age, ProfileResult.AgeTimeScale);
 	UE_LOG(LogTemp, Log, TEXT("%s: 목표 소 %s %s"),
 		*GetName(), *GetCowDisplayName(TemporaryTargetCategory), bTargetAchieved ? TEXT("달성") : TEXT("달성 못 함"));
+
+	if (UELB_SaveSubsystem* SaveSubsystem = GetGameInstance()->GetSubsystem<UELB_SaveSubsystem>())
+	{
+		const bool bUpdated = SaveSubsystem->RecordJudgeResult(FinalResult);
+		UE_LOG(LogTemp, Log, TEXT("%s: 도감 기록 %s: %s (최고 순도 %.0f%%) / 전체: %s"), *GetName(),
+			bUpdated ? TEXT("갱신") : TEXT("유지"), *ELB_CowDex::GetResultKey(FinalResult).ToString(),
+			SaveSubsystem->GetBestPurity(ELB_CowDex::GetResultKey(FinalResult)), *SaveSubsystem->DescribeRecords());
+	}
 }
 
 // 한 끼니에 기준을 두 개 넘으면 부위가 두 개 돋아나므로, 부위마다 따로 이벤트를 부른다.
