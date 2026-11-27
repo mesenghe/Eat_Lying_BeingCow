@@ -34,6 +34,7 @@
 -->
 
 - `Source/Eat_Lying_BeingCow/`: 게임 모듈 C++. 플레이어 조작, 끼니 진행, 원룸 오브젝트의 공통 동작, 데이터 형식, 판정·프로필·출제 계산, 저장 (예: `ELB_PlayerController`, `ELB_GameMode`, `ELB_RoomObject`, `ELB_DiningTable`, `ELB_GameTypes`, `ELB_CowJudge`, `ELB_ProfileCalc`, `ELB_MealPicker`, `ELB_SaveSubsystem`)
+- `Source/Eat_Lying_BeingCow/UI/`: 화면 흐름을 맡는 HUD와 위젯 에셋 없이 C++로 만드는 화면 위젯 (예: `ELB_HUD`, `ELB_MenuWidgetBase`, `ELB_TitleWidget`)
 - `Source/Eat_Lying_BeingCow/Tests/`: 에디터 Session Frontend에서 실행하는 자동 테스트 (예: `ELB_CowJudgeTest`, `ELB_ProfileCalcTest`)
 - `Data/`: 데이터 테이블의 CSV 원본. 에디터에서 Content의 Data 폴더로 가져와 데이터 테이블 에셋을 만든다 (예: `ELB_Foods.csv`, `ELB_Cows.csv`)
 - `Content/Maps/`: 레벨 (예: `L_Room`)

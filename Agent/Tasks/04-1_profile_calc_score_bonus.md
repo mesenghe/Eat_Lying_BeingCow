@@ -55,6 +55,7 @@
 - [x] 현재 task 문서가 실제 구현 기준으로 갱신됨
 
 ### 결과 확인
+- 참고(06-2 이후): PIE를 시작하면 타이틀 화면이 먼저 나온다. 아래 확인은 콘솔(`~` 키)에 `ELB.QuickStart`를 입력해 바로 끼니를 시작하거나, `시작` → `다음` → `먹으러 가기`로 들어가서 한다. `Temporary Profile`을 바꿔 보는 확인은 `ELB.QuickStart`로 시작하거나 프로필 화면에 같은 값을 입력한다.
 - [ ] 1. 에디터를 열면 `Content/Data`에 `DT_Zodiacs`(12행), `DT_LunarNewYear`(107행)가 있다. `BP_ELB_GameMode`의 `Class Defaults`에서 `Data` 칸 4개가 모두 채워져 있고, `Profile` 항목에 `Temporary Profile`이 보인다.
   - (참고) 2026-11-27 정식 빌드 성공, 데이터 테이블 가져오기 문제 0개
 - [ ] 2. `Tools` → `Session Frontend` → `Automation`에서 `EatLyingBeingCow`를 실행하면 테스트 6개가 모두 성공한다.

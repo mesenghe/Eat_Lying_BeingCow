@@ -5,6 +5,7 @@
 #include "ELB_SaveGame.h"
 #include "ELB_SaveSubsystem.h"
 #include "Engine/GameInstance.h"
+#include "UI/ELB_HUD.h"
 #include "Engine/DataTable.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
@@ -42,6 +43,7 @@ namespace
 AELB_GameMode::AELB_GameMode()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	HUDClass = AELB_HUD::StaticClass();
 
 	LieDownTiers.Add(FELB_LieDownTier(2.0f, 2.0f));
 	LieDownTiers.Add(FELB_LieDownTier(5.0f, 1.5f));
@@ -89,10 +91,29 @@ void AELB_GameMode::BeginPlay()
 			SaveSubsystem->GetDiscoveredCount(), *SaveSubsystem->DescribeRecords(), *GetEnumName(SaveSubsystem->GetLanguage()));
 	}
 
-	ApplyProfile();
+	bReadyToRun = true;
+}
+
+// 화면 흐름(타이틀 → 프로필 → 운세)이 끝나면 HUD가 부른다.
+bool AELB_GameMode::StartRun(const FELB_PlayerProfile& Profile)
+{
+	if (!bReadyToRun || Phase != EMealPhase::NotStarted)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: 판을 시작할 수 없습니다(준비 %s, 이미 시작 %s)."), *GetName(),
+			bReadyToRun ? TEXT("됨") : TEXT("안 됨"), Phase != EMealPhase::NotStarted ? TEXT("예") : TEXT("아니오"));
+		return false;
+	}
+
+	ApplyProfile(Profile);
 	PrepareFoodPicking();
 	CowPartStage = 0;
 	StartMeal(0);
+	return true;
+}
+
+bool AELB_GameMode::EvaluateProfile(const FELB_PlayerProfile& Profile, FELB_ProfileResult& OutResult) const
+{
+	return bReadyToRun && ELB_ProfileCalc::Evaluate(Profile, *ZodiacTable, *LunarNewYearTable, AgeTiers, OverAgeTimeScale, FDateTime::Today(), OutResult);
 }
 
 // 판마다 다른 출제가 나오도록 새 씨앗으로 난수를 초기화한다.
@@ -154,10 +175,9 @@ bool AELB_GameMode::ValidateDataTables() const
 }
 
 // 생년월일이 날짜로 맞지 않으면 보정 없이(나이 계수 1.0) 진행해 끼니 확인은 계속할 수 있게 한다.
-void AELB_GameMode::ApplyProfile()
+void AELB_GameMode::ApplyProfile(const FELB_PlayerProfile& Profile)
 {
-	const FELB_PlayerProfile& Profile = TemporaryProfile;
-	const bool bValid = ELB_ProfileCalc::Evaluate(Profile, *ZodiacTable, *LunarNewYearTable, AgeTiers, OverAgeTimeScale, FDateTime::Today(), ProfileResult);
+	const bool bValid = EvaluateProfile(Profile, ProfileResult);
 
 	ScoreBonus = FELB_ScoreBonus();
 	if (bValid)
@@ -169,7 +189,7 @@ void AELB_GameMode::ApplyProfile()
 	else
 	{
 		ProfileResult = FELB_ProfileResult();
-		UE_LOG(LogTemp, Warning, TEXT("%s: 임시 프로필의 생년월일 %d-%02d-%02d이(가) 없는 날짜라 프로필 보정 없이 진행합니다."),
+		UE_LOG(LogTemp, Warning, TEXT("%s: 프로필의 생년월일 %d-%02d-%02d이(가) 없는 날짜라 프로필 보정 없이 진행합니다."),
 			*GetName(), Profile.BirthYear, Profile.BirthMonth, Profile.BirthDay);
 	}
 
@@ -193,6 +213,12 @@ void AELB_GameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
+	// 화면 흐름 중에는 끼니 시간도 흐르지 않고 임시 표시도 하지 않는다.
+	if (Phase == EMealPhase::NotStarted)
+	{
+		return;
+	}
+
 	if (Phase != EMealPhase::Finished)
 	{
 		PhaseElapsedSeconds += DeltaSeconds;
@@ -200,6 +226,9 @@ void AELB_GameMode::Tick(float DeltaSeconds)
 
 	switch (Phase)
 	{
+	case EMealPhase::NotStarted:
+		break;
+
 	case EMealPhase::Table:
 		if (PhaseElapsedSeconds >= TableTimeLimit)
 		{
@@ -567,6 +596,7 @@ void AELB_GameMode::ShowDebugStatus() const
 			Lines.Add(FString::Printf(TEXT("Lying: next meal in %.1fs"), FMath::Max(0.0f, LyingFastForwardTime - PhaseElapsedSeconds)));
 			break;
 
+		case EMealPhase::NotStarted:
 		case EMealPhase::Finished:
 			break;
 		}

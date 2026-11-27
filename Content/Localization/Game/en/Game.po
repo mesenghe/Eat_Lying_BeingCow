@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-27 04:35\n"
-"PO-Revision-Date: 2026-11-27 04:35\n"
+"POT-Creation-Date: 2026-11-27 04:49\n"
+"PO-Revision-Date: 2026-11-27 04:49\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -314,12 +314,187 @@ msgctxt "ST_Foods,Yogurt"
 msgid "Yogurt"
 msgstr "Yogurt"
 
+#. Key:	Basis_Lunar
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Basis_Lunar"
+msgid "Lunar New Year"
+msgstr "Lunar New Year"
+
+#. Key:	Basis_Solar
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Basis_Solar"
+msgid "January 1"
+msgstr "January 1"
+
+#. Key:	Common_Back
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Common_Back"
+msgid "Back"
+msgstr "Back"
+
+#. Key:	Common_Next
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Common_Next"
+msgid "Next"
+msgstr "Next"
+
 #. Key:	CowWithCountry
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,CowWithCountry"
 msgid "{0} ({1})"
 msgstr "{0} ({1})"
+
+#. Key:	Fortune_ChineseZodiac
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_ChineseZodiac"
+msgid "Zodiac animal: {0} (counted from {1})"
+msgstr "Zodiac animal: {0} (counted from {1})"
+
+#. Key:	Fortune_Lucky
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_Lucky"
+msgid "Lucky cuisine today: {0}"
+msgstr "Lucky cuisine today: {0}"
+
+#. Key:	Fortune_NoLucky
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_NoLucky"
+msgid "None"
+msgstr "None"
+
+#. Key:	Fortune_OxBonus
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_OxBonus"
+msgid "Year of the Ox! You'll turn into a cow a little more easily."
+msgstr "Year of the Ox! You'll turn into a cow a little more easily."
+
+#. Key:	Fortune_Start
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_Start"
+msgid "Let's eat"
+msgstr "Let's eat"
+
+#. Key:	Fortune_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_Title"
+msgid "Today's Fortune"
+msgstr "Today's Fortune"
+
+#. Key:	Fortune_Zodiac
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_Zodiac"
+msgid "Star sign: {0}"
+msgstr "Star sign: {0}"
+
+#. Key:	Gender_Female
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Gender_Female"
+msgid "Female"
+msgstr "Female"
+
+#. Key:	Gender_Male
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Gender_Male"
+msgid "Male"
+msgstr "Male"
+
+#. Key:	Language_English
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Language_English"
+msgid "English"
+msgstr "English"
+
+#. Key:	Language_Korean
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Language_Korean"
+msgid "한국어"
+msgstr "한국어"
+
+#. Key:	Profile_BirthDate
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_BirthDate"
+msgid "Date of birth (solar calendar)"
+msgstr "Date of birth (solar calendar)"
+
+#. Key:	Profile_Day
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Day"
+msgid "Day"
+msgstr "Day"
+
+#. Key:	Profile_Gender
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Gender"
+msgid "Gender"
+msgstr "Gender"
+
+#. Key:	Profile_InvalidDate
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_InvalidDate"
+msgid "Please enter a real date that isn't in the future."
+msgstr "Please enter a real date that isn't in the future."
+
+#. Key:	Profile_Month
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Month"
+msgid "Month"
+msgstr "Month"
+
+#. Key:	Profile_PrivacyNotice
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_PrivacyNotice"
+msgid "Your birth date and gender are used only for this game and are never saved."
+msgstr "Your birth date and gender are used only for this game and are never saved."
+
+#. Key:	Profile_Random
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Random"
+msgid "Random"
+msgstr "Random"
+
+#. Key:	Profile_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Title"
+msgid "Who are you?"
+msgstr "Who are you?"
+
+#. Key:	Profile_Year
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Year"
+msgid "Year"
+msgstr "Year"
+
+#. Key:	Profile_YearBasis
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_YearBasis"
+msgid "Your zodiac animal year starts on"
+msgstr "Your zodiac animal year starts on"
 
 #. Key:	Result_Golden
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -348,6 +523,139 @@ msgstr "Still human"
 msgctxt "ST_UI,Result_Hybrid"
 msgid "Hybrid of {0} x {1}"
 msgstr "Hybrid of {0} x {1}"
+
+#. Key:	Settings_Language
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Settings_Language"
+msgid "Language"
+msgstr "Language"
+
+#. Key:	Settings_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Settings_Title"
+msgid "Settings"
+msgstr "Settings"
+
+#. Key:	Title_CowDex
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Title_CowDex"
+msgid "Cow Dex"
+msgstr "Cow Dex"
+
+#. Key:	Title_GameName
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Title_GameName"
+msgid "Eat, Lying, Being Cow"
+msgstr "Eat, Lying, Being Cow"
+
+#. Key:	Title_Settings
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Title_Settings"
+msgid "Settings"
+msgstr "Settings"
+
+#. Key:	Title_Start
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Title_Start"
+msgid "Start"
+msgstr "Start"
+
+#. Key:	Title_Tagline
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Title_Tagline"
+msgid "Lie down right after eating, and you'll turn into a cow!"
+msgstr "Lie down right after eating, and you'll turn into a cow!"
+
+#. Key:	Animal_Dog
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Dog"
+msgid "Dog"
+msgstr "Dog"
+
+#. Key:	Animal_Dragon
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Dragon"
+msgid "Dragon"
+msgstr "Dragon"
+
+#. Key:	Animal_Goat
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Goat"
+msgid "Goat"
+msgstr "Goat"
+
+#. Key:	Animal_Horse
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Horse"
+msgid "Horse"
+msgstr "Horse"
+
+#. Key:	Animal_Monkey
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Monkey"
+msgid "Monkey"
+msgstr "Monkey"
+
+#. Key:	Animal_Ox
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Ox"
+msgid "Ox"
+msgstr "Ox"
+
+#. Key:	Animal_Pig
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Pig"
+msgid "Pig"
+msgstr "Pig"
+
+#. Key:	Animal_Rabbit
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Rabbit"
+msgid "Rabbit"
+msgstr "Rabbit"
+
+#. Key:	Animal_Rat
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Rat"
+msgid "Rat"
+msgstr "Rat"
+
+#. Key:	Animal_Rooster
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Rooster"
+msgid "Rooster"
+msgstr "Rooster"
+
+#. Key:	Animal_Snake
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Snake"
+msgid "Snake"
+msgstr "Snake"
+
+#. Key:	Animal_Tiger
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Tiger"
+msgid "Tiger"
+msgstr "Tiger"
 
 #. Key:	Aquarius
 #. SourceLocation:	StringTables/ST_Zodiacs.csv

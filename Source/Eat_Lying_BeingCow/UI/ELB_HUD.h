@@ -1,0 +1,87 @@
+// 판 시작 전 화면 흐름(타이틀 → 설정 / 프로필 → 운세)을 맡는다. 화면 위젯을 만들고 바꾸며, 흐름이 끝나면 게임 모드에 판 시작을 요청한다.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "../ELB_GameTypes.h"
+#include "Fonts/SlateFontInfo.h"
+#include "GameFramework/HUD.h"
+#include "ELB_HUD.generated.h"
+
+class AELB_GameMode;
+class IConsoleObject;
+class UELB_MenuWidgetBase;
+struct FCompositeFont;
+
+UCLASS()
+class EAT_LYING_BEINGCOW_API AELB_HUD : public AHUD
+{
+	GENERATED_BODY()
+
+public:
+	// 타이틀 화면을 보여 준다.
+	void ShowTitle();
+
+	// 설정(언어) 화면을 보여 준다.
+	void ShowSettings();
+
+	// 프로필 입력 화면을 보여 준다. 직전에 입력한 값이 있으면 이어서 보여 준다.
+	void ShowProfile();
+
+	// 프로필로 계산한 운세 화면을 보여 준다. 계산할 수 없으면 프로필 화면에 머문다.
+	void ShowFortune(const FELB_PlayerProfile& Profile);
+
+	// 화면을 모두 닫고 게임 모드에 판 시작을 요청한다.
+	void StartRun(const FELB_PlayerProfile& Profile);
+
+	// 언어를 바꾸고 지금 화면을 새 언어로 다시 만든다.
+	void ChangeLanguage(EELB_Language NewLanguage);
+
+	// 화면 문구 글꼴. 게임 모드에 지정한 글꼴 면을 쓰고, 없으면 엔진 기본 글꼴을 쓴다.
+	FSlateFontInfo GetFont(int32 Size, bool bBold) const;
+
+	// 마지막으로 입력한 프로필(다시 하기 전까지 프로필 화면에 이어서 보여 줌).
+	const FELB_PlayerProfile& GetLastProfile() const { return LastProfile; }
+
+	AELB_GameMode* GetGameMode() const;
+
+protected:
+	// 타이틀 화면을 띄우고 임시 콘솔 명령을 등록한다.
+	virtual void BeginPlay() override;
+
+	// 임시 콘솔 명령을 지운다.
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+private:
+	enum class EScreen : uint8
+	{
+		None,
+		Title,
+		Settings,
+		Profile,
+		Fortune
+	};
+
+	// 지금 화면 위젯을 닫고 새 위젯을 띄운다.
+	void ReplaceScreen(EScreen NewScreen, UELB_MenuWidgetBase* NewWidget);
+
+	// 화면을 건너뛰고 게임 모드의 임시 프로필로 바로 시작한다(콘솔 명령 ELB.QuickStart).
+	void QuickStart();
+
+	// 확인용으로 화면을 바로 연다(콘솔 명령 ELB.Screen Title|Settings|Profile|Fortune). 운세는 마지막 프로필로 계산한다.
+	void HandleScreenCommand(const TArray<FString>& Args);
+
+	IConsoleObject* ScreenCommand = nullptr;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UELB_MenuWidgetBase> CurrentWidget;
+
+	EScreen CurrentScreen = EScreen::None;
+
+	FELB_PlayerProfile LastProfile;
+
+	// 글꼴 면을 굵기별로 묶은 글꼴. 처음 필요할 때 만든다.
+	mutable TSharedPtr<FCompositeFont> CompositeFont;
+
+	IConsoleObject* QuickStartCommand = nullptr;
+};

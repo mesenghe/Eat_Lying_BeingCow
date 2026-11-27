@@ -1,4 +1,4 @@
-# 프로젝트 Data/Fonts의 Noto Sans KR 글꼴 파일을 글꼴 면(Font Face) 에셋으로 가져온다.
+# 프로젝트 Data/Fonts의 Noto Sans KR 글꼴 파일을 글꼴 면(Font Face) 에셋으로 가져오고, 게임 모드 Blueprint의 UI 글꼴 칸에 지정한다.
 # 여러 굵기를 묶는 글꼴(Font) 에셋 구성(FontData)은 Python에서 지정할 수 없어서, 위젯 쪽 C++이 글꼴 면을 받아 묶는다.
 # 라이선스: SIL Open Font License 1.1 (Data/Fonts/OFL.txt). 출처: https://github.com/notofonts/noto-cjk (Sans/SubsetOTF/KR)
 #
@@ -52,11 +52,37 @@ def ensure_face(file_name, asset_name):
     return unreal.load_asset(asset_path) if APPLY else None
 
 
+GAME_MODE_BP = "/Game/Blueprints/BP_ELB_GameMode"
+
+# 게임 모드의 UI 글꼴 칸 이름과 넣을 글꼴 면
+FONT_ASSIGNMENTS = [
+    ("ui_regular_font_face", "FF_NotoSansKR_Regular"),
+    ("ui_bold_font_face", "FF_NotoSansKR_Bold"),
+]
+
+
+def assign_to_game_mode():
+    blueprint = unreal.load_asset(GAME_MODE_BP)
+    if blueprint is None:
+        raise RuntimeError("게임 모드 Blueprint가 없습니다: " + GAME_MODE_BP)
+    defaults = unreal.get_default_object(blueprint.generated_class())
+    for property_name, asset_name in FONT_ASSIGNMENTS:
+        face = unreal.load_asset(FONT_FOLDER + "/" + asset_name) if APPLY else None
+        current = defaults.get_editor_property(property_name)
+        log("{}.{}: {} -> {}".format(GAME_MODE_BP, property_name, current.get_path_name() if current else "없음",
+                                    face.get_path_name() if face else asset_name + " (미리보기)"))
+        if APPLY:
+            defaults.set_editor_property(property_name, face)
+    if APPLY:
+        unreal.EditorAssetLibrary.save_asset(GAME_MODE_BP, only_if_is_dirty=False)
+
+
 def main():
     log("모드: " + ("적용" if APPLY else "미리보기 (--apply를 주면 적용)"))
     try:
         for file_name, asset_name in FACES:
             ensure_face(file_name, asset_name)
+        assign_to_game_mode()
         log("끝")
     except Exception as error:
         unreal.log_error("[import_fonts] 실패: {}".format(error))

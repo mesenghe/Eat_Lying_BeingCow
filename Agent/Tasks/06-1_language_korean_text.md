@@ -48,6 +48,7 @@ GDD 9번 현지화 방침대로 음식·소 이름을 번역 가능한 문구 �
 - [x] 현재 task 문서가 실제 구현 기준으로 갱신됨
 
 ### 결과 확인
+- 참고(06-2 이후): PIE를 시작하면 타이틀 화면이 먼저 나온다. 아래 확인은 콘솔(`~` 키)에 `ELB.QuickStart`를 입력해 바로 끼니를 시작하거나, `시작` → `다음` → `먹으러 가기`로 들어가서 한다. `Temporary Profile`을 바꿔 보는 확인은 `ELB.QuickStart`로 시작하거나 프로필 화면에 같은 값을 입력한다.
 - [ ] 1. 에디터를 열면 Content Browser에 `Content/Fonts`(`FF_NotoSansKR_Regular`, `FF_NotoSansKR_Bold`)와 `Content/Localization/Game`(`en`, `ko` 폴더)이 보인다. `DT_Foods`를 열면 `Display Name`이 `Milk`처럼 영어 원문으로 보인다.
   - (참고) 2026-11-27 정식 빌드 성공, 데이터 테이블 다시 가져오기 문제 0개, 번역 60개 채움과 컴파일 성공
 - [ ] 2. `Session Frontend`에서 `EatLyingBeingCow` 테스트 11개가 모두 성공한다.

@@ -4,3 +4,35 @@ Result_HalfCow,Half cow
 Result_Hybrid,Hybrid of {0} x {1}
 Result_Golden,Golden cow ({0})
 CowWithCountry,{0} ({1})
+Title_GameName,"Eat, Lying, Being Cow"
+Title_Tagline,"Lie down right after eating, and you'll turn into a cow!"
+Title_Start,Start
+Title_CowDex,Cow Dex
+Title_Settings,Settings
+Settings_Title,Settings
+Settings_Language,Language
+Language_Korean,한국어
+Language_English,English
+Common_Back,Back
+Common_Next,Next
+Profile_Title,Who are you?
+Profile_BirthDate,Date of birth (solar calendar)
+Profile_Year,Year
+Profile_Month,Month
+Profile_Day,Day
+Profile_Gender,Gender
+Gender_Female,Female
+Gender_Male,Male
+Profile_YearBasis,Your zodiac animal year starts on
+Basis_Solar,January 1
+Basis_Lunar,Lunar New Year
+Profile_InvalidDate,Please enter a real date that isn't in the future.
+Profile_PrivacyNotice,Your birth date and gender are used only for this game and are never saved.
+Profile_Random,Random
+Fortune_Title,Today's Fortune
+Fortune_Zodiac,Star sign: {0}
+Fortune_ChineseZodiac,Zodiac animal: {0} (counted from {1})
+Fortune_Lucky,Lucky cuisine today: {0}
+Fortune_NoLucky,None
+Fortune_OxBonus,Year of the Ox! You'll turn into a cow a little more easily.
+Fortune_Start,Let's eat

@@ -59,3 +59,47 @@ ST_UI,Result_HalfCow,반인반소
 ST_UI,Result_Hybrid,{0} × {1} 잡종소
 ST_UI,Result_Golden,황금소 ({0})
 ST_UI,CowWithCountry,{0} ({1})
+ST_UI,Title_GameName,먹고 눕고 소되라
+ST_UI,Title_Tagline,먹고 바로 누우면 소 된다!
+ST_UI,Title_Start,시작
+ST_UI,Title_CowDex,도감
+ST_UI,Title_Settings,설정
+ST_UI,Settings_Title,설정
+ST_UI,Settings_Language,언어
+ST_UI,Language_Korean,한국어
+ST_UI,Language_English,English
+ST_UI,Common_Back,뒤로
+ST_UI,Common_Next,다음
+ST_UI,Profile_Title,당신은 누구인가요?
+ST_UI,Profile_BirthDate,생년월일 (양력)
+ST_UI,Profile_Year,년
+ST_UI,Profile_Month,월
+ST_UI,Profile_Day,일
+ST_UI,Profile_Gender,성별
+ST_UI,Gender_Female,여성
+ST_UI,Gender_Male,남성
+ST_UI,Profile_YearBasis,띠 계산 기준
+ST_UI,Basis_Solar,양력 1월 1일
+ST_UI,Basis_Lunar,음력 설날
+ST_UI,Profile_InvalidDate,실제로 있는 지난 날짜를 입력해 주세요.
+ST_UI,Profile_PrivacyNotice,생년월일과 성별은 이번 판에서만 쓰고 저장하지 않습니다.
+ST_UI,Profile_Random,무작위
+ST_UI,Fortune_Title,오늘의 운세
+ST_UI,Fortune_Zodiac,별자리: {0}
+ST_UI,Fortune_ChineseZodiac,띠: {0} ({1} 기준)
+ST_UI,Fortune_Lucky,오늘의 행운 음식: {0}
+ST_UI,Fortune_NoLucky,없음
+ST_UI,Fortune_OxBonus,소띠라서 조금 더 쉽게 소가 됩니다!
+ST_UI,Fortune_Start,먹으러 가기
+ST_Zodiacs,Animal_Rat,쥐띠
+ST_Zodiacs,Animal_Ox,소띠
+ST_Zodiacs,Animal_Tiger,호랑이띠
+ST_Zodiacs,Animal_Rabbit,토끼띠
+ST_Zodiacs,Animal_Dragon,용띠
+ST_Zodiacs,Animal_Snake,뱀띠
+ST_Zodiacs,Animal_Horse,말띠
+ST_Zodiacs,Animal_Goat,양띠
+ST_Zodiacs,Animal_Monkey,원숭이띠
+ST_Zodiacs,Animal_Rooster,닭띠
+ST_Zodiacs,Animal_Dog,개띠
+ST_Zodiacs,Animal_Pig,돼지띠

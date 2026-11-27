@@ -11,6 +11,7 @@
 
 class AELB_DiningTable;
 class UDataTable;
+class UFontFace;
 
 // 중립 소 부위가 하나 돋아날 때 불린다. Part는 새로 돋아난 부위, Stage는 지금까지 돋아난 부위 수다.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FELB_OnCowPartGrown, EELB_CowPart, Part, int32, Stage);
@@ -22,8 +23,24 @@ class EAT_LYING_BEINGCOW_API AELB_GameMode : public AGameModeBase
 	GENERATED_BODY()
 
 public:
-	// 매 프레임 끼니 타이머를 진행하도록 Tick을 켜고 GDD 시작값으로 배율 구간을 채운다.
+	// 매 프레임 끼니 타이머를 진행하도록 Tick을 켜고 GDD 시작값으로 배율 구간을 채운다. 화면 흐름은 AELB_HUD가 맡는다.
 	AELB_GameMode();
+
+	// 프로필을 받아 한 판(9끼)을 시작한다. 이미 시작했거나 준비가 안 됐으면 false.
+	bool StartRun(const FELB_PlayerProfile& Profile);
+
+	// 판을 시작하지 않고 프로필 계산 결과만 돌려준다(운세 화면용). 날짜가 맞지 않거나 데이터가 없으면 false.
+	bool EvaluateProfile(const FELB_PlayerProfile& Profile, FELB_ProfileResult& OutResult) const;
+
+	// 한 판이 시작됐는지.
+	bool IsRunStarted() const { return Phase != EMealPhase::NotStarted; }
+
+	// 화면 문구에 쓰는 글꼴 면. 굵기별로 Class Defaults에서 지정한다. 비어 있으면 엔진 기본 글꼴을 쓴다.
+	const UFontFace* GetUIRegularFontFace() const { return UIRegularFontFace; }
+	const UFontFace* GetUIBoldFontFace() const { return UIBoldFontFace; }
+
+	// 빠른 확인용 임시 프로필(콘솔 명령 ELB.QuickStart가 씀).
+	const FELB_PlayerProfile& GetTemporaryProfile() const { return TemporaryProfile; }
 
 	// 끼니 단계별 제한 시간을 확인하고 진행 정보를 화면에 표시한다.
 	virtual void Tick(float DeltaSeconds) override;
@@ -43,13 +60,14 @@ public:
 	FELB_OnCowPartGrown OnCowPartGrown;
 
 protected:
-	// 데이터 테이블과 식탁을 확인하고 첫 끼니를 시작한다.
+	// 데이터 테이블과 식탁을 확인하고, 화면 흐름이 StartRun을 부를 때까지 기다린다.
 	virtual void BeginPlay() override;
 
 private:
 	// 한 끼니 안의 진행 단계.
 	enum class EMealPhase : uint8
 	{
+		NotStarted,	// 타이틀·프로필 화면 중이라 아직 끼니가 시작되지 않음
 		Table,		// 식탁에 음식이 놓여 있고 2개를 고르는 중
 		AfterMeal,	// 2개를 다 먹고 식후 타이머가 흐르는 중
 		Lying,		// 누워서 다음 끼니까지 빨리감기 중
@@ -63,8 +81,8 @@ private:
 	// 데이터 테이블이 지정되어 있고 행 구조가 맞는지 확인한다. 문제가 있으면 로그를 남기고 false.
 	bool ValidateDataTables() const;
 
-	// 임시 프로필로 별자리·띠·나이를 계산하고, 점수 보정과 나이 계수를 적용한 시간 값을 정한다.
-	void ApplyProfile();
+	// 프로필로 별자리·띠·나이를 계산하고, 점수 보정과 나이 계수를 적용한 시간 값을 정한다.
+	void ApplyProfile(const FELB_PlayerProfile& Profile);
 
 	// 해당 번호의 끼니를 시작하고 음식을 뽑는다. 마지막 끼니를 넘으면 판정한다.
 	void StartMeal(int32 NewMealIndex);
@@ -127,9 +145,17 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Data")
 	TObjectPtr<UDataTable> LunarNewYearTable;
 
-	// 프로필 입력 화면이 생기기 전까지 쓰는 임시 프로필.
+	// 콘솔 명령 ELB.QuickStart로 화면을 건너뛰고 바로 시작할 때 쓰는 임시 프로필.
 	UPROPERTY(EditDefaultsOnly, Category = "Profile")
 	FELB_PlayerProfile TemporaryProfile;
+
+	// 화면 문구의 보통 굵기 글꼴 면.
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TObjectPtr<UFontFace> UIRegularFontFace;
+
+	// 화면 문구의 굵은 글꼴 면.
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TObjectPtr<UFontFace> UIBoldFontFace;
 
 	// 만 나이 구간별 나이 계수. 낮은 나이 구간부터 순서대로 둔다.
 	UPROPERTY(EditDefaultsOnly, Category = "Profile")
@@ -195,7 +221,10 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<AELB_DiningTable> DiningTable;
 
-	EMealPhase Phase = EMealPhase::Finished;
+	EMealPhase Phase = EMealPhase::NotStarted;
+
+	// 데이터 테이블과 식탁이 준비되어 판을 시작할 수 있는지. BeginPlay에서 정한다.
+	bool bReadyToRun = false;
 
 	// 0부터 시작하는 끼니 번호. 0~2는 1일차, 3~5는 2일차, 6~8은 3일차.
 	int32 MealIndex = 0;

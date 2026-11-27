@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-27 04:35\n"
-"PO-Revision-Date: 2026-11-27 04:35\n"
+"POT-Creation-Date: 2026-11-27 04:49\n"
+"PO-Revision-Date: 2026-11-27 04:49\n"
 "Language-Team: \n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
@@ -314,12 +314,187 @@ msgctxt "ST_Foods,Yogurt"
 msgid "Yogurt"
 msgstr "요거트"
 
+#. Key:	Basis_Lunar
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Basis_Lunar"
+msgid "Lunar New Year"
+msgstr "음력 설날"
+
+#. Key:	Basis_Solar
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Basis_Solar"
+msgid "January 1"
+msgstr "양력 1월 1일"
+
+#. Key:	Common_Back
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Common_Back"
+msgid "Back"
+msgstr "뒤로"
+
+#. Key:	Common_Next
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Common_Next"
+msgid "Next"
+msgstr "다음"
+
 #. Key:	CowWithCountry
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,CowWithCountry"
 msgid "{0} ({1})"
 msgstr "{0} ({1})"
+
+#. Key:	Fortune_ChineseZodiac
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_ChineseZodiac"
+msgid "Zodiac animal: {0} (counted from {1})"
+msgstr "띠: {0} ({1} 기준)"
+
+#. Key:	Fortune_Lucky
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_Lucky"
+msgid "Lucky cuisine today: {0}"
+msgstr "오늘의 행운 음식: {0}"
+
+#. Key:	Fortune_NoLucky
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_NoLucky"
+msgid "None"
+msgstr "없음"
+
+#. Key:	Fortune_OxBonus
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_OxBonus"
+msgid "Year of the Ox! You'll turn into a cow a little more easily."
+msgstr "소띠라서 조금 더 쉽게 소가 됩니다!"
+
+#. Key:	Fortune_Start
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_Start"
+msgid "Let's eat"
+msgstr "먹으러 가기"
+
+#. Key:	Fortune_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_Title"
+msgid "Today's Fortune"
+msgstr "오늘의 운세"
+
+#. Key:	Fortune_Zodiac
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Fortune_Zodiac"
+msgid "Star sign: {0}"
+msgstr "별자리: {0}"
+
+#. Key:	Gender_Female
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Gender_Female"
+msgid "Female"
+msgstr "여성"
+
+#. Key:	Gender_Male
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Gender_Male"
+msgid "Male"
+msgstr "남성"
+
+#. Key:	Language_English
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Language_English"
+msgid "English"
+msgstr "English"
+
+#. Key:	Language_Korean
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Language_Korean"
+msgid "한국어"
+msgstr "한국어"
+
+#. Key:	Profile_BirthDate
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_BirthDate"
+msgid "Date of birth (solar calendar)"
+msgstr "생년월일 (양력)"
+
+#. Key:	Profile_Day
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Day"
+msgid "Day"
+msgstr "일"
+
+#. Key:	Profile_Gender
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Gender"
+msgid "Gender"
+msgstr "성별"
+
+#. Key:	Profile_InvalidDate
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_InvalidDate"
+msgid "Please enter a real date that isn't in the future."
+msgstr "실제로 있는 지난 날짜를 입력해 주세요."
+
+#. Key:	Profile_Month
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Month"
+msgid "Month"
+msgstr "월"
+
+#. Key:	Profile_PrivacyNotice
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_PrivacyNotice"
+msgid "Your birth date and gender are used only for this game and are never saved."
+msgstr "생년월일과 성별은 이번 판에서만 쓰고 저장하지 않습니다."
+
+#. Key:	Profile_Random
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Random"
+msgid "Random"
+msgstr "무작위"
+
+#. Key:	Profile_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Title"
+msgid "Who are you?"
+msgstr "당신은 누구인가요?"
+
+#. Key:	Profile_Year
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_Year"
+msgid "Year"
+msgstr "년"
+
+#. Key:	Profile_YearBasis
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Profile_YearBasis"
+msgid "Your zodiac animal year starts on"
+msgstr "띠 계산 기준"
 
 #. Key:	Result_Golden
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -348,6 +523,139 @@ msgstr "사람 그대로"
 msgctxt "ST_UI,Result_Hybrid"
 msgid "Hybrid of {0} x {1}"
 msgstr "{0} × {1} 잡종소"
+
+#. Key:	Settings_Language
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Settings_Language"
+msgid "Language"
+msgstr "언어"
+
+#. Key:	Settings_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Settings_Title"
+msgid "Settings"
+msgstr "설정"
+
+#. Key:	Title_CowDex
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Title_CowDex"
+msgid "Cow Dex"
+msgstr "도감"
+
+#. Key:	Title_GameName
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Title_GameName"
+msgid "Eat, Lying, Being Cow"
+msgstr "먹고 눕고 소되라"
+
+#. Key:	Title_Settings
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Title_Settings"
+msgid "Settings"
+msgstr "설정"
+
+#. Key:	Title_Start
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Title_Start"
+msgid "Start"
+msgstr "시작"
+
+#. Key:	Title_Tagline
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Title_Tagline"
+msgid "Lie down right after eating, and you'll turn into a cow!"
+msgstr "먹고 바로 누우면 소 된다!"
+
+#. Key:	Animal_Dog
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Dog"
+msgid "Dog"
+msgstr "개띠"
+
+#. Key:	Animal_Dragon
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Dragon"
+msgid "Dragon"
+msgstr "용띠"
+
+#. Key:	Animal_Goat
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Goat"
+msgid "Goat"
+msgstr "양띠"
+
+#. Key:	Animal_Horse
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Horse"
+msgid "Horse"
+msgstr "말띠"
+
+#. Key:	Animal_Monkey
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Monkey"
+msgid "Monkey"
+msgstr "원숭이띠"
+
+#. Key:	Animal_Ox
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Ox"
+msgid "Ox"
+msgstr "소띠"
+
+#. Key:	Animal_Pig
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Pig"
+msgid "Pig"
+msgstr "돼지띠"
+
+#. Key:	Animal_Rabbit
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Rabbit"
+msgid "Rabbit"
+msgstr "토끼띠"
+
+#. Key:	Animal_Rat
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Rat"
+msgid "Rat"
+msgstr "쥐띠"
+
+#. Key:	Animal_Rooster
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Rooster"
+msgid "Rooster"
+msgstr "닭띠"
+
+#. Key:	Animal_Snake
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Snake"
+msgid "Snake"
+msgstr "뱀띠"
+
+#. Key:	Animal_Tiger
+#. SourceLocation:	StringTables/ST_Zodiacs.csv
+#: StringTables/ST_Zodiacs.csv
+msgctxt "ST_Zodiacs,Animal_Tiger"
+msgid "Tiger"
+msgstr "호랑이띠"
 
 #. Key:	Aquarius
 #. SourceLocation:	StringTables/ST_Zodiacs.csv
