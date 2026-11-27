@@ -12,9 +12,6 @@
 
 namespace
 {
-	// 화면 임시 텍스트를 매 프레임 같은 줄에 덮어쓰기 위한 고유 키.
-	constexpr uint64 MealStatusMessageKey = 0xE1B0001;
-
 	// 로그용 한국어 끼니 이름. 화면의 끼니 이름은 플레이 HUD가 문구 테이블에서 가져온다.
 	const TCHAR* const MealNamesKorean[] = { TEXT("아침"), TEXT("점심"), TEXT("저녁") };
 
@@ -104,6 +101,7 @@ bool AELB_GameMode::StartRun(const FELB_PlayerProfile& Profile, EELB_CowCategory
 	}
 
 	TargetCategory = InTargetCategory;
+	ActiveProfile = Profile;
 	ApplyProfile(Profile);
 	PrepareFoodPicking();
 	CowPartStage = 0;
@@ -254,7 +252,6 @@ void AELB_GameMode::Tick(float DeltaSeconds)
 		break;
 	}
 
-	ShowDebugStatus();
 }
 
 // 다른 식탁이나 이미 먹은 자리, 식탁 단계가 아닐 때의 클릭은 무시한다.
@@ -449,6 +446,8 @@ void AELB_GameMode::JudgeFinalResult()
 			bUpdated ? TEXT("갱신") : TEXT("유지"), *ELB_CowDex::GetResultKey(FinalResult).ToString(),
 			SaveSubsystem->GetBestPurity(ELB_CowDex::GetResultKey(FinalResult)), *SaveSubsystem->DescribeRecords());
 	}
+
+	OnRunFinished.Broadcast();
 }
 
 // 한 끼니에 기준을 두 개 넘으면 부위가 두 개 돋아나므로, 부위마다 따로 이벤트를 부른다.
@@ -480,49 +479,83 @@ FString AELB_GameMode::GetFoodDisplayName(FName FoodRowName) const
 }
 
 // 소가 된 경우에는 소 데이터에서 1위 계열의 소를 찾아 이름과 나라를 쓴다. 문구는 ST_UI 문구 테이블에서 지금 언어로 가져온다.
-FString AELB_GameMode::GetResultDisplayName() const
+FText AELB_GameMode::GetResultDisplayText() const
 {
 	switch (FinalResult.Outcome)
 	{
 	case EELB_JudgeOutcome::Human:
-		return FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_Human")).ToString();
+		return FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_Human"));
 
 	case EELB_JudgeOutcome::HalfCow:
-		return FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_HalfCow")).ToString();
+		return FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_HalfCow"));
 
 	case EELB_JudgeOutcome::Hybrid:
 		return FText::Format(FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_Hybrid")),
-			FText::FromString(GetCowDisplayName(FinalResult.TopCategory)), FText::FromString(GetCowDisplayName(FinalResult.SecondCategory))).ToString();
+			GetCowDisplayText(FinalResult.TopCategory), GetCowDisplayText(FinalResult.SecondCategory));
 
 	case EELB_JudgeOutcome::Golden:
-		return FText::Format(FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_Golden")),
-			FText::FromString(GetCowDisplayName(FinalResult.TopCategory))).ToString();
+		return FText::Format(FText::FromStringTable(TEXT("ST_UI"), TEXT("Result_Golden")), GetCowDisplayText(FinalResult.TopCategory));
 
 	case EELB_JudgeOutcome::Cow:
 		break;
 	}
 
-	return GetCowDisplayName(FinalResult.TopCategory);
+	return GetCowDisplayText(FinalResult.TopCategory);
 }
 
 // 소 데이터에서 그 계열의 소를 찾는다. 데이터가 없으면 계열 이름으로 대신한다.
-FString AELB_GameMode::GetCowDisplayName(EELB_CowCategory Category) const
+FText AELB_GameMode::GetCowDisplayText(EELB_CowCategory Category) const
 {
-	if (CowTable != nullptr)
+	for (const FELB_CowRow& Cow : GetCowRows())
 	{
-		for (const TPair<FName, uint8*>& RowPair : CowTable->GetRowMap())
+		if (Cow.Category == Category)
 		{
-			const FELB_CowRow* Cow = reinterpret_cast<const FELB_CowRow*>(RowPair.Value);
-			if (Cow != nullptr && Cow->Category == Category)
-			{
-				return FText::Format(FText::FromStringTable(TEXT("ST_UI"), TEXT("CowWithCountry")), Cow->CowName, Cow->Country).ToString();
-			}
+			return FText::Format(FText::FromStringTable(TEXT("ST_UI"), TEXT("CowWithCountry")), Cow.CowName, Cow.Country);
 		}
 	}
-
-	return FString::Printf(TEXT("Cow of %s (no cow data)"), *GetCategoryName(Category));
+	return FText::FromString(GetCategoryName(Category));
 }
 
+// 소 결과의 코멘트는 성별에 따라 다를 수 있다(GDD 7번: 성별은 결과 이름과 연출에만 씀).
+FText AELB_GameMode::GetResultComment() const
+{
+	switch (FinalResult.Outcome)
+	{
+	case EELB_JudgeOutcome::Human:
+		return FText::FromStringTable(TEXT("ST_UI"), TEXT("Comment_Human"));
+	case EELB_JudgeOutcome::HalfCow:
+		return FText::FromStringTable(TEXT("ST_UI"), TEXT("Comment_HalfCow"));
+	case EELB_JudgeOutcome::Hybrid:
+		return FText::FromStringTable(TEXT("ST_UI"), TEXT("Comment_Hybrid"));
+	case EELB_JudgeOutcome::Golden:
+		return FText::FromStringTable(TEXT("ST_UI"), TEXT("Comment_Golden"));
+	case EELB_JudgeOutcome::Cow:
+		break;
+	}
+
+	for (const FELB_CowRow& Cow : GetCowRows())
+	{
+		if (Cow.Category == FinalResult.TopCategory)
+		{
+			const bool bUseMaleComment = ActiveProfile.Gender == EELB_Gender::Male && !Cow.MaleComment.IsEmpty();
+			return bUseMaleComment ? Cow.MaleComment : Cow.Comment;
+		}
+	}
+	return FText::GetEmpty();
+}
+
+FELB_ResultSummary AELB_GameMode::GetResultSummary() const
+{
+	FELB_ResultSummary Summary;
+	Summary.ResultName = GetResultDisplayText();
+	Summary.Comment = GetResultComment();
+	Summary.bShowPurity = FinalResult.Outcome == EELB_JudgeOutcome::Cow || FinalResult.Outcome == EELB_JudgeOutcome::Hybrid
+		|| FinalResult.Outcome == EELB_JudgeOutcome::Golden;
+	Summary.PurityPercent = FinalResult.PurityPercent;
+	Summary.TargetName = GetCowDisplayText(TargetCategory);
+	Summary.bTargetAchieved = bTargetAchieved;
+	return Summary;
+}
 // 계열 목록 순서대로 적어 로그를 읽기 쉽게 한다.
 FString AELB_GameMode::FormatCategoryScores(const FELB_CategoryScores& Scores, bool bIncludeZero)
 {
@@ -542,26 +575,6 @@ FString AELB_GameMode::FormatCategoryScores(const FELB_CategoryScores& Scores, b
 FString AELB_GameMode::GetMealLabel() const
 {
 	return FString::Printf(TEXT("%d일차 %s"), MealIndex / MealsPerDay + 1, MealNamesKorean[MealIndex % MealsPerDay]);
-}
-
-// 결과 카드(task 06-4) 전까지 쓰는 임시 표시. 엔진 디버그 글꼴은 한글을 그리지 못해 한국어 결과 이름은 네모로 보일 수 있다.
-void AELB_GameMode::ShowDebugStatus() const
-{
-	if (GEngine == nullptr || Phase != EMealPhase::Finished)
-	{
-		return;
-	}
-
-	TArray<FString> Lines;
-	Lines.Add(FString::Printf(TEXT("Result: %s"), *GetResultDisplayName()));
-	Lines.Add(FString::Printf(TEXT("Cow power %.1f, purity %.0f%%"), FinalResult.CowPower, FinalResult.PurityPercent));
-	Lines.Add(FString::Printf(TEXT("Zodiac %s, year of the %s, lucky %s"),
-		*GetEnumName(ProfileResult.ZodiacSign), *GetEnumName(ProfileResult.ChineseZodiac),
-		ProfileResult.LuckyCategory.IsSet() ? *GetCategoryName(ProfileResult.LuckyCategory.GetValue()) : TEXT("none")));
-	Lines.Add(FString::Printf(TEXT("Target: %s - %s"),
-		*GetCowDisplayName(TargetCategory), bTargetAchieved ? TEXT("achieved") : TEXT("not achieved")));
-
-	GEngine->AddOnScreenDebugMessage(MealStatusMessageKey, 1.0f, FColor::White, FString::Join(Lines, TEXT("\n")), true, FVector2D(1.5f, 1.5f));
 }
 
 // 데이터에 이름이 비어 있으면 행 이름으로 대신한다.

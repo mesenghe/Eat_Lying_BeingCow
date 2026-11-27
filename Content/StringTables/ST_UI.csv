@@ -57,3 +57,19 @@ Shape_Sphere,Ball
 Shape_Cone,Cone
 Shape_Cylinder,Cylinder
 Shape_Cube,Cube
+Result_Title,Night of Day 3 - the transformation!
+Result_Purity,Cow purity: {0}%
+Result_Target,Goal: {0}
+Result_TargetAchieved,Goal achieved!
+Result_TargetMissed,Not quite your goal.
+Result_PlayAgain,Play again
+Comment_Human,"You're still human. Next time, lie down a little faster."
+Comment_HalfCow,"Half human, half cow. You were so close!"
+Comment_Hybrid,Two cows in one. Maybe your diet was a bit too balanced.
+Comment_Golden,A legendary golden cow! The Year of the Ox really pays off.
+Dex_Title,Cow Dex
+Dex_Count,Found {0} / {1}
+Dex_Found,{0} - best purity {1}%
+Dex_Unknown,???
+Dex_Hybrid,Hybrid cow
+Dex_Golden,Golden cow

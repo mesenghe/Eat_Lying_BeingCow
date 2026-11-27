@@ -61,6 +61,7 @@
 
 ### 결과 확인
 - 참고(06-2 이후): PIE를 시작하면 타이틀 화면이 먼저 나온다. 아래 확인은 콘솔(`~` 키)에 `ELB.QuickStart`를 입력해 바로 끼니를 시작하거나, `시작` → `다음` → `먹으러 가기`로 들어가서 한다. `Temporary Profile`을 바꿔 보는 확인은 `ELB.QuickStart`로 시작하거나 프로필 화면에 같은 값을 입력한다.
+- 참고(06-4 이후): 9끼 뒤 왼쪽 위 영어 결과 텍스트 대신 결과 카드가 뜬다. 아래에서 화면 결과 텍스트로 확인하라는 값(소력, 별자리·띠·행운 계열 등)은 Output Log의 `판정 결과`·`판정에 쓴 프로필`·`목표 소` 줄로 확인한다. 플레이 중 정보는 왼쪽 위 플레이 HUD(한국어)로 보인다.
 - [ ] 1. 에디터를 연다. Content Browser의 `Content/Data`에 `DT_Foods`, `DT_Cows`가 있고, `DT_Foods`를 열면 `Jjajangmyeon`의 `Tags`가 `Korea`, `China` 두 개다.
   - (참고) 2026-11-27 에이전트 명령줄 정식 빌드 성공. 스크립트 실행 결과 `DT_Foods` 27행·`DT_Cows` 8행, 가져오기 문제 0개, `Jjajangmyeon` 태그 `(Korea,China)`, `BP_ELB_GameMode` 지정 저장 확인
 - [ ] 2. `Tools` → `Session Frontend` → `Automation` 탭에서 `EatLyingBeingCow`를 검색해 체크하고 `Start Tests`를 누르면, 테스트 3개(`LieDownMultiplier`, `FoodScore`, `Outcome`)가 모두 초록색(성공)이다.

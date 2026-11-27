@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-27 05:00\n"
-"PO-Revision-Date: 2026-11-27 05:00\n"
+"POT-Creation-Date: 2026-11-27 05:07\n"
+"PO-Revision-Date: 2026-11-27 05:07\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -26,6 +26,69 @@ msgstr "American Buffalo"
 msgctxt "ST_Cows,Chianina"
 msgid "Chianina"
 msgstr "Chianina"
+
+#. Key:	Comment_AmericanBuffalo
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_AmericanBuffalo"
+msgid "A shaggy American buffalo. Everything comes in large."
+msgstr "A shaggy American buffalo. Everything comes in large."
+
+#. Key:	Comment_Chianina
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Chianina"
+msgid "A giant white Chianina. All that pizza made you tall."
+msgstr "A giant white Chianina. All that pizza made you tall."
+
+#. Key:	Comment_Gir
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Gir"
+msgid "A Gir cow with a hump and long ears. Calm and gentle."
+msgstr "A Gir cow with a hump and long ears. Calm and gentle."
+
+#. Key:	Comment_Hanwoo
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Hanwoo"
+msgid "A golden-brown Hanwoo. Rice power wins!"
+msgstr "A golden-brown Hanwoo. Rice power wins!"
+
+#. Key:	Comment_Highland
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Highland"
+msgid "A Highland cow with a fluffy fringe. Perfect hair day."
+msgstr "A Highland cow with a fluffy fringe. Perfect hair day."
+
+#. Key:	Comment_Holstein
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Holstein"
+msgid "Black and white and full of milk. Fancy a glass?"
+msgstr "Black and white and full of milk. Fancy a glass?"
+
+#. Key:	Comment_Holstein_Male
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Holstein_Male"
+msgid "A dairy cow... that gives no milk. Still very stylish."
+msgstr "A dairy cow... that gives no milk. Still very stylish."
+
+#. Key:	Comment_Wagyu
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Wagyu"
+msgid "A sleek black Wagyu with fine marbling. Very premium."
+msgstr "A sleek black Wagyu with fine marbling. Very premium."
+
+#. Key:	Comment_WaterBuffalo
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_WaterBuffalo"
+msgid "A water buffalo with big curved horns. One more spicy hot pot!"
+msgstr "A water buffalo with big curved horns. One more spicy hot pot!"
 
 #. Key:	Country_China
 #. SourceLocation:	StringTables/ST_Cows.csv
@@ -328,6 +391,34 @@ msgctxt "ST_UI,Basis_Solar"
 msgid "January 1"
 msgstr "January 1"
 
+#. Key:	Comment_Golden
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Comment_Golden"
+msgid "A legendary golden cow! The Year of the Ox really pays off."
+msgstr "A legendary golden cow! The Year of the Ox really pays off."
+
+#. Key:	Comment_HalfCow
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Comment_HalfCow"
+msgid "Half human, half cow. You were so close!"
+msgstr "Half human, half cow. You were so close!"
+
+#. Key:	Comment_Human
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Comment_Human"
+msgid "You're still human. Next time, lie down a little faster."
+msgstr "You're still human. Next time, lie down a little faster."
+
+#. Key:	Comment_Hybrid
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Comment_Hybrid"
+msgid "Two cows in one. Maybe your diet was a bit too balanced."
+msgstr "Two cows in one. Maybe your diet was a bit too balanced."
+
 #. Key:	Common_Back
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
@@ -348,6 +439,48 @@ msgstr "Next"
 msgctxt "ST_UI,CowWithCountry"
 msgid "{0} ({1})"
 msgstr "{0} ({1})"
+
+#. Key:	Dex_Count
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Count"
+msgid "Found {0} / {1}"
+msgstr "Found {0} / {1}"
+
+#. Key:	Dex_Found
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Found"
+msgid "{0} - best purity {1}%"
+msgstr "{0} - best purity {1}%"
+
+#. Key:	Dex_Golden
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Golden"
+msgid "Golden cow"
+msgstr "Golden cow"
+
+#. Key:	Dex_Hybrid
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Hybrid"
+msgid "Hybrid cow"
+msgstr "Hybrid cow"
+
+#. Key:	Dex_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Title"
+msgid "Cow Dex"
+msgstr "Cow Dex"
+
+#. Key:	Dex_Unknown
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Unknown"
+msgid "???"
+msgstr "???"
 
 #. Key:	Fortune_ChineseZodiac
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -628,6 +761,48 @@ msgstr "Still human"
 msgctxt "ST_UI,Result_Hybrid"
 msgid "Hybrid of {0} x {1}"
 msgstr "Hybrid of {0} x {1}"
+
+#. Key:	Result_PlayAgain
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_PlayAgain"
+msgid "Play again"
+msgstr "Play again"
+
+#. Key:	Result_Purity
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_Purity"
+msgid "Cow purity: {0}%"
+msgstr "Cow purity: {0}%"
+
+#. Key:	Result_Target
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_Target"
+msgid "Goal: {0}"
+msgstr "Goal: {0}"
+
+#. Key:	Result_TargetAchieved
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_TargetAchieved"
+msgid "Goal achieved!"
+msgstr "Goal achieved!"
+
+#. Key:	Result_TargetMissed
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_TargetMissed"
+msgid "Not quite your goal."
+msgstr "Not quite your goal."
+
+#. Key:	Result_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_Title"
+msgid "Night of Day 3 - the transformation!"
+msgstr "Night of Day 3 - the transformation!"
 
 #. Key:	Settings_Language
 #. SourceLocation:	StringTables/ST_UI.csv

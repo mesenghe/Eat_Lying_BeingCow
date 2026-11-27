@@ -62,6 +62,14 @@ struct FELB_CowRow : public FTableRowBase
 	// 결과에 보이는 나라·지역 이름.
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cow")
 	FText Country;
+
+	// 결과 카드의 한 줄 코멘트.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cow")
+	FText Comment;
+
+	// 남성일 때 대신 쓰는 코멘트. 비어 있으면 Comment를 쓴다(GDD 7번 예: 젖 안 나오는 젖소).
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cow")
+	FText MaleComment;
 };
 
 // 식후 경과 시간이 MaxSecondsAfterMeal 미만일 때 적용하는 눕기 배율 한 구간.

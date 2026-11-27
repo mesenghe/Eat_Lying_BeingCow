@@ -53,6 +53,20 @@ struct FELB_MealHudState
 	int32 CowPartStage = 0;
 };
 
+// 결과 카드에 보여 줄 판정 결과. 모든 문구는 지금 언어다.
+struct FELB_ResultSummary
+{
+	FText ResultName;
+	FText Comment;
+
+	// 소가 된 결과(소, 잡종소, 황금소)만 순도를 보여 준다.
+	bool bShowPurity = false;
+	float PurityPercent = 0.0f;
+
+	FText TargetName;
+	bool bTargetAchieved = false;
+};
+
 // 중립 소 부위가 하나 돋아날 때 불린다. Part는 새로 돋아난 부위, Stage는 지금까지 돋아난 부위 수다.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FELB_OnCowPartGrown, EELB_CowPart, Part, int32, Stage);
 
@@ -74,6 +88,15 @@ public:
 
 	// 플레이 HUD가 매 프레임 읽는 지금 끼니 상태.
 	FELB_MealHudState GetMealHudState() const;
+
+	// 9끼 판정이 끝난 뒤 결과 카드에 보여 줄 내용.
+	FELB_ResultSummary GetResultSummary() const;
+
+	// 계열의 소 이름과 나라(예: "한우 (한국)")를 지금 언어로 돌려준다.
+	FText GetCowDisplayText(EELB_CowCategory Category) const;
+
+	// 9끼 판정이 끝나면 불린다. HUD가 결과 카드를 띄운다.
+	FSimpleMulticastDelegate OnRunFinished;
 
 	// 빠른 확인용 임시 목표 소의 계열(콘솔 명령 ELB.QuickStart가 씀).
 	EELB_CowCategory GetTemporaryTargetCategory() const { return TemporaryTargetCategory; }
@@ -142,8 +165,11 @@ private:
 	// 이번 끼니 음식을 ELB_MealPicker로 식탁 자리 수만큼 뽑는다. 보장 끼니면 목표 계열 음식이 최소 1개 들어간다.
 	void PickFoodsForMeal();
 
-	// 계열의 소 이름과 나라(예: "Hanwoo (Korea)")를 돌려준다.
-	FString GetCowDisplayName(EELB_CowCategory Category) const;
+	// 로그용 소 이름과 나라(GetCowDisplayText의 문자열).
+	FString GetCowDisplayName(EELB_CowCategory Category) const { return GetCowDisplayText(Category).ToString(); }
+
+	// 판정 결과의 코멘트. 소 결과는 소 데이터의 코멘트(남성이면 남성용이 있을 때 그것), 특수 결과는 ST_UI 코멘트.
+	FText GetResultComment() const;
 
 	// 음식 하나를 먹은 것으로 처리하고, 2개째면 식후 타이머를 시작한다.
 	void EatFood(int32 SlotIndex, bool bEatenAutomatically);
@@ -166,17 +192,17 @@ private:
 	// 음식 행 이름으로 화면·로그용 음식 이름을 돌려준다.
 	FString GetFoodDisplayName(FName FoodRowName) const;
 
-	// 판정 결과의 이름(사람 그대로, 반인반소, 소 이름과 나라)을 돌려준다.
-	FString GetResultDisplayName() const;
+	// 판정 결과의 이름(사람 그대로, 반인반소, 잡종소, 황금소, 소 이름과 나라)을 지금 언어로 돌려준다.
+	FText GetResultDisplayText() const;
+
+	// 로그용 결과 이름.
+	FString GetResultDisplayName() const { return GetResultDisplayText().ToString(); }
 
 	// 계열별 점수를 "Korea 15.0, China 5.0" 형태로 만든다. 점수가 0인 계열은 includeZero가 false면 뺀다.
 	static FString FormatCategoryScores(const FELB_CategoryScores& Scores, bool bIncludeZero);
 
 	// 로그용 끼니 이름(예: "1일차 아침")을 돌려준다.
 	FString GetMealLabel() const;
-
-	// 9끼 뒤 판정 결과를 화면 왼쪽 위에 임시 텍스트로 표시한다. 결과 카드(task 06-4) 전까지 쓴다. 플레이 중 정보는 플레이 HUD가 보여 준다.
-	void ShowDebugStatus() const;
 
 	// 음식 행 이름으로 화면용 음식 이름(지금 언어)을 돌려준다.
 	FText GetFoodDisplayText(FName FoodRowName) const;
@@ -302,6 +328,9 @@ private:
 
 	// 이번 판의 목표 소 계열. StartRun에서 정한다.
 	EELB_CowCategory TargetCategory = EELB_CowCategory::Korea;
+
+	// 이번 판의 프로필(성별을 결과 코멘트에 씀). 저장하지 않는다.
+	FELB_PlayerProfile ActiveProfile;
 
 	// 판정 결과가 목표 소와 같은지. Finished 단계에서만 의미가 있다.
 	bool bTargetAchieved = false;

@@ -9,8 +9,7 @@ void UELB_TitleWidget::BuildContent(UVerticalBox& Content)
 	AddText(Content, UIText(TEXT("Title_GameName")), 56, true);
 	AddText(Content, UIText(TEXT("Title_Tagline")), 22);
 	AddButton(Content, UIText(TEXT("Title_Start")), GET_FUNCTION_NAME_CHECKED(UELB_TitleWidget, HandleStart), 30);
-	UButton* CowDexButton = AddButton(Content, UIText(TEXT("Title_CowDex")), GET_FUNCTION_NAME_CHECKED(UELB_TitleWidget, HandleCowDex), 30);
-	CowDexButton->SetIsEnabled(false);
+	AddButton(Content, UIText(TEXT("Title_CowDex")), GET_FUNCTION_NAME_CHECKED(UELB_TitleWidget, HandleCowDex), 30);
 	AddButton(Content, UIText(TEXT("Title_Settings")), GET_FUNCTION_NAME_CHECKED(UELB_TitleWidget, HandleSettings), 30);
 }
 
@@ -24,6 +23,10 @@ void UELB_TitleWidget::HandleStart()
 
 void UELB_TitleWidget::HandleCowDex()
 {
+	if (AELB_HUD* Hud = GetHud())
+	{
+		Hud->ShowCowDex();
+	}
 }
 
 void UELB_TitleWidget::HandleSettings()

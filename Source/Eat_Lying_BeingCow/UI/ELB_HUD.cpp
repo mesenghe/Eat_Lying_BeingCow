@@ -2,9 +2,11 @@
 
 #include "../ELB_GameMode.h"
 #include "../ELB_SaveSubsystem.h"
+#include "ELB_CowDexWidget.h"
 #include "ELB_FortuneWidget.h"
 #include "ELB_MealHudWidget.h"
 #include "ELB_ProfileWidget.h"
+#include "ELB_ResultCardWidget.h"
 #include "ELB_SettingsWidget.h"
 #include "ELB_TargetSelectWidget.h"
 #include "ELB_TitleWidget.h"
@@ -16,6 +18,7 @@
 #include "Fonts/CompositeFont.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "Kismet/GameplayStatics.h"
 
 void AELB_HUD::BeginPlay()
 {
@@ -28,7 +31,7 @@ void AELB_HUD::BeginPlay()
 		TEXT("화면을 건너뛰고 게임 모드의 Temporary Profile로 바로 판을 시작한다(확인용)."),
 		FConsoleCommandDelegate::CreateUObject(this, &AELB_HUD::QuickStart));
 	ScreenCommand = IConsoleManager::Get().RegisterConsoleCommand(TEXT("ELB.Screen"),
-		TEXT("확인용으로 화면을 바로 연다. 예: ELB.Screen Profile (Title, Settings, Profile, Fortune, Target)"),
+		TEXT("확인용으로 화면을 바로 연다. 예: ELB.Screen Profile (Title, Settings, Profile, Fortune, Target, Dex)"),
 		FConsoleCommandWithArgsDelegate::CreateUObject(this, &AELB_HUD::HandleScreenCommand));
 }
 
@@ -68,9 +71,13 @@ void AELB_HUD::HandleScreenCommand(const TArray<FString>& Args)
 	{
 		ShowTargetSelect(LastProfile);
 	}
+	else if (Screen == TEXT("Dex"))
+	{
+		ShowCowDex();
+	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ELB_HUD: 사용법: ELB.Screen Title|Settings|Profile|Fortune|Target"));
+		UE_LOG(LogTemp, Warning, TEXT("ELB_HUD: 사용법: ELB.Screen Title|Settings|Profile|Fortune|Target|Dex"));
 	}
 }
 
@@ -132,6 +139,8 @@ void AELB_HUD::StartRun(const FELB_PlayerProfile& Profile, EELB_CowCategory Targ
 
 	LastProfile = Profile;
 	ReplaceScreen(EScreen::None, nullptr);
+	GameMode->OnRunFinished.RemoveAll(this);
+	GameMode->OnRunFinished.AddUObject(this, &AELB_HUD::ShowResult);
 	if (!GameMode->StartRun(Profile, TargetCategory))
 	{
 		ShowTitle();
@@ -143,6 +152,34 @@ void AELB_HUD::StartRun(const FELB_PlayerProfile& Profile, EELB_CowCategory Targ
 		MealHudWidget = UELB_MenuWidgetBase::Create<UELB_MealHudWidget>(*this);
 		MealHudWidget->AddToViewport();
 	}
+}
+
+void AELB_HUD::ShowCowDex()
+{
+	ReplaceScreen(EScreen::CowDex, UELB_MenuWidgetBase::Create<UELB_CowDexWidget>(*this));
+}
+
+void AELB_HUD::ShowResult()
+{
+	const AELB_GameMode* GameMode = GetGameMode();
+	if (GameMode == nullptr)
+	{
+		return;
+	}
+
+	const FELB_ResultSummary Summary = GameMode->GetResultSummary();
+	UELB_ResultCardWidget* Widget = UELB_MenuWidgetBase::Create<UELB_ResultCardWidget>(*this, [&](UELB_ResultCardWidget& NewWidget)
+	{
+		NewWidget.SetSummary(Summary);
+	});
+	ReplaceScreen(EScreen::Result, Widget);
+}
+
+// 판의 모든 상태(식탁, 점수, 화면)를 처음으로 되돌리기 가장 확실한 방법이라 맵을 다시 연다.
+void AELB_HUD::RestartGame()
+{
+	UE_LOG(LogTemp, Log, TEXT("ELB_HUD: 다시 하기 - 맵을 다시 엽니다."));
+	UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));
 }
 
 // 문구 테이블의 FText는 언어가 바뀌면 다시 풀리지만, 위젯을 다시 만들어 크기와 줄바꿈까지 새 언어에 맞춘다.
@@ -169,6 +206,12 @@ void AELB_HUD::ChangeLanguage(EELB_Language NewLanguage)
 		break;
 	case EScreen::TargetSelect:
 		ShowTargetSelect(LastProfile);
+		break;
+	case EScreen::CowDex:
+		ShowCowDex();
+		break;
+	case EScreen::Result:
+		ShowResult();
 		break;
 	case EScreen::None:
 		break;
@@ -208,7 +251,7 @@ void AELB_HUD::ReplaceScreen(EScreen NewScreen, UELB_MenuWidgetBase* NewWidget)
 		CurrentWidget->RemoveFromParent();
 	}
 
-	static const TCHAR* const ScreenNames[] = { TEXT("없음(플레이)"), TEXT("타이틀"), TEXT("설정"), TEXT("프로필"), TEXT("운세"), TEXT("목표 소") };
+	static const TCHAR* const ScreenNames[] = { TEXT("없음(플레이)"), TEXT("타이틀"), TEXT("설정"), TEXT("프로필"), TEXT("운세"), TEXT("목표 소"), TEXT("도감"), TEXT("결과") };
 	UE_LOG(LogTemp, Log, TEXT("ELB_HUD: 화면 전환: %s"), ScreenNames[static_cast<int32>(NewScreen)]);
 
 	CurrentScreen = NewScreen;

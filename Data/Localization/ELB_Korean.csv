@@ -124,3 +124,28 @@ ST_UI,Shape_Sphere,공
 ST_UI,Shape_Cone,원뿔
 ST_UI,Shape_Cylinder,원기둥
 ST_UI,Shape_Cube,상자
+ST_Cows,Comment_Holstein,흑백 무늬가 멋진 젖소가 되었어요. 우유 한 잔 어때요?
+ST_Cows,Comment_Hanwoo,황갈색 한우가 되었어요. 역시 밥심!
+ST_Cows,Comment_Wagyu,마블링이 고운 와규가 되었어요. 고급스러워요.
+ST_Cows,Comment_AmericanBuffalo,덥수룩한 아메리칸 버팔로가 되었어요. 뭐든 라지 사이즈!
+ST_Cows,Comment_Highland,앞머리가 복슬복슬한 하이랜드 소가 되었어요. 오늘 머리 잘 됐네요.
+ST_Cows,Comment_Gir,등에 혹이 있고 귀가 긴 기르 소가 되었어요. 차분하고 온순해요.
+ST_Cows,Comment_WaterBuffalo,뒤로 휜 뿔이 멋진 물소가 되었어요. 마라탕 한 그릇 더!
+ST_Cows,Comment_Chianina,거대한 하얀 키아니나가 되었어요. 피자 먹고 쑥쑥 컸어요.
+ST_Cows,Comment_Holstein_Male,젖 안 나오는 젖소가 되었어요. 그래도 무늬는 멋져요.
+ST_UI,Result_Title,"3일차 밤, 변신!"
+ST_UI,Result_Purity,소 순도: {0}%
+ST_UI,Result_Target,목표: {0}
+ST_UI,Result_TargetAchieved,목표 달성!
+ST_UI,Result_TargetMissed,목표와는 달라요.
+ST_UI,Result_PlayAgain,다시 하기
+ST_UI,Comment_Human,아직 사람이에요. 다음엔 먹고 더 빨리 누워 보세요.
+ST_UI,Comment_HalfCow,"반은 사람, 반은 소! 조금만 더 누웠으면..."
+ST_UI,Comment_Hybrid,두 소가 섞인 잡종소가 되었어요. 너무 골고루 먹었나 봐요.
+ST_UI,Comment_Golden,전설의 황금소! 역시 소띠는 다르네요.
+ST_UI,Dex_Title,도감
+ST_UI,Dex_Count,발견 {0} / {1}
+ST_UI,Dex_Found,{0} - 최고 순도 {1}%
+ST_UI,Dex_Unknown,???
+ST_UI,Dex_Hybrid,잡종소
+ST_UI,Dex_Golden,황금소

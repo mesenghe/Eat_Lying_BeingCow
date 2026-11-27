@@ -1,4 +1,4 @@
-// 판 시작 전 화면 흐름(타이틀 → 설정 / 프로필 → 운세 → 목표 소)을 맡는다. 화면 위젯을 만들고 바꾸며, 흐름이 끝나면 게임 모드에 판 시작을 요청하고 플레이 HUD를 띄운다.
+// 화면 흐름(타이틀 → 설정 / 도감 / 프로필 → 운세 → 목표 소, 9끼 뒤 결과 카드 → 다시 하기)을 맡는다. 화면 위젯을 만들고 바꾸며, 흐름이 끝나면 게임 모드에 판 시작을 요청하고 플레이 HUD를 띄운다.
 
 #pragma once
 
@@ -37,6 +37,15 @@ public:
 	// 화면을 모두 닫고 게임 모드에 판 시작을 요청한 뒤 플레이 HUD를 띄운다.
 	void StartRun(const FELB_PlayerProfile& Profile, EELB_CowCategory TargetCategory);
 
+	// 도감 화면을 보여 준다.
+	void ShowCowDex();
+
+	// 9끼 판정 결과 카드를 보여 준다. 게임 모드가 판을 끝내면 불린다.
+	void ShowResult();
+
+	// 맵을 다시 열어 타이틀부터 새 판을 시작한다. 도감 기록과 언어는 게임 인스턴스에 남는다.
+	void RestartGame();
+
 	// 언어를 바꾸고 지금 화면을 새 언어로 다시 만든다.
 	void ChangeLanguage(EELB_Language NewLanguage);
 
@@ -63,7 +72,9 @@ private:
 		Settings,
 		Profile,
 		Fortune,
-		TargetSelect
+		TargetSelect,
+		CowDex,
+		Result
 	};
 
 	// 지금 화면 위젯을 닫고 새 위젯을 띄운다.
@@ -72,7 +83,7 @@ private:
 	// 화면을 건너뛰고 게임 모드의 임시 프로필로 바로 시작한다(콘솔 명령 ELB.QuickStart).
 	void QuickStart();
 
-	// 확인용으로 화면을 바로 연다(콘솔 명령 ELB.Screen Title|Settings|Profile|Fortune|Target). 운세·목표 소는 마지막 프로필로 연다.
+	// 확인용으로 화면을 바로 연다(콘솔 명령 ELB.Screen Title|Settings|Profile|Fortune|Target|Dex). 운세·목표 소는 마지막 프로필로 연다.
 	void HandleScreenCommand(const TArray<FString>& Args);
 
 	IConsoleObject* ScreenCommand = nullptr;

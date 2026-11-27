@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-27 05:00\n"
-"PO-Revision-Date: 2026-11-27 05:00\n"
+"POT-Creation-Date: 2026-11-27 05:07\n"
+"PO-Revision-Date: 2026-11-27 05:07\n"
 "Language-Team: \n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
@@ -26,6 +26,69 @@ msgstr "아메리칸 버팔로"
 msgctxt "ST_Cows,Chianina"
 msgid "Chianina"
 msgstr "키아니나"
+
+#. Key:	Comment_AmericanBuffalo
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_AmericanBuffalo"
+msgid "A shaggy American buffalo. Everything comes in large."
+msgstr "덥수룩한 아메리칸 버팔로가 되었어요. 뭐든 라지 사이즈!"
+
+#. Key:	Comment_Chianina
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Chianina"
+msgid "A giant white Chianina. All that pizza made you tall."
+msgstr "거대한 하얀 키아니나가 되었어요. 피자 먹고 쑥쑥 컸어요."
+
+#. Key:	Comment_Gir
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Gir"
+msgid "A Gir cow with a hump and long ears. Calm and gentle."
+msgstr "등에 혹이 있고 귀가 긴 기르 소가 되었어요. 차분하고 온순해요."
+
+#. Key:	Comment_Hanwoo
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Hanwoo"
+msgid "A golden-brown Hanwoo. Rice power wins!"
+msgstr "황갈색 한우가 되었어요. 역시 밥심!"
+
+#. Key:	Comment_Highland
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Highland"
+msgid "A Highland cow with a fluffy fringe. Perfect hair day."
+msgstr "앞머리가 복슬복슬한 하이랜드 소가 되었어요. 오늘 머리 잘 됐네요."
+
+#. Key:	Comment_Holstein
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Holstein"
+msgid "Black and white and full of milk. Fancy a glass?"
+msgstr "흑백 무늬가 멋진 젖소가 되었어요. 우유 한 잔 어때요?"
+
+#. Key:	Comment_Holstein_Male
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Holstein_Male"
+msgid "A dairy cow... that gives no milk. Still very stylish."
+msgstr "젖 안 나오는 젖소가 되었어요. 그래도 무늬는 멋져요."
+
+#. Key:	Comment_Wagyu
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Wagyu"
+msgid "A sleek black Wagyu with fine marbling. Very premium."
+msgstr "마블링이 고운 와규가 되었어요. 고급스러워요."
+
+#. Key:	Comment_WaterBuffalo
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_WaterBuffalo"
+msgid "A water buffalo with big curved horns. One more spicy hot pot!"
+msgstr "뒤로 휜 뿔이 멋진 물소가 되었어요. 마라탕 한 그릇 더!"
 
 #. Key:	Country_China
 #. SourceLocation:	StringTables/ST_Cows.csv
@@ -328,6 +391,34 @@ msgctxt "ST_UI,Basis_Solar"
 msgid "January 1"
 msgstr "양력 1월 1일"
 
+#. Key:	Comment_Golden
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Comment_Golden"
+msgid "A legendary golden cow! The Year of the Ox really pays off."
+msgstr "전설의 황금소! 역시 소띠는 다르네요."
+
+#. Key:	Comment_HalfCow
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Comment_HalfCow"
+msgid "Half human, half cow. You were so close!"
+msgstr "반은 사람, 반은 소! 조금만 더 누웠으면..."
+
+#. Key:	Comment_Human
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Comment_Human"
+msgid "You're still human. Next time, lie down a little faster."
+msgstr "아직 사람이에요. 다음엔 먹고 더 빨리 누워 보세요."
+
+#. Key:	Comment_Hybrid
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Comment_Hybrid"
+msgid "Two cows in one. Maybe your diet was a bit too balanced."
+msgstr "두 소가 섞인 잡종소가 되었어요. 너무 골고루 먹었나 봐요."
+
 #. Key:	Common_Back
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
@@ -348,6 +439,48 @@ msgstr "다음"
 msgctxt "ST_UI,CowWithCountry"
 msgid "{0} ({1})"
 msgstr "{0} ({1})"
+
+#. Key:	Dex_Count
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Count"
+msgid "Found {0} / {1}"
+msgstr "발견 {0} / {1}"
+
+#. Key:	Dex_Found
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Found"
+msgid "{0} - best purity {1}%"
+msgstr "{0} - 최고 순도 {1}%"
+
+#. Key:	Dex_Golden
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Golden"
+msgid "Golden cow"
+msgstr "황금소"
+
+#. Key:	Dex_Hybrid
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Hybrid"
+msgid "Hybrid cow"
+msgstr "잡종소"
+
+#. Key:	Dex_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Title"
+msgid "Cow Dex"
+msgstr "도감"
+
+#. Key:	Dex_Unknown
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_Unknown"
+msgid "???"
+msgstr "???"
 
 #. Key:	Fortune_ChineseZodiac
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -628,6 +761,48 @@ msgstr "사람 그대로"
 msgctxt "ST_UI,Result_Hybrid"
 msgid "Hybrid of {0} x {1}"
 msgstr "{0} × {1} 잡종소"
+
+#. Key:	Result_PlayAgain
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_PlayAgain"
+msgid "Play again"
+msgstr "다시 하기"
+
+#. Key:	Result_Purity
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_Purity"
+msgid "Cow purity: {0}%"
+msgstr "소 순도: {0}%"
+
+#. Key:	Result_Target
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_Target"
+msgid "Goal: {0}"
+msgstr "목표: {0}"
+
+#. Key:	Result_TargetAchieved
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_TargetAchieved"
+msgid "Goal achieved!"
+msgstr "목표 달성!"
+
+#. Key:	Result_TargetMissed
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_TargetMissed"
+msgid "Not quite your goal."
+msgstr "목표와는 달라요."
+
+#. Key:	Result_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_Title"
+msgid "Night of Day 3 - the transformation!"
+msgstr "3일차 밤, 변신!"
 
 #. Key:	Settings_Language
 #. SourceLocation:	StringTables/ST_UI.csv
