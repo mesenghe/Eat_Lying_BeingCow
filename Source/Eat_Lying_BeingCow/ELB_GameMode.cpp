@@ -5,6 +5,8 @@
 #include "ELB_SaveGame.h"
 #include "ELB_SaveSubsystem.h"
 #include "Engine/GameInstance.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "UI/ELB_HUD.h"
 #include "Engine/DataTable.h"
 #include "Engine/Engine.h"
@@ -88,6 +90,80 @@ void AELB_GameMode::BeginPlay()
 	}
 
 	bReadyToRun = true;
+
+#if !UE_BUILD_SHIPPING
+	AutoPlayCommand = IConsoleManager::Get().RegisterConsoleCommand(TEXT("ELB.AutoPlay"),
+		TEXT("확인용 자동 진행. 예: ELB.AutoPlay Korea (한국 태그 음식 우선, 바로 눕기) / ELB.AutoPlay Any / ELB.AutoPlay Off. 판이 시작 전이면 임시 프로필로 시작한다."),
+		FConsoleCommandWithArgsDelegate::CreateUObject(this, &AELB_GameMode::HandleAutoPlayCommand));
+#endif
+}
+
+void AELB_GameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (AutoPlayCommand != nullptr)
+	{
+		IConsoleManager::Get().UnregisterConsoleObject(AutoPlayCommand);
+		AutoPlayCommand = nullptr;
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+void AELB_GameMode::HandleAutoPlayCommand(const TArray<FString>& Args)
+{
+	const FString Mode = Args.IsEmpty() ? TEXT("Any") : Args[0];
+	if (Mode == TEXT("Off"))
+	{
+		bAutoPlay = false;
+		UE_LOG(LogTemp, Log, TEXT("%s: 자동 진행을 끕니다."), *GetName());
+		return;
+	}
+
+	const int64 Value = StaticEnum<EELB_CowCategory>()->GetValueByNameString(Mode);
+	AutoPlayCategory = Value != INDEX_NONE ? TOptional<EELB_CowCategory>(static_cast<EELB_CowCategory>(Value)) : TOptional<EELB_CowCategory>();
+	bAutoPlay = true;
+	UE_LOG(LogTemp, Log, TEXT("%s: 자동 진행을 켭니다(우선 계열 %s)."), *GetName(), AutoPlayCategory.IsSet() ? *Mode : TEXT("없음"));
+
+	// 판 시작은 HUD를 거쳐야 플레이 HUD와 결과 카드가 함께 연결된다.
+	if (Phase == EMealPhase::NotStarted)
+	{
+		const EELB_CowCategory Target = AutoPlayCategory.IsSet() ? AutoPlayCategory.GetValue() : TemporaryTargetCategory;
+		const APlayerController* PlayerController = GetWorld()->GetFirstPlayerController();
+		if (AELB_HUD* Hud = PlayerController != nullptr ? PlayerController->GetHUD<AELB_HUD>() : nullptr)
+		{
+			Hud->StartRun(TemporaryProfile, Target);
+		}
+		else
+		{
+			StartRun(TemporaryProfile, Target);
+		}
+	}
+}
+
+// 한 프레임에 한 가지 행동만 한다. 클릭과 같은 TryEatFood·TryLieDown 경로를 쓴다.
+void AELB_GameMode::TickAutoPlay()
+{
+	if (Phase == EMealPhase::Table && DiningTable != nullptr)
+	{
+		const TArray<int32> Served = DiningTable->GetServedFoodSlotIndices();
+		int32 Choice = Served.IsEmpty() ? INDEX_NONE : Served[0];
+		for (const int32 SlotIndex : Served)
+		{
+			const FELB_FoodRow* Food = FindFood(ServedFoodRowNames[SlotIndex]);
+			if (AutoPlayCategory.IsSet() && Food != nullptr && Food->Tags.Contains(AutoPlayCategory.GetValue()))
+			{
+				Choice = SlotIndex;
+				break;
+			}
+		}
+		if (Choice != INDEX_NONE)
+		{
+			TryEatFood(*DiningTable, Choice);
+		}
+	}
+	else if (Phase == EMealPhase::AfterMeal)
+	{
+		TryLieDown();
+	}
 }
 
 // 화면 흐름(타이틀 → 프로필 → 운세 → 목표 소)이 끝나면 HUD가 부른다.
@@ -210,6 +286,11 @@ void AELB_GameMode::ApplyProfile(const FELB_PlayerProfile& Profile)
 void AELB_GameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+
+	if (bAutoPlay)
+	{
+		TickAutoPlay();
+	}
 
 	// 화면 흐름 중에는 끼니 시간도 흐르지 않고 임시 표시도 하지 않는다.
 	if (Phase == EMealPhase::NotStarted)

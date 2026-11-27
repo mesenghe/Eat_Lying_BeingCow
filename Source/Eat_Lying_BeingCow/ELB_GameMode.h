@@ -10,6 +10,7 @@
 #include "ELB_GameMode.generated.h"
 
 class AELB_DiningTable;
+class IConsoleObject;
 class UDataTable;
 class UFontFace;
 
@@ -134,6 +135,9 @@ public:
 protected:
 	// 데이터 테이블과 식탁을 확인하고, 화면 흐름이 StartRun을 부를 때까지 기다린다.
 	virtual void BeginPlay() override;
+
+	// 확인용 콘솔 명령을 지운다.
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	// 한 끼니 안의 진행 단계.
@@ -303,6 +307,14 @@ private:
 
 	// 데이터 테이블과 식탁이 준비되어 판을 시작할 수 있는지. BeginPlay에서 정한다.
 	bool bReadyToRun = false;
+
+	// 확인용 자동 진행(콘솔 명령 ELB.AutoPlay). 개발 빌드에서만 쓴다.
+	// 식탁에서는 AutoPlayCategory 태그 음식을 먼저 먹고(없으면 아무거나), 식후에는 바로 눕는다. 계열이 비어 있으면 아무 음식이나 먹는다.
+	void HandleAutoPlayCommand(const TArray<FString>& Args);
+	void TickAutoPlay();
+	bool bAutoPlay = false;
+	TOptional<EELB_CowCategory> AutoPlayCategory;
+	IConsoleObject* AutoPlayCommand = nullptr;
 
 	// 0부터 시작하는 끼니 번호. 0~2는 1일차, 3~5는 2일차, 6~8은 3일차.
 	int32 MealIndex = 0;
