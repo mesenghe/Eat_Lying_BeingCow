@@ -93,7 +93,7 @@ void AELB_GameMode::BeginPlay()
 
 #if !UE_BUILD_SHIPPING
 	AutoPlayCommand = IConsoleManager::Get().RegisterConsoleCommand(TEXT("ELB.AutoPlay"),
-		TEXT("확인용 자동 진행. 예: ELB.AutoPlay Korea (한국 태그 음식 우선, 바로 눕기) / ELB.AutoPlay Any / ELB.AutoPlay Off. 판이 시작 전이면 임시 프로필로 시작한다."),
+		TEXT("확인용 자동 진행. 예: ELB.AutoPlay Korea (한국 태그 음식 우선, 바로 눕기) / ELB.AutoPlay Any / ELB.AutoPlay Off. 판이 시작 전이면 임시 프로필로 시작한다. 뒤에 1985-02-20 Lunar Male처럼 프로필을 줄 수 있다."),
 		FConsoleCommandWithArgsDelegate::CreateUObject(this, &AELB_GameMode::HandleAutoPlayCommand));
 #endif
 }
@@ -123,6 +123,27 @@ void AELB_GameMode::HandleAutoPlayCommand(const TArray<FString>& Args)
 	bAutoPlay = true;
 	UE_LOG(LogTemp, Log, TEXT("%s: 자동 진행을 켭니다(우선 계열 %s)."), *GetName(), AutoPlayCategory.IsSet() ? *Mode : TEXT("없음"));
 
+	// 뒤따르는 인자로 임시 프로필 대신 쓸 값을 받는다: 날짜(YYYY-MM-DD), Solar|Lunar, Female|Male.
+	FELB_PlayerProfile Profile = TemporaryProfile;
+	for (int32 Index = 1; Index < Args.Num(); ++Index)
+	{
+		TArray<FString> DateParts;
+		if (Args[Index].ParseIntoArray(DateParts, TEXT("-")) == 3)
+		{
+			Profile.BirthYear = FCString::Atoi(*DateParts[0]);
+			Profile.BirthMonth = FCString::Atoi(*DateParts[1]);
+			Profile.BirthDay = FCString::Atoi(*DateParts[2]);
+		}
+		else if (Args[Index] == TEXT("Lunar") || Args[Index] == TEXT("Solar"))
+		{
+			Profile.YearBasis = Args[Index] == TEXT("Lunar") ? EELB_ZodiacYearBasis::LunarNewYear : EELB_ZodiacYearBasis::SolarYear;
+		}
+		else if (Args[Index] == TEXT("Male") || Args[Index] == TEXT("Female"))
+		{
+			Profile.Gender = Args[Index] == TEXT("Male") ? EELB_Gender::Male : EELB_Gender::Female;
+		}
+	}
+
 	// 판 시작은 HUD를 거쳐야 플레이 HUD와 결과 카드가 함께 연결된다.
 	if (Phase == EMealPhase::NotStarted)
 	{
@@ -130,11 +151,11 @@ void AELB_GameMode::HandleAutoPlayCommand(const TArray<FString>& Args)
 		const APlayerController* PlayerController = GetWorld()->GetFirstPlayerController();
 		if (AELB_HUD* Hud = PlayerController != nullptr ? PlayerController->GetHUD<AELB_HUD>() : nullptr)
 		{
-			Hud->StartRun(TemporaryProfile, Target);
+			Hud->StartRun(Profile, Target);
 		}
 		else
 		{
-			StartRun(TemporaryProfile, Target);
+			StartRun(Profile, Target);
 		}
 	}
 }
