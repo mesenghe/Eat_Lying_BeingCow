@@ -30,11 +30,12 @@ void ELB_CowJudge::AddFoodScore(FELB_CategoryScores& InOutScores, const TArray<E
 	}
 }
 
-// 계열 목록 순서대로 돌며 합계와 1위를 구한다. 순서가 고정이라 같은 점수면 항상 같은 결과가 나온다.
-FELB_JudgeResult ELB_CowJudge::Judge(const FELB_CategoryScores& Scores, const FELB_JudgeThresholds& Thresholds)
+// 계열 목록 순서대로 돌며 합계와 1·2위를 구한다. 순서가 고정이라 같은 점수면 항상 같은 결과가 나온다.
+FELB_JudgeResult ELB_CowJudge::Judge(const FELB_CategoryScores& Scores, const FELB_JudgeThresholds& Thresholds, const FELB_GoldenCheck& Golden)
 {
 	FELB_JudgeResult Result;
 	float TopScore = -1.0f;
+	float SecondScore = -1.0f;
 
 	for (const EELB_CowCategory Category : TEnumRange<EELB_CowCategory>())
 	{
@@ -42,14 +43,33 @@ FELB_JudgeResult ELB_CowJudge::Judge(const FELB_CategoryScores& Scores, const FE
 		Result.CowPower += Score;
 		if (Score > TopScore)
 		{
+			SecondScore = TopScore;
+			Result.SecondCategory = Result.TopCategory;
 			TopScore = Score;
 			Result.TopCategory = Category;
+		}
+		else if (Score > SecondScore)
+		{
+			SecondScore = Score;
+			Result.SecondCategory = Category;
 		}
 	}
 
 	Result.PurityPercent = Result.CowPower > 0.0f ? TopScore / Result.CowPower * 100.0f : 0.0f;
 
-	if (Result.CowPower >= Thresholds.CowMinPower)
+	const bool bFullCow = Result.CowPower >= Thresholds.CowMinPower;
+	const bool bGolden = bFullCow && Golden.bOxYear && Golden.bAllMealsImmediate
+		&& Golden.TargetCategory.IsSet() && Golden.TargetCategory.GetValue() == Result.TopCategory;
+
+	if (bGolden)
+	{
+		Result.Outcome = EELB_JudgeOutcome::Golden;
+	}
+	else if (bFullCow && TopScore - SecondScore < TopScore * Thresholds.HybridGapRatio)
+	{
+		Result.Outcome = EELB_JudgeOutcome::Hybrid;
+	}
+	else if (bFullCow)
 	{
 		Result.Outcome = EELB_JudgeOutcome::Cow;
 	}
@@ -63,4 +83,10 @@ FELB_JudgeResult ELB_CowJudge::Judge(const FELB_CategoryScores& Scores, const FE
 	}
 
 	return Result;
+}
+
+bool ELB_CowJudge::IsTargetAchieved(const FELB_JudgeResult& Result, EELB_CowCategory TargetCategory)
+{
+	return Result.Outcome == EELB_JudgeOutcome::Golden
+		|| (Result.Outcome == EELB_JudgeOutcome::Cow && Result.TopCategory == TargetCategory);
 }

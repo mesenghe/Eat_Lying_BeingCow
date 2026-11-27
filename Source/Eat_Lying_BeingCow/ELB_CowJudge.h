@@ -10,10 +10,12 @@ enum class EELB_JudgeOutcome : uint8
 {
 	Human,		// 소력 부족, 사람 그대로
 	HalfCow,	// 소력 중간 구간, 반인반소
-	Cow			// 소력 충분, 1위 계열의 소
+	Cow,		// 소력 충분, 1위 계열의 소
+	Hybrid,		// 소력 충분하지만 1위와 2위가 비슷함, 두 소의 잡종소
+	Golden		// 소띠 + 목표 소 달성 + 9끼 모두 즉시 누움, 황금소(최우선)
 };
 
-// 판정 구간의 기준 소력.
+// 판정 구간의 기준값.
 struct FELB_JudgeThresholds
 {
 	// 이 값 이상이면 반인반소.
@@ -21,6 +23,22 @@ struct FELB_JudgeThresholds
 
 	// 이 값 이상이면 완전한 소.
 	float CowMinPower = 200.0f;
+
+	// (1위 − 2위)가 1위 점수의 이 비율보다 작으면 잡종소.
+	float HybridGapRatio = 0.15f;
+};
+
+// 황금소 조건을 판단하는 데 필요한 판 정보.
+struct FELB_GoldenCheck
+{
+	// 플레이어가 소띠인지.
+	bool bOxYear = false;
+
+	// 목표 소의 계열. 비어 있으면 황금소가 될 수 없다.
+	TOptional<EELB_CowCategory> TargetCategory;
+
+	// 9끼 모두 "즉시" 구간에 누웠는지.
+	bool bAllMealsImmediate = false;
 };
 
 // 판정 계산의 결과.
@@ -30,6 +48,9 @@ struct FELB_JudgeResult
 
 	// 점수가 가장 높은 계열. 동점이면 계열 목록 순서가 앞선 쪽.
 	EELB_CowCategory TopCategory = EELB_CowCategory::Dairy;
+
+	// 두 번째로 높은 계열. 잡종소의 두 번째 소다.
+	EELB_CowCategory SecondCategory = EELB_CowCategory::Dairy;
 
 	// 모든 계열 점수의 합.
 	float CowPower = 0.0f;
@@ -63,6 +84,10 @@ namespace ELB_CowJudge
 	EAT_LYING_BEINGCOW_API void AddFoodScore(FELB_CategoryScores& InOutScores, const TArray<EELB_CowCategory>& Tags, float BaseScore, float Multiplier,
 		const FELB_ScoreBonus& Bonus = FELB_ScoreBonus());
 
-	// 계열 점수로 소력, 1위 계열, 순도, 결과 종류를 판정한다.
-	EAT_LYING_BEINGCOW_API FELB_JudgeResult Judge(const FELB_CategoryScores& Scores, const FELB_JudgeThresholds& Thresholds);
+	// 계열 점수로 소력, 1·2위 계열, 순도, 결과 종류를 판정한다. 황금소 → 잡종소 → 소 → 반인반소 → 사람 순서로 확인한다.
+	EAT_LYING_BEINGCOW_API FELB_JudgeResult Judge(const FELB_CategoryScores& Scores, const FELB_JudgeThresholds& Thresholds,
+		const FELB_GoldenCheck& Golden = FELB_GoldenCheck());
+
+	// 판정 결과가 목표 소를 달성했는지. 목표 계열의 소이거나 황금소면 달성이다. 잡종소는 다른 결과로 본다.
+	EAT_LYING_BEINGCOW_API bool IsTargetAchieved(const FELB_JudgeResult& Result, EELB_CowCategory TargetCategory);
 }

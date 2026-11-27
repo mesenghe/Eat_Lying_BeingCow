@@ -111,4 +111,75 @@ bool FELB_CowJudgeOutcomeTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELB_CowJudgeHybridGoldenTest, "EatLyingBeingCow.CowJudge.HybridGolden",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+// 잡종소 경계(1위의 15%)와 황금소 조건 세 가지, 황금소 우선순위, 목표 달성 판단을 확인한다.
+bool FELB_CowJudgeHybridGoldenTest::RunTest(const FString& Parameters)
+{
+	const FELB_JudgeThresholds Thresholds;
+
+	// 한국 110, 일본 100: 차이 10 < 16.5 → 잡종소(한우 × 와규).
+	FELB_CategoryScores CloseScores;
+	CloseScores.Add(EELB_CowCategory::Korea, 110.0f);
+	CloseScores.Add(EELB_CowCategory::Japan, 100.0f);
+	{
+		const FELB_JudgeResult Result = ELB_CowJudge::Judge(CloseScores, Thresholds);
+		TestTrue(TEXT("차이가 작으면 잡종소"), Result.Outcome == EELB_JudgeOutcome::Hybrid);
+		TestTrue(TEXT("잡종소 1위 한국"), Result.TopCategory == EELB_CowCategory::Korea);
+		TestTrue(TEXT("잡종소 2위 일본"), Result.SecondCategory == EELB_CowCategory::Japan);
+		TestFalse(TEXT("잡종소는 목표(한국) 달성이 아님"), ELB_CowJudge::IsTargetAchieved(Result, EELB_CowCategory::Korea));
+	}
+
+	// 한국 120, 일본 100: 차이 20 ≥ 18 → 한우.
+	{
+		FELB_CategoryScores Scores;
+		Scores.Add(EELB_CowCategory::Korea, 120.0f);
+		Scores.Add(EELB_CowCategory::Japan, 100.0f);
+		const FELB_JudgeResult Result = ELB_CowJudge::Judge(Scores, Thresholds);
+		TestTrue(TEXT("차이가 15% 이상이면 소"), Result.Outcome == EELB_JudgeOutcome::Cow);
+		TestTrue(TEXT("목표 한국 달성"), ELB_CowJudge::IsTargetAchieved(Result, EELB_CowCategory::Korea));
+		TestFalse(TEXT("목표 일본은 달성 못 함"), ELB_CowJudge::IsTargetAchieved(Result, EELB_CowCategory::Japan));
+	}
+
+	// 소력이 200 미만이면 점수가 비슷해도 반인반소.
+	{
+		FELB_CategoryScores Scores;
+		Scores.Add(EELB_CowCategory::Korea, 80.0f);
+		Scores.Add(EELB_CowCategory::Japan, 75.0f);
+		TestTrue(TEXT("소력 부족이면 잡종소 아님"), ELB_CowJudge::Judge(Scores, Thresholds).Outcome == EELB_JudgeOutcome::HalfCow);
+	}
+
+	// 황금소: 소띠 + 목표 한국이 1위 + 9끼 모두 즉시. 잡종소 조건보다 우선한다.
+	FELB_GoldenCheck Golden;
+	Golden.bOxYear = true;
+	Golden.TargetCategory = EELB_CowCategory::Korea;
+	Golden.bAllMealsImmediate = true;
+	{
+		const FELB_JudgeResult Result = ELB_CowJudge::Judge(CloseScores, Thresholds, Golden);
+		TestTrue(TEXT("조건을 모두 채우면 황금소(잡종소보다 우선)"), Result.Outcome == EELB_JudgeOutcome::Golden);
+		TestTrue(TEXT("황금소는 목표 달성"), ELB_CowJudge::IsTargetAchieved(Result, EELB_CowCategory::Korea));
+	}
+
+	FELB_GoldenCheck NotOx = Golden;
+	NotOx.bOxYear = false;
+	TestTrue(TEXT("소띠가 아니면 황금소 아님"), ELB_CowJudge::Judge(CloseScores, Thresholds, NotOx).Outcome == EELB_JudgeOutcome::Hybrid);
+
+	FELB_GoldenCheck NotImmediate = Golden;
+	NotImmediate.bAllMealsImmediate = false;
+	TestTrue(TEXT("한 끼라도 즉시가 아니면 황금소 아님"), ELB_CowJudge::Judge(CloseScores, Thresholds, NotImmediate).Outcome == EELB_JudgeOutcome::Hybrid);
+
+	FELB_GoldenCheck OtherTarget = Golden;
+	OtherTarget.TargetCategory = EELB_CowCategory::Japan;
+	TestTrue(TEXT("목표가 1위가 아니면 황금소 아님"), ELB_CowJudge::Judge(CloseScores, Thresholds, OtherTarget).Outcome == EELB_JudgeOutcome::Hybrid);
+
+	{
+		FELB_CategoryScores LowScores;
+		LowScores.Add(EELB_CowCategory::Korea, 150.0f);
+		TestTrue(TEXT("소력 부족이면 황금소 아님"), ELB_CowJudge::Judge(LowScores, Thresholds, Golden).Outcome == EELB_JudgeOutcome::HalfCow);
+	}
+
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

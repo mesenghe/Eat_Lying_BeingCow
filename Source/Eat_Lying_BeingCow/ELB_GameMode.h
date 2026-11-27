@@ -73,8 +73,8 @@ private:
 	// 식탁 제한 시간이 끝났을 때 남은 개수만큼 무작위로 먹는다.
 	void EatRemainingFoodsAtRandom();
 
-	// 확정된 배율로 먹은 음식 점수를 쌓고 누움 단계 또는 다음 끼니로 넘어간다.
-	void FinishMeal(float Multiplier, bool bHeldOut);
+	// 확정된 배율로 먹은 음식 점수를 쌓고 누움 단계 또는 다음 끼니로 넘어간다. bImmediate는 "즉시" 구간에 누웠는지다(황금소 조건).
+	void FinishMeal(float Multiplier, bool bHeldOut, bool bImmediate);
 
 	// 9끼 점수로 판정하고 결과를 로그에 남긴다.
 	void JudgeFinalResult();
@@ -169,6 +169,10 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Judge", meta = (ClampMin = "0.0"))
 	float CowMinPower = 200.0f;
 
+	// (1위 − 2위)가 1위 점수의 이 비율보다 작으면 잡종소.
+	UPROPERTY(EditDefaultsOnly, Category = "Judge", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float HybridGapRatio = 0.15f;
+
 	// 음식을 올려 둘 맵의 식탁.
 	UPROPERTY(Transient)
 	TObjectPtr<AELB_DiningTable> DiningTable;
@@ -199,6 +203,9 @@ private:
 
 	// 판정 결과가 목표 소와 같은지. Finished 단계에서만 의미가 있다.
 	bool bTargetAchieved = false;
+
+	// "즉시" 구간에 누운 끼니 수. 9끼 모두면 황금소 조건 하나를 채운다.
+	int32 ImmediateMealCount = 0;
 
 	// 판 시작에 계산한 프로필 결과.
 	FELB_ProfileResult ProfileResult;

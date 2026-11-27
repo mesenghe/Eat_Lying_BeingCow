@@ -98,6 +98,7 @@ void AELB_GameMode::PrepareFoodPicking()
 	FoodRandom.Initialize(FMath::Rand());
 	GuaranteedMeals = ELB_MealPicker::PickGuaranteedMeals(DayCount * MealsPerDay, GuaranteedMealCount, FoodRandom);
 	bTargetAchieved = false;
+	ImmediateMealCount = 0;
 
 	TArray<FString> GuaranteedMealNumbers;
 	for (int32 Index = 0; Index < GuaranteedMeals.Num(); ++Index)
@@ -197,7 +198,7 @@ void AELB_GameMode::Tick(float DeltaSeconds)
 	case EMealPhase::AfterMeal:
 		if (PhaseElapsedSeconds >= EffectiveAfterMealTimeLimit)
 		{
-			FinishMeal(HoldOutMultiplier, true);
+			FinishMeal(HoldOutMultiplier, true, false);
 		}
 		break;
 
@@ -235,7 +236,8 @@ bool AELB_GameMode::TryLieDown()
 		return false;
 	}
 
-	FinishMeal(ELB_CowJudge::GetLieDownMultiplier(EffectiveLieDownTiers, HoldOutMultiplier, PhaseElapsedSeconds), false);
+	const bool bImmediate = !EffectiveLieDownTiers.IsEmpty() && PhaseElapsedSeconds < EffectiveLieDownTiers[0].MaxSecondsAfterMeal;
+	FinishMeal(ELB_CowJudge::GetLieDownMultiplier(EffectiveLieDownTiers, HoldOutMultiplier, PhaseElapsedSeconds), false, bImmediate);
 	return true;
 }
 
@@ -331,8 +333,10 @@ void AELB_GameMode::EatRemainingFoodsAtRandom()
 }
 
 // 배율이 확정된 순간에 그 끼니 음식 전체의 점수를 프로필 보정과 함께 쌓는다. 버팀이면 누움 없이 바로 다음 끼니로 간다.
-void AELB_GameMode::FinishMeal(float Multiplier, bool bHeldOut)
+void AELB_GameMode::FinishMeal(float Multiplier, bool bHeldOut, bool bImmediate)
 {
+	ImmediateMealCount += bImmediate ? 1 : 0;
+
 	FELB_CategoryScores MealScores;
 	TArray<FString> FoodNames;
 	for (const FName FoodRowName : EatenFoodRowNames)
@@ -370,8 +374,19 @@ void AELB_GameMode::JudgeFinalResult()
 	FELB_JudgeThresholds Thresholds;
 	Thresholds.HalfCowMinPower = HalfCowMinPower;
 	Thresholds.CowMinPower = CowMinPower;
-	FinalResult = ELB_CowJudge::Judge(CategoryScores, Thresholds);
-	bTargetAchieved = FinalResult.Outcome == EELB_JudgeOutcome::Cow && FinalResult.TopCategory == TemporaryTargetCategory;
+	Thresholds.HybridGapRatio = HybridGapRatio;
+
+	FELB_GoldenCheck Golden;
+	Golden.bOxYear = ProfileResult.ChineseZodiac == EELB_ChineseZodiac::Ox;
+	Golden.TargetCategory = TemporaryTargetCategory;
+	Golden.bAllMealsImmediate = ImmediateMealCount >= DayCount * MealsPerDay;
+
+	FinalResult = ELB_CowJudge::Judge(CategoryScores, Thresholds, Golden);
+	bTargetAchieved = ELB_CowJudge::IsTargetAchieved(FinalResult, TemporaryTargetCategory);
+
+	UE_LOG(LogTemp, Log, TEXT("%s: 황금소 조건: 소띠 %s, 즉시 누운 끼니 %d/%d, 2위 계열 %s"),
+		*GetName(), Golden.bOxYear ? TEXT("예") : TEXT("아니오"), ImmediateMealCount, DayCount * MealsPerDay,
+		*GetCategoryName(FinalResult.SecondCategory));
 
 	UE_LOG(LogTemp, Log, TEXT("%s: %d끼가 모두 끝났습니다. 계열 점수: %s"),
 		*GetName(), DayCount * MealsPerDay, *FormatCategoryScores(CategoryScores, true));
@@ -408,6 +423,13 @@ FString AELB_GameMode::GetResultDisplayName() const
 
 	case EELB_JudgeOutcome::HalfCow:
 		return TEXT("Half cow");
+
+	case EELB_JudgeOutcome::Hybrid:
+		return FString::Printf(TEXT("Hybrid of %s x %s"),
+			*GetCowDisplayName(FinalResult.TopCategory), *GetCowDisplayName(FinalResult.SecondCategory));
+
+	case EELB_JudgeOutcome::Golden:
+		return FString::Printf(TEXT("Golden cow (%s)"), *GetCowDisplayName(FinalResult.TopCategory));
 
 	case EELB_JudgeOutcome::Cow:
 		break;
