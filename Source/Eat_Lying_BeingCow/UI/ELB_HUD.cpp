@@ -19,6 +19,17 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
+#include "UnrealClient.h"
+
+#if !UE_BUILD_SHIPPING
+namespace
+{
+	// 확인용 설정: 1이면 결과 카드가 뜬 뒤 게임 화면 스크린샷을 Saved/Screenshots에 남긴다.
+	TAutoConsoleVariable<int32> CVarShotOnResult(TEXT("ELB.ShotOnResult"), 0,
+		TEXT("확인용: 1이면 결과 카드가 뜬 뒤 게임 화면(UI 포함) 스크린샷을 남긴다."));
+}
+#endif
 
 void AELB_HUD::BeginPlay()
 {
@@ -173,6 +184,15 @@ void AELB_HUD::ShowResult()
 		NewWidget.SetSummary(Summary);
 	});
 	ReplaceScreen(EScreen::Result, Widget);
+
+#if !UE_BUILD_SHIPPING
+	// 확인용: 결과 카드가 그려진 뒤 엔진이 게임 화면(UI 포함)만 스크린샷으로 남긴다. 다른 창은 찍히지 않는다.
+	if (CVarShotOnResult.GetValueOnGameThread() > 0)
+	{
+		FTimerHandle ShotTimer;
+		GetWorldTimerManager().SetTimer(ShotTimer, FTimerDelegate::CreateLambda([]() { FScreenshotRequest::RequestScreenshot(true); }), 1.0f, false);
+	}
+#endif
 }
 
 // 판의 모든 상태(식탁, 점수, 화면)를 처음으로 되돌리기 가장 확실한 방법이라 맵을 다시 연다.

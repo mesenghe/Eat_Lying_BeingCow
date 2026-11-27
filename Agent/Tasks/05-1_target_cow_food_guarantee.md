@@ -46,16 +46,16 @@
 ### 결과 확인
 - 참고(06-2 이후): PIE를 시작하면 타이틀 화면이 먼저 나온다. 아래 확인은 콘솔(`~` 키)에 `ELB.QuickStart`를 입력해 바로 끼니를 시작하거나, `시작` → `다음` → `먹으러 가기`로 들어가서 한다. `Temporary Profile`을 바꿔 보는 확인은 `ELB.QuickStart`로 시작하거나 프로필 화면에 같은 값을 입력한다.
 - 참고(06-4 이후): 9끼 뒤 왼쪽 위 영어 결과 텍스트 대신 결과 카드가 뜬다. 아래에서 화면 결과 텍스트로 확인하라는 값(소력, 별자리·띠·행운 계열 등)은 Output Log의 `판정 결과`·`판정에 쓴 프로필`·`목표 소` 줄로 확인한다. 플레이 중 정보는 왼쪽 위 플레이 HUD(한국어)로 보인다.
-- [ ] 1. 에디터를 열고 `BP_ELB_GameMode`의 `Class Defaults`에 `Target` 항목(`Temporary Target Category` = Korea, `Guaranteed Meal Count` = 7)이 보인다.
+- [x] 1. 에디터를 열고 `BP_ELB_GameMode`의 `Class Defaults`에 `Target` 항목(`Temporary Target Category` = Korea, `Guaranteed Meal Count` = 7)이 보인다.
   - (참고) 2026-11-27 정식 빌드 성공
   - (참고) 2026-11-27 `ELB.QuickStart` 실행 로그의 `목표 소: Hanwoo (Korea)`와 보장 끼니 7개로 기본값(Korea, 7)이 쓰이는 것 확인
-- [ ] 2. `Session Frontend`에서 `EatLyingBeingCow` 테스트 8개가 모두 성공한다.
+- [x] 2. `Session Frontend`에서 `EatLyingBeingCow` 테스트 8개가 모두 성공한다.
   - (참고) 2026-11-27 명령줄 자동 테스트 8개 모두 성공
   - (참고) 2026-11-27 명령줄 자동 테스트 11개 모두 성공
-- [ ] 3. PIE를 실행하고 Output Log의 `목표 계열 보장 끼니:`에 끼니 번호 7개가 있다. 그 번호의 끼니마다 `(목표 계열 보장)`이 붙어 있고 음식 4개 중 한국 음식(Bibimbap, Tteokbokki, Kimchi Stew, Jjajangmyeon)이 하나 이상 있다.
+- [x] 3. PIE를 실행하고 Output Log의 `목표 계열 보장 끼니:`에 끼니 번호 7개가 있다. 그 번호의 끼니마다 `(목표 계열 보장)`이 붙어 있고 음식 4개 중 한국 음식(Bibimbap, Tteokbokki, Kimchi Stew, Jjajangmyeon)이 하나 이상 있다.
   - (참고) 2026-11-27 화면 없는 게임 실행에서 보장 끼니 7개 모두 한국 음식 포함 확인
   - (참고) 2026-11-27 목표 Korea 2판, Japan 1판, India 1판을 실행해 로그를 스크립트로 검사: 매 판 보장 끼니 정확히 7개, 보장 끼니 모두 목표 계열 음식 포함, 끼니 안 중복 없음
-- [ ] 4. 플레이 중 화면 왼쪽 위 텍스트에 어느 음식이 목표 계열인지 알 수 있는 표시가 없다.
+- [x] 4. 플레이 중 화면 왼쪽 위 텍스트에 어느 음식이 목표 계열인지 알 수 있는 표시가 없다.
   - (참고) 2026-11-27 플레이 HUD 화면 캡처에서 음식 이름과 모양만 보이고 목표 계열 표시 없음
-- [ ] 5. 한국 음식 위주로 먹고 빨리 누워 `Hanwoo (Korea)`가 나오면 결과 아래가 `Target: Hanwoo (Korea) - achieved`, 다른 결과면 `not achieved`다.
+- [x] 5. 한국 음식 위주로 먹고 빨리 누워 `Hanwoo (Korea)`가 나오면 결과 아래가 `Target: Hanwoo (Korea) - achieved`, 다른 결과면 `not achieved`다.
   - (참고) 2026-11-27 `ELB.AutoPlay Korea` 결과 카드 `한우 (한국)` + `목표 달성!`, 버틴 판은 `목표와는 달라요.` 확인. 06-4 이후 화면 표시는 결과 카드로 바뀜
