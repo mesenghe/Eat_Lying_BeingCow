@@ -1,6 +1,7 @@
 #include "ELB_GameMode.h"
 
 #include "ELB_DiningTable.h"
+#include "ELB_MealPicker.h"
 #include "Engine/DataTable.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
@@ -78,7 +79,37 @@ void AELB_GameMode::BeginPlay()
 	}
 
 	ApplyProfile();
+	PrepareFoodPicking();
 	StartMeal(0);
+}
+
+// 판마다 다른 출제가 나오도록 새 씨앗으로 난수를 초기화한다.
+void AELB_GameMode::PrepareFoodPicking()
+{
+	AllFoodRowNames.Reset();
+	AllFoodTags.Reset();
+	for (const TPair<FName, uint8*>& RowPair : FoodTable->GetRowMap())
+	{
+		const FELB_FoodRow* Food = reinterpret_cast<const FELB_FoodRow*>(RowPair.Value);
+		AllFoodRowNames.Add(RowPair.Key);
+		AllFoodTags.Add(Food != nullptr ? Food->Tags : TArray<EELB_CowCategory>());
+	}
+
+	FoodRandom.Initialize(FMath::Rand());
+	GuaranteedMeals = ELB_MealPicker::PickGuaranteedMeals(DayCount * MealsPerDay, GuaranteedMealCount, FoodRandom);
+	bTargetAchieved = false;
+
+	TArray<FString> GuaranteedMealNumbers;
+	for (int32 Index = 0; Index < GuaranteedMeals.Num(); ++Index)
+	{
+		if (GuaranteedMeals[Index])
+		{
+			GuaranteedMealNumbers.Add(FString::FromInt(Index + 1));
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("%s: 목표 소: %s (계열 %s), 목표 계열 보장 끼니: %s"),
+		*GetName(), *GetCowDisplayName(TemporaryTargetCategory), *GetCategoryName(TemporaryTargetCategory),
+		GuaranteedMealNumbers.IsEmpty() ? TEXT("없음") : *FString::Join(GuaranteedMealNumbers, TEXT(", ")));
 }
 
 // 테이블 지정 누락이나 다른 행 구조의 테이블을 잘못 고른 경우를 시작할 때 바로 알린다.
@@ -233,26 +264,28 @@ void AELB_GameMode::StartMeal(int32 NewMealIndex)
 	{
 		FoodNames.Add(GetFoodDisplayName(FoodRowName));
 	}
-	UE_LOG(LogTemp, Log, TEXT("%s: [%s] 끼니를 시작합니다. 음식: %s"), *GetName(), *GetMealLabel(), *FString::Join(FoodNames, TEXT(", ")));
+	UE_LOG(LogTemp, Log, TEXT("%s: [%s] 끼니를 시작합니다. 음식: %s%s"), *GetName(), *GetMealLabel(), *FString::Join(FoodNames, TEXT(", ")),
+		GuaranteedMeals.IsValidIndex(MealIndex) && GuaranteedMeals[MealIndex] ? TEXT(" (목표 계열 보장)") : TEXT(""));
 }
 
-// 전체 음식 목록을 앞에서부터 섞어 자리 수만큼 고른다(부분 피셔-예이츠). 한 끼니 안에서는 겹치지 않는다.
+// 한 끼니 안에서는 겹치지 않게 고른다. 어느 음식이 보장 음식인지는 화면에 드러내지 않는다.
 void AELB_GameMode::PickFoodsForMeal()
 {
-	TArray<FName> AllFoodRowNames = FoodTable->GetRowNames();
-	const int32 PickCount = FMath::Min(DiningTable->GetFoodSlotCount(), AllFoodRowNames.Num());
-	if (PickCount < DiningTable->GetFoodSlotCount())
+	const int32 SlotCount = DiningTable->GetFoodSlotCount();
+	if (AllFoodRowNames.Num() < SlotCount)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("%s: 음식 데이터가 %d개뿐이라 식탁 자리를 다 채울 수 없습니다."), *GetName(), AllFoodRowNames.Num());
 	}
 
-	for (int32 Index = 0; Index < PickCount; ++Index)
-	{
-		AllFoodRowNames.Swap(Index, FMath::RandRange(Index, AllFoodRowNames.Num() - 1));
-	}
+	const bool bGuaranteed = GuaranteedMeals.IsValidIndex(MealIndex) && GuaranteedMeals[MealIndex];
+	const TOptional<EELB_CowCategory> GuaranteedCategory = bGuaranteed ? TOptional<EELB_CowCategory>(TemporaryTargetCategory) : TOptional<EELB_CowCategory>();
+	const TArray<int32> PickedIndices = ELB_MealPicker::PickFoods(AllFoodTags, SlotCount, GuaranteedCategory, FoodRandom);
 
 	ServedFoodRowNames.Reset();
-	ServedFoodRowNames.Append(AllFoodRowNames.GetData(), PickCount);
+	for (const int32 FoodIndex : PickedIndices)
+	{
+		ServedFoodRowNames.Add(AllFoodRowNames[FoodIndex]);
+	}
 }
 
 // 두 번째 음식을 먹은 순간부터 식후 타이머를 센다.
@@ -338,6 +371,7 @@ void AELB_GameMode::JudgeFinalResult()
 	Thresholds.HalfCowMinPower = HalfCowMinPower;
 	Thresholds.CowMinPower = CowMinPower;
 	FinalResult = ELB_CowJudge::Judge(CategoryScores, Thresholds);
+	bTargetAchieved = FinalResult.Outcome == EELB_JudgeOutcome::Cow && FinalResult.TopCategory == TemporaryTargetCategory;
 
 	UE_LOG(LogTemp, Log, TEXT("%s: %d끼가 모두 끝났습니다. 계열 점수: %s"),
 		*GetName(), DayCount * MealsPerDay, *FormatCategoryScores(CategoryScores, true));
@@ -347,6 +381,8 @@ void AELB_GameMode::JudgeFinalResult()
 		*GetName(), *GetEnumName(ProfileResult.ZodiacSign), *GetEnumName(ProfileResult.ChineseZodiac),
 		ProfileResult.LuckyCategory.IsSet() ? *GetCategoryName(ProfileResult.LuckyCategory.GetValue()) : TEXT("없음"),
 		ProfileResult.Age, ProfileResult.AgeTimeScale);
+	UE_LOG(LogTemp, Log, TEXT("%s: 목표 소 %s %s"),
+		*GetName(), *GetCowDisplayName(TemporaryTargetCategory), bTargetAchieved ? TEXT("달성") : TEXT("달성 못 함"));
 }
 
 // 행 구조는 시작할 때 확인했으므로 행 이름으로 바로 찾는다.
@@ -377,19 +413,25 @@ FString AELB_GameMode::GetResultDisplayName() const
 		break;
 	}
 
+	return GetCowDisplayName(FinalResult.TopCategory);
+}
+
+// 소 데이터에서 그 계열의 소를 찾는다. 데이터가 없으면 계열 이름으로 대신한다.
+FString AELB_GameMode::GetCowDisplayName(EELB_CowCategory Category) const
+{
 	if (CowTable != nullptr)
 	{
 		for (const TPair<FName, uint8*>& RowPair : CowTable->GetRowMap())
 		{
 			const FELB_CowRow* Cow = reinterpret_cast<const FELB_CowRow*>(RowPair.Value);
-			if (Cow != nullptr && Cow->Category == FinalResult.TopCategory)
+			if (Cow != nullptr && Cow->Category == Category)
 			{
 				return FString::Printf(TEXT("%s (%s)"), *Cow->CowName.ToString(), *Cow->Country.ToString());
 			}
 		}
 	}
 
-	return FString::Printf(TEXT("Cow of %s (no cow data)"), *GetCategoryName(FinalResult.TopCategory));
+	return FString::Printf(TEXT("Cow of %s (no cow data)"), *GetCategoryName(Category));
 }
 
 // 계열 목록 순서대로 적어 로그를 읽기 쉽게 한다.
@@ -432,6 +474,8 @@ void AELB_GameMode::ShowDebugStatus() const
 		Lines.Add(FString::Printf(TEXT("Zodiac %s, year of the %s, lucky %s"),
 			*GetEnumName(ProfileResult.ZodiacSign), *GetEnumName(ProfileResult.ChineseZodiac),
 			ProfileResult.LuckyCategory.IsSet() ? *GetCategoryName(ProfileResult.LuckyCategory.GetValue()) : TEXT("none")));
+		Lines.Add(FString::Printf(TEXT("Target: %s - %s"),
+			*GetCowDisplayName(TemporaryTargetCategory), bTargetAchieved ? TEXT("achieved") : TEXT("not achieved")));
 	}
 	else
 	{

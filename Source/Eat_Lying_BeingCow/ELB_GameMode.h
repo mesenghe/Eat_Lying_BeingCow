@@ -1,4 +1,4 @@
-// 3일 × 3끼의 진행 순서와 끼니 안의 단계(식탁, 식후, 누움)를 관리하고, 끼니 음식 출제와 점수 누적, 9끼 뒤 판정 호출을 맡는다. 판 시작에 프로필 보정을 정한다. 계산 자체는 ELB_CowJudge·ELB_ProfileCalc가 한다.
+// 3일 × 3끼의 진행 순서와 끼니 안의 단계(식탁, 식후, 누움)를 관리하고, 끼니 음식 출제 호출과 점수 누적, 9끼 뒤 판정 호출을 맡는다. 판 시작에 프로필 보정과 목표 소를 정한다. 계산 자체는 ELB_CowJudge·ELB_ProfileCalc·ELB_MealPicker가 한다.
 
 #pragma once
 
@@ -58,8 +58,14 @@ private:
 	// 해당 번호의 끼니를 시작하고 음식을 뽑는다. 마지막 끼니를 넘으면 판정한다.
 	void StartMeal(int32 NewMealIndex);
 
-	// 음식 데이터에서 겹치지 않게 식탁 자리 수만큼 무작위로 뽑는다.
+	// 음식 목록과 태그를 모아 두고, 목표 계열 음식을 보장할 끼니를 정한다.
+	void PrepareFoodPicking();
+
+	// 이번 끼니 음식을 ELB_MealPicker로 식탁 자리 수만큼 뽑는다. 보장 끼니면 목표 계열 음식이 최소 1개 들어간다.
 	void PickFoodsForMeal();
+
+	// 계열의 소 이름과 나라(예: "Hanwoo (Korea)")를 돌려준다.
+	FString GetCowDisplayName(EELB_CowCategory Category) const;
 
 	// 음식 하나를 먹은 것으로 처리하고, 2개째면 식후 타이머를 시작한다.
 	void EatFood(int32 SlotIndex, bool bEatenAutomatically);
@@ -127,6 +133,14 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Profile", meta = (ClampMin = "0.0"))
 	float OxYearMultiplier = 1.1f;
 
+	// 목표 소 선택 화면이 생기기 전까지 쓰는 임시 목표 소의 계열.
+	UPROPERTY(EditDefaultsOnly, Category = "Target")
+	EELB_CowCategory TemporaryTargetCategory = EELB_CowCategory::Korea;
+
+	// 9끼 중 식탁에 목표 계열 음식을 최소 1개 보장하는 끼니 수.
+	UPROPERTY(EditDefaultsOnly, Category = "Target", meta = (ClampMin = "0", ClampMax = "9"))
+	int32 GuaranteedMealCount = 7;
+
 	// 음식이 놓인 뒤 2개를 고를 수 있는 최대 시간(초).
 	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "0.1"))
 	float TableTimeLimit = 8.0f;
@@ -172,6 +186,19 @@ private:
 
 	// 이번 끼니에 먹은 음식의 행 이름.
 	TArray<FName> EatenFoodRowNames;
+
+	// 음식 데이터의 행 이름과 태그. 같은 인덱스가 같은 음식이다.
+	TArray<FName> AllFoodRowNames;
+	TArray<TArray<EELB_CowCategory>> AllFoodTags;
+
+	// 끼니 번호별 목표 계열 보장 여부.
+	TArray<bool> GuaranteedMeals;
+
+	// 출제에 쓰는 난수. 판 시작에 새 씨앗으로 초기화한다.
+	FRandomStream FoodRandom;
+
+	// 판정 결과가 목표 소와 같은지. Finished 단계에서만 의미가 있다.
+	bool bTargetAchieved = false;
 
 	// 판 시작에 계산한 프로필 결과.
 	FELB_ProfileResult ProfileResult;
