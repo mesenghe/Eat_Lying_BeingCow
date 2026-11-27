@@ -85,6 +85,27 @@ FELB_JudgeResult ELB_CowJudge::Judge(const FELB_CategoryScores& Scores, const FE
 	return Result;
 }
 
+float ELB_CowJudge::GetCowPower(const FELB_CategoryScores& Scores)
+{
+	float Power = 0.0f;
+	for (const TPair<EELB_CowCategory, float>& Score : Scores)
+	{
+		Power += Score.Value;
+	}
+	return Power;
+}
+
+// 기준값 순서와 상관없이 센다. 소력은 줄지 않으므로 단계도 내려가지 않는다.
+int32 ELB_CowJudge::GetCowPartStage(const TArray<float>& PartThresholds, float CowPower)
+{
+	int32 Stage = 0;
+	for (const float Threshold : PartThresholds)
+	{
+		Stage += CowPower >= Threshold ? 1 : 0;
+	}
+	return Stage;
+}
+
 bool ELB_CowJudge::IsTargetAchieved(const FELB_JudgeResult& Result, EELB_CowCategory TargetCategory)
 {
 	return Result.Outcome == EELB_JudgeOutcome::Golden

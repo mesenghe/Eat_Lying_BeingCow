@@ -47,6 +47,8 @@ AELB_GameMode::AELB_GameMode()
 	AgeTiers.Add(FELB_AgeTier(19, 0.8f));
 	AgeTiers.Add(FELB_AgeTier(39, 1.0f));
 	AgeTiers.Add(FELB_AgeTier(59, 1.2f));
+
+	CowPartThresholds = { 40.0f, 80.0f, 120.0f, 160.0f };
 }
 
 // 데이터 테이블과 맵의 식탁이 모두 준비되어야 끼니를 진행할 수 있다.
@@ -80,6 +82,7 @@ void AELB_GameMode::BeginPlay()
 
 	ApplyProfile();
 	PrepareFoodPicking();
+	CowPartStage = 0;
 	StartMeal(0);
 }
 
@@ -358,6 +361,8 @@ void AELB_GameMode::FinishMeal(float Multiplier, bool bHeldOut, bool bImmediate)
 		bHeldOut ? TEXT("버팀") : TEXT("눕기 배율"), Multiplier, PhaseElapsedSeconds,
 		*FormatCategoryScores(MealScores, false));
 
+	UpdateCowPartStage();
+
 	if (bHeldOut)
 	{
 		StartMeal(MealIndex + 1);
@@ -398,6 +403,21 @@ void AELB_GameMode::JudgeFinalResult()
 		ProfileResult.Age, ProfileResult.AgeTimeScale);
 	UE_LOG(LogTemp, Log, TEXT("%s: 목표 소 %s %s"),
 		*GetName(), *GetCowDisplayName(TemporaryTargetCategory), bTargetAchieved ? TEXT("달성") : TEXT("달성 못 함"));
+}
+
+// 한 끼니에 기준을 두 개 넘으면 부위가 두 개 돋아나므로, 부위마다 따로 이벤트를 부른다.
+void AELB_GameMode::UpdateCowPartStage()
+{
+	const int32 PartCount = StaticEnum<EELB_CowPart>()->NumEnums() - 1;
+	const int32 NewStage = FMath::Min(ELB_CowJudge::GetCowPartStage(CowPartThresholds, ELB_CowJudge::GetCowPower(CategoryScores)), PartCount);
+
+	while (CowPartStage < NewStage)
+	{
+		const EELB_CowPart Part = static_cast<EELB_CowPart>(CowPartStage);
+		++CowPartStage;
+		UE_LOG(LogTemp, Log, TEXT("%s: 소 부위가 돋아났습니다: %s (%d/%d)"), *GetName(), *GetEnumName(Part), CowPartStage, PartCount);
+		OnCowPartGrown.Broadcast(Part, CowPartStage);
+	}
 }
 
 // 행 구조는 시작할 때 확인했으므로 행 이름으로 바로 찾는다.
@@ -503,6 +523,14 @@ void AELB_GameMode::ShowDebugStatus() const
 	{
 		Lines.Add(FString::Printf(TEXT("Day %d / %d - %s (meal %d / %d)"),
 			MealIndex / MealsPerDay + 1, DayCount, MealNamesEnglish[MealIndex % MealsPerDay], MealIndex + 1, TotalMealCount));
+
+		// 돋아난 부위 이름만 보여 준다. 소력 숫자와 다음 기준은 보여 주지 않는다(GDD 진행 피드백 규칙).
+		TArray<FString> PartNames;
+		for (int32 PartIndex = 0; PartIndex < CowPartStage; ++PartIndex)
+		{
+			PartNames.Add(GetEnumName(static_cast<EELB_CowPart>(PartIndex)));
+		}
+		Lines.Add(FString::Printf(TEXT("Cow parts: %s"), PartNames.IsEmpty() ? TEXT("none") : *FString::Join(PartNames, TEXT(", "))));
 
 		switch (Phase)
 		{

@@ -12,6 +12,9 @@
 class AELB_DiningTable;
 class UDataTable;
 
+// 중립 소 부위가 하나 돋아날 때 불린다. Part는 새로 돋아난 부위, Stage는 지금까지 돋아난 부위 수다.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FELB_OnCowPartGrown, EELB_CowPart, Part, int32, Stage);
+
 // BP_ELB_GameMode의 부모 클래스. 데이터 테이블, 시간 값, 배율 구간, 판정 기준값은 Blueprint의 Class Defaults에서 지정한다.
 UCLASS(Abstract)
 class EAT_LYING_BEINGCOW_API AELB_GameMode : public AGameModeBase
@@ -30,6 +33,14 @@ public:
 
 	// 식후 타이머가 흐르는 중이면 지금 경과 시간으로 배율을 확정하고 눕는다. 누웠으면 true.
 	bool TryLieDown();
+
+	// 지금까지 돋아난 중립 소 부위 수(0~4).
+	UFUNCTION(BlueprintPure, Category = "Cow Parts")
+	int32 GetCowPartStage() const { return CowPartStage; }
+
+	// 중립 소 부위가 돋아날 때마다 불린다. 플레이어 캐릭터 Blueprint에서 게임 모드를 얻어 이 이벤트에 연결해 부위 메시를 붙인다.
+	UPROPERTY(BlueprintAssignable, Category = "Cow Parts")
+	FELB_OnCowPartGrown OnCowPartGrown;
 
 protected:
 	// 데이터 테이블과 식탁을 확인하고 첫 끼니를 시작한다.
@@ -78,6 +89,9 @@ private:
 
 	// 9끼 점수로 판정하고 결과를 로그에 남긴다.
 	void JudgeFinalResult();
+
+	// 지금 소력으로 소 부위 단계를 다시 계산하고, 새로 돋아난 부위마다 이벤트를 부른다.
+	void UpdateCowPartStage();
 
 	// 음식 행 이름으로 음식 데이터를 찾는다. 없으면 nullptr.
 	const FELB_FoodRow* FindFood(FName FoodRowName) const;
@@ -169,6 +183,10 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Judge", meta = (ClampMin = "0.0"))
 	float CowMinPower = 200.0f;
 
+	// 귀, 꼬리, 뿔, 코가 차례로 돋아나는 소력 기준. 앞에서부터 EELB_CowPart 순서와 짝을 이룬다.
+	UPROPERTY(EditDefaultsOnly, Category = "Cow Parts")
+	TArray<float> CowPartThresholds;
+
 	// (1위 − 2위)가 1위 점수의 이 비율보다 작으면 잡종소.
 	UPROPERTY(EditDefaultsOnly, Category = "Judge", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float HybridGapRatio = 0.15f;
@@ -206,6 +224,9 @@ private:
 
 	// "즉시" 구간에 누운 끼니 수. 9끼 모두면 황금소 조건 하나를 채운다.
 	int32 ImmediateMealCount = 0;
+
+	// 지금까지 돋아난 중립 소 부위 수.
+	int32 CowPartStage = 0;
 
 	// 판 시작에 계산한 프로필 결과.
 	FELB_ProfileResult ProfileResult;

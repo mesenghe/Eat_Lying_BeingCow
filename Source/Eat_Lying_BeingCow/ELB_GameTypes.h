@@ -87,6 +87,16 @@ struct FELB_LieDownTier
 	float Multiplier = 1.0f;
 };
 
+// 소력이 기준에 닿을 때마다 돋아나는 중립 소 부위. 어떤 소에서도 나올 수 있는 모양이라 결과를 드러내지 않는다(GDD 6번).
+UENUM(BlueprintType)
+enum class EELB_CowPart : uint8
+{
+	Ears,
+	Tail,
+	Horns,
+	Nose
+};
+
 // 별자리 12개. 경계 날짜는 DT_Zodiacs에 둔다.
 UENUM(BlueprintType)
 enum class EELB_ZodiacSign : uint8

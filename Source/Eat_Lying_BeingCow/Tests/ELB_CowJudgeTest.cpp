@@ -182,4 +182,26 @@ bool FELB_CowJudgeHybridGoldenTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELB_CowJudgeCowPartStageTest, "EatLyingBeingCow.CowJudge.CowPartStage",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+// GDD 시작값(소력 40 귀 → 80 꼬리 → 120 뿔 → 160 코)의 경계와 소력 합계를 확인한다.
+bool FELB_CowJudgeCowPartStageTest::RunTest(const FString& Parameters)
+{
+	const TArray<float> Thresholds = { 40.0f, 80.0f, 120.0f, 160.0f };
+	TestEqual(TEXT("소력 0은 0단계"), ELB_CowJudge::GetCowPartStage(Thresholds, 0.0f), 0);
+	TestEqual(TEXT("소력 39.9는 0단계"), ELB_CowJudge::GetCowPartStage(Thresholds, 39.9f), 0);
+	TestEqual(TEXT("소력 40은 귀(1단계)"), ELB_CowJudge::GetCowPartStage(Thresholds, 40.0f), 1);
+	TestEqual(TEXT("소력 80은 꼬리(2단계)"), ELB_CowJudge::GetCowPartStage(Thresholds, 80.0f), 2);
+	TestEqual(TEXT("소력 159는 뿔(3단계)"), ELB_CowJudge::GetCowPartStage(Thresholds, 159.0f), 3);
+	TestEqual(TEXT("소력 160은 코(4단계)"), ELB_CowJudge::GetCowPartStage(Thresholds, 160.0f), 4);
+	TestEqual(TEXT("소력 1000도 4단계"), ELB_CowJudge::GetCowPartStage(Thresholds, 1000.0f), 4);
+
+	FELB_CategoryScores Scores;
+	Scores.Add(EELB_CowCategory::Korea, 30.0f);
+	Scores.Add(EELB_CowCategory::Dairy, 12.5f);
+	TestEqual(TEXT("소력은 계열 점수 합"), ELB_CowJudge::GetCowPower(Scores), 42.5f);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

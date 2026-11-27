@@ -1,4 +1,4 @@
-// 눕기 배율, 계열 점수 누적(프로필 보정 포함), 소력·순도·결과 판정을 숫자만으로 계산한다. 월드나 액터에 의존하지 않아 자동 테스트로 검증할 수 있다.
+// 눕기 배율, 계열 점수 누적(프로필 보정 포함), 진행 중 소 부위 단계, 소력·순도·결과 판정을 숫자만으로 계산한다. 월드나 액터에 의존하지 않아 자동 테스트로 검증할 수 있다.
 
 #pragma once
 
@@ -87,6 +87,12 @@ namespace ELB_CowJudge
 	// 계열 점수로 소력, 1·2위 계열, 순도, 결과 종류를 판정한다. 황금소 → 잡종소 → 소 → 반인반소 → 사람 순서로 확인한다.
 	EAT_LYING_BEINGCOW_API FELB_JudgeResult Judge(const FELB_CategoryScores& Scores, const FELB_JudgeThresholds& Thresholds,
 		const FELB_GoldenCheck& Golden = FELB_GoldenCheck());
+
+	// 모든 계열 점수의 합(소력).
+	EAT_LYING_BEINGCOW_API float GetCowPower(const FELB_CategoryScores& Scores);
+
+	// 진행 중 소력으로 중립 소 부위가 몇 개 돋아났는지. 기준값 중 소력 이하인 것의 개수다.
+	EAT_LYING_BEINGCOW_API int32 GetCowPartStage(const TArray<float>& PartThresholds, float CowPower);
 
 	// 판정 결과가 목표 소를 달성했는지. 목표 계열의 소이거나 황금소면 달성이다. 잡종소는 다른 결과로 본다.
 	EAT_LYING_BEINGCOW_API bool IsTargetAchieved(const FELB_JudgeResult& Result, EELB_CowCategory TargetCategory);
