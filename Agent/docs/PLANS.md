@@ -21,6 +21,15 @@
 | 06-2 | [타이틀·설정·프로필 입력·운세 화면](../Tasks/06-2_title_profile_fortune_ui.md) | C++ 위젯으로 타이틀·설정·프로필·운세 화면과 흐름 | Claude | 완료 |
 | 06-3 | [목표 소 선택과 플레이 HUD](../Tasks/06-3_target_select_meal_hud.md) | 목표 소 선택 화면, 일차·끼니·타이머·눕기 게이지 HUD, 임시 텍스트 제거 | Claude | 완료 |
 | 06-4 | [결과 카드·도감 화면·다시 하기](../Tasks/06-4_result_card_cowdex_ui.md) | 결과 카드와 코멘트, 도감 화면, 다시 하기 | Claude | 완료 |
+| 07-1 | [플레이어 캐릭터와 애니메이션](../Tasks/07-1_player_character_animation.md) | 로우폴리 캐릭터, 걷기·먹기·눕기 애니메이션 | Claude | 예정 |
+| 07-2 | [중립 소 부위 파츠](../Tasks/07-2_neutral_cow_part_meshes.md) | 귀·꼬리·뿔·코 메시를 부위 단계에 맞춰 캐릭터에 붙임 | Claude | 예정 |
+| 08-1 | [결과 소 외형 8종](../Tasks/08-1_result_cow_appearance.md) | 기본 소 메시 + 머티리얼·품종 파츠로 1차 소 8종 | Claude | 예정 |
+| 08-2 | [3일차 밤 변신 연출](../Tasks/08-2_transformation_sequence.md) | 밤 분위기, 결과 외형으로 변신, 결과 카드로 이어짐 | Claude | 예정 |
+| 08-3 | [잡종소와 황금소 외형](../Tasks/08-3_hybrid_golden_appearance.md) | 반반 외형, 황금 외형(선택 항목) | Claude | 예정 |
+| 09-1 | [음식 표현](../Tasks/09-1_food_presentation.md) | 음식 자리를 실제 음식 27종 모습으로 | Claude | 예정 |
+| 09-2 | [원룸 소품과 시간대 조명](../Tasks/09-2_room_props_lighting.md) | 로우폴리 가구, 끼니별 조명(조명은 선택) | Claude | 예정 |
+| 09-3 | [사운드](../Tasks/09-3_sound.md) | 먹기·눕기·변신·버튼 소리, 배경음악, (선택) 엄마 잔소리 | Claude | 예정 |
+| 10-1 | [화면 디자인 다듬기](../Tasks/10-1_ui_design_polish.md) | 화면 색·크기·배치 통일, 도감 실루엣, HUD 너비 | Claude | 예정 |
 
 ## 상태 범례
 
@@ -47,3 +56,4 @@
 - 2026-11-27 [Claude]: 06-1~06-4 참고 확인 기록(결과 카드 남녀 코멘트·영어, 도감, 설정 스크린샷 등). 버튼 직접 클릭이 필요한 항목만 사용자 확인으로 남김
 - 2026-11-27 [Claude]: 06-1~06-4 완료(사용자 결과 확인 완료). 일괄 진행 대상 task 전부 완료
 - 2026-11-27 [Claude]: 사용자 요청으로 TESTING.md에 `에이전트 선행 결과 확인` 절차 추가(엔진 스크린샷만, 확인 도구는 출시 빌드 제외), RULE_ORIGINS 기록
+- 2026-11-28 [Claude]: 에셋 작업 task 문서 9개(07-1~10-1) 작성, 사용자 결정으로 일괄 진행. 일괄 승인 요청
