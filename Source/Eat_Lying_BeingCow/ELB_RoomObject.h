@@ -1,4 +1,4 @@
-// 원룸의 클릭 가능한 가구(식탁, 침대, 소파)가 공통으로 갖는 외형, 캐릭터 도착 지점, 누울 수 있는 가구인지 여부를 책임진다.
+// 원룸의 클릭 가능한 가구(식탁, 침대, 소파)가 공통으로 갖는 외형, 캐릭터 도착 지점, 누울 수 있는 가구인지 여부와 누울 자리를 책임진다.
 
 #pragma once
 
@@ -26,6 +26,9 @@ public:
 	// 침대·소파처럼 클릭하면 눕기로 처리되는 가구인지 돌려준다.
 	bool CanLieDown() const { return bCanLieDown; }
 
+	// 캐릭터가 누울 때 몸 중심이 올 위치와 머리 방향(+X). 눕기 가구에서만 쓴다.
+	FTransform GetLieTransform() const;
+
 private:
 	// 켜 두면 이 가구를 클릭할 때 눕기로 처리한다. 침대·소파 Blueprint의 Class Defaults에서 켠다.
 	UPROPERTY(EditDefaultsOnly, Category = "Room Object")
@@ -42,4 +45,8 @@ private:
 	// 캐릭터가 멈출 위치. 에디터에서 화살표로 보이며 가구 바깥 바닥 위에 둔다.
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UArrowComponent> ArrivalPoint;
+
+	// 누울 자리. 가구 윗면 가운데에 두고 화살표를 머리 쪽으로 향하게 한다. 눕기 가구만 쓴다.
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UArrowComponent> LiePoint;
 };

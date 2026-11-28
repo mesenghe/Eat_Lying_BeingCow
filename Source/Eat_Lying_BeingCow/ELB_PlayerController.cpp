@@ -3,6 +3,7 @@
 #include "Blueprint/AIBlueprintHelperLibrary.h"
 #include "ELB_DiningTable.h"
 #include "ELB_GameMode.h"
+#include "ELB_PlayerCharacter.h"
 #include "ELB_RoomObject.h"
 #include "Engine/HitResult.h"
 #include "Engine/LocalPlayer.h"
@@ -38,6 +39,12 @@ namespace
 
 		if (RoomObject.CanLieDown())
 		{
+			// 눕기가 확정되면 캐릭터가 이 가구에 눕도록 먼저 알려 준다.
+			const APlayerController* PlayerController = World->GetFirstPlayerController();
+			if (AELB_PlayerCharacter* Character = PlayerController != nullptr ? Cast<AELB_PlayerCharacter>(PlayerController->GetPawn()) : nullptr)
+			{
+				Character->SetLieTarget(&RoomObject);
+			}
 			GameMode->TryLieDown();
 		}
 	}

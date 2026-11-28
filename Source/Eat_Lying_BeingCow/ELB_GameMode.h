@@ -99,6 +99,14 @@ public:
 	// 9끼 판정이 끝나면 불린다. HUD가 결과 카드를 띄운다.
 	FSimpleMulticastDelegate OnRunFinished;
 
+	// 음식 하나를 먹었을 때(클릭·시간 초과 모두), 눕기 배율이 확정됐을 때, 새 끼니가 시작될 때 불린다. 캐릭터 동작에 쓴다.
+	FSimpleMulticastDelegate OnFoodEaten;
+	FSimpleMulticastDelegate OnLieDownConfirmed;
+	FSimpleMulticastDelegate OnMealStarted;
+
+	// 캐릭터가 가구 위에 실제로 누웠음을 알린다. 이때부터 다음 끼니까지 빨리감기 시간이 흐른다.
+	void NotifyPlayerLaidDown();
+
 	// 빠른 확인용 임시 목표 소의 계열(콘솔 명령 ELB.QuickStart가 씀).
 	EELB_CowCategory GetTemporaryTargetCategory() const { return TemporaryTargetCategory; }
 
@@ -275,6 +283,10 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "0.0"))
 	float LyingFastForwardTime = 3.0f;
 
+	// 눕기가 확정된 뒤 캐릭터가 가구까지 걸어가 눕기를 기다리는 최대 시간(초). 넘으면 눕지 않아도 빨리감기를 시작한다.
+	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "0.0"))
+	float MaxWaitForLyingDown = 5.0f;
+
 	// 식후 경과 시간 구간별 눕기 배율. 짧은 구간부터 순서대로 둔다.
 	UPROPERTY(EditDefaultsOnly, Category = "Meal")
 	TArray<FELB_LieDownTier> LieDownTiers;
@@ -321,6 +333,10 @@ private:
 
 	// 현재 단계가 시작된 뒤 흐른 시간(초).
 	float PhaseElapsedSeconds = 0.0f;
+
+	// 누움 단계에서 캐릭터가 실제로 누웠는지와, 눕기를 기다린 시간(초).
+	bool bPlayerLaidDown = false;
+	float LyingWaitSeconds = 0.0f;
 
 	// 이번 끼니에 식탁 자리마다 놓인 음식의 행 이름. 인덱스가 음식 자리 번호다.
 	TArray<FName> ServedFoodRowNames;

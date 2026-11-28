@@ -23,6 +23,17 @@ AELB_RoomObject::AELB_RoomObject()
 	ArrivalPoint = CreateDefaultSubobject<UArrowComponent>(TEXT("ArrivalPoint"));
 	ArrivalPoint->SetupAttachment(RootScene);
 	ArrivalPoint->SetMobility(EComponentMobility::Static);
+
+	LiePoint = CreateDefaultSubobject<UArrowComponent>(TEXT("LiePoint"));
+	LiePoint->SetupAttachment(RootScene);
+	LiePoint->SetMobility(EComponentMobility::Static);
+	LiePoint->SetRelativeLocation(FVector(0.0f, 0.0f, 50.0f));
+	LiePoint->SetArrowColor(FLinearColor(0.2f, 0.6f, 1.0f));
+}
+
+FTransform AELB_RoomObject::GetLieTransform() const
+{
+	return LiePoint->GetComponentTransform();
 }
 
 // 도착 지점 화살표의 현재 월드 위치를 돌려준다.

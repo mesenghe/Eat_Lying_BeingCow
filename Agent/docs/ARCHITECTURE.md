@@ -33,13 +33,14 @@
 - C++ 파일 하나하나의 설명은 적지 않는다. 클래스 책임은 각 헤더 상단 주석(docs/STYLEGUIDE.md)에 둔다.
 -->
 
-- `Source/Eat_Lying_BeingCow/`: 게임 모듈 C++. 플레이어 조작, 끼니 진행, 원룸 오브젝트의 공통 동작, 데이터 형식, 판정·프로필·출제 계산, 저장 (예: `ELB_PlayerController`, `ELB_GameMode`, `ELB_RoomObject`, `ELB_DiningTable`, `ELB_GameTypes`, `ELB_CowJudge`, `ELB_ProfileCalc`, `ELB_MealPicker`, `ELB_SaveSubsystem`)
+- `Source/Eat_Lying_BeingCow/`: 게임 모듈 C++. 플레이어 조작·캐릭터, 끼니 진행, 원룸 오브젝트의 공통 동작, 데이터 형식, 판정·프로필·출제 계산, 저장 (예: `ELB_PlayerController`, `ELB_PlayerCharacter`, `ELB_GameMode`, `ELB_RoomObject`, `ELB_DiningTable`, `ELB_GameTypes`, `ELB_CowJudge`, `ELB_ProfileCalc`, `ELB_MealPicker`, `ELB_SaveSubsystem`)
 - `Source/Eat_Lying_BeingCow/UI/`: 화면 흐름을 맡는 HUD와 위젯 에셋 없이 C++로 만드는 화면 위젯 (예: `ELB_HUD`, `ELB_MenuWidgetBase`, `ELB_TitleWidget`)
 - `Source/Eat_Lying_BeingCow/Tests/`: 에디터 Session Frontend에서 실행하는 자동 테스트 (예: `ELB_CowJudgeTest`, `ELB_ProfileCalcTest`)
 - `Data/`: 데이터 테이블의 CSV 원본. 에디터에서 Content의 Data 폴더로 가져와 데이터 테이블 에셋을 만든다 (예: `ELB_Foods.csv`, `ELB_Cows.csv`)
 - `Content/Maps/`: 레벨 (예: `L_Room`)
 - `Content/Blueprints/`: C++ 클래스를 상속한 Blueprint와 게임 모드, 캐릭터 (예: `BP_ELB_GameMode`, `BP_Table`)
 - `Content/Input/`: Enhanced Input 액션과 매핑 컨텍스트 (예: `IA_Click`, `IMC_Default`)
+- `Content/Materials/`: 프로젝트 공용 머티리얼 (예: `M_ELB_SolidColor`)
 - `Content/Data/`: `Data/`의 CSV에서 가져온 데이터 테이블 (예: `DT_Foods`, `DT_Cows`)
 - `Content/StringTables/`: 화면 문구 원문 테이블 CSV. 게임 모듈이 시작할 때 등록한다 (예: `ST_Foods.csv`, `ST_UI.csv`)
 - `Content/Localization/`: 현지화 수집·번역·컴파일 결과(언어별 Game.po, Game.locres). `Tools/Localization/run_localization.ps1`이 만든다

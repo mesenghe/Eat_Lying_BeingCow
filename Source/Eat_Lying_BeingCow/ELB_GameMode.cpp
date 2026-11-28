@@ -20,6 +20,10 @@ namespace
 	// 확인용 설정: N이면 N번째 끼니가 시작될 때 게임 화면 스크린샷을 Saved/Screenshots에 남긴다.
 	TAutoConsoleVariable<int32> CVarShotAtMeal(TEXT("ELB.ShotAtMeal"), 0,
 		TEXT("확인용: N이면 N번째 끼니가 시작될 때 게임 화면(UI 포함) 스크린샷을 남긴다."));
+
+	// 확인용 설정: ELB.ShotAtMeal 스크린샷을 끼니 시작 뒤 몇 초에 찍을지.
+	TAutoConsoleVariable<float> CVarShotDelay(TEXT("ELB.ShotDelay"), 0.3f,
+		TEXT("확인용: ELB.ShotAtMeal 스크린샷을 끼니 시작 뒤 몇 초에 찍을지(게임 시간)."));
 #endif
 
 	// 로그용 한국어 끼니 이름. 화면의 끼니 이름은 플레이 HUD가 문구 테이블에서 가져온다.
@@ -352,7 +356,13 @@ void AELB_GameMode::Tick(float DeltaSeconds)
 		break;
 
 	case EMealPhase::Lying:
-		if (PhaseElapsedSeconds >= LyingFastForwardTime)
+		// 캐릭터가 가구까지 걸어가 실제로 누운 뒤부터 빨리감기 시간을 센다. 너무 오래 걸리면 기다리지 않는다.
+		if (!bPlayerLaidDown && LyingWaitSeconds < MaxWaitForLyingDown)
+		{
+			LyingWaitSeconds += DeltaSeconds;
+			PhaseElapsedSeconds = 0.0f;
+		}
+		else if (PhaseElapsedSeconds >= LyingFastForwardTime)
 		{
 			StartMeal(MealIndex + 1);
 		}
@@ -406,6 +416,7 @@ void AELB_GameMode::StartMeal(int32 NewMealIndex)
 	}
 
 	Phase = EMealPhase::Table;
+	OnMealStarted.Broadcast();
 	PickFoodsForMeal();
 	DiningTable->ServeAllFoods();
 
@@ -422,7 +433,7 @@ void AELB_GameMode::StartMeal(int32 NewMealIndex)
 	if (CVarShotAtMeal.GetValueOnGameThread() == MealIndex + 1)
 	{
 		FTimerHandle ShotTimer;
-		GetWorldTimerManager().SetTimer(ShotTimer, FTimerDelegate::CreateLambda([]() { FScreenshotRequest::RequestScreenshot(true); }), 0.3f, false);
+		GetWorldTimerManager().SetTimer(ShotTimer, FTimerDelegate::CreateLambda([]() { FScreenshotRequest::RequestScreenshot(true); }), FMath::Max(0.05f, CVarShotDelay.GetValueOnGameThread()), false);
 	}
 #endif
 }
@@ -457,6 +468,7 @@ void AELB_GameMode::EatFood(int32 SlotIndex, bool bEatenAutomatically)
 
 	const FName FoodRowName = ServedFoodRowNames[SlotIndex];
 	EatenFoodRowNames.Add(FoodRowName);
+	OnFoodEaten.Broadcast();
 	DiningTable->RemoveFood(SlotIndex);
 
 	UE_LOG(LogTemp, Log, TEXT("%s: [%s] %s을(를) 먹었습니다%s (%d/%d)"),
@@ -525,6 +537,18 @@ void AELB_GameMode::FinishMeal(float Multiplier, bool bHeldOut, bool bImmediate)
 
 	Phase = EMealPhase::Lying;
 	PhaseElapsedSeconds = 0.0f;
+	bPlayerLaidDown = false;
+	LyingWaitSeconds = 0.0f;
+	OnLieDownConfirmed.Broadcast();
+}
+
+void AELB_GameMode::NotifyPlayerLaidDown()
+{
+	if (Phase == EMealPhase::Lying)
+	{
+		bPlayerLaidDown = true;
+		PhaseElapsedSeconds = 0.0f;
+	}
 }
 
 // 판정 기준값은 Blueprint에서 조정한 값을 쓴다.
