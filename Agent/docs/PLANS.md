@@ -40,13 +40,13 @@
 | 10-9 | [패키징 전 정리](../Tasks/10-9_package_prep.md) | 배포 맵·쿡 설정, 비밀값 제외, Development 패키지 확인 | Claude | 완료 |
 | 10-10 | [배포판 정리](../Tasks/10-10_release_cleanup.md) | 종료 버튼, 개발용 기능 제외, 게임 정보와 안내문 | Claude | 완료 |
 | 10-11 | [Windows 패키징과 배포 압축](../Tasks/10-11_windows_package.md) | Shipping 패키지와 zip, 배포본 확인 | Claude | 완료 |
-| 10-12 | [기본 영어와 순도 숨기기](../Tasks/10-12_default_english_hide_purity.md) | 기본 영어, 결과 카드·도감에서 순도 숨김 | Claude | 확인대기 |
-| 10-13 | [식사 시간제한 없애기, 안 먹고 자기, 씹는 소리](../Tasks/10-13_meal_pace_skip_chew.md) | 고르기 시간제한 제거, 안 먹고 자기, 씹는 소리 | Claude | 확인대기 |
-| 10-14 | [식탁 가까이 보기와 음식 정보](../Tasks/10-14_table_view_food_info.md) | 식탁 가까이 보기, 음식에 올리면 나라와 국기 | Claude | 확인대기 |
-| 10-15 | [도감 힌트와 음식 도감](../Tasks/10-15_dex_hints_food_dex.md) | ??? 클릭 힌트, 음식 42종 도감 | Claude | 확인대기 |
-| 10-16 | [결과 소 돌려 보기](../Tasks/10-16_rotate_result_cow.md) | 결과 소 드래그 회전 | Claude | 확인대기 |
-| 10-17 | [먹은 음식 목록](../Tasks/10-17_eaten_food_list.md) | 플레이 중 이번 판에서 먹은 음식 보기 | Claude | 확인대기 |
-| 10-18 | [의견 반영판 재배포](../Tasks/10-18_update_release.md) | 새 배포본과 공개 사본 갱신 | Claude | 확인대기 |
+| 10-12 | [기본 영어와 순도 숨기기](../Tasks/10-12_default_english_hide_purity.md) | 기본 영어, 결과 카드·도감에서 순도 숨김 | Claude | 완료 |
+| 10-13 | [식사 시간제한 없애기, 안 먹고 자기, 씹는 소리](../Tasks/10-13_meal_pace_skip_chew.md) | 고르기 시간제한 제거, 안 먹고 자기, 씹는 소리 | Claude | 완료 |
+| 10-14 | [식탁 가까이 보기와 음식 정보](../Tasks/10-14_table_view_food_info.md) | 식탁 가까이 보기, 음식에 올리면 나라와 국기 | Claude | 완료 |
+| 10-15 | [도감 힌트와 음식 도감](../Tasks/10-15_dex_hints_food_dex.md) | ??? 클릭 힌트, 음식 42종 도감 | Claude | 완료 |
+| 10-16 | [결과 소 돌려 보기](../Tasks/10-16_rotate_result_cow.md) | 결과 소 드래그 회전 | Claude | 완료 |
+| 10-17 | [먹은 음식 목록](../Tasks/10-17_eaten_food_list.md) | 플레이 중 이번 판에서 먹은 음식 보기 | Claude | 완료 |
+| 10-18 | [의견 반영판 재배포](../Tasks/10-18_update_release.md) | 새 배포본과 공개 사본 갱신 | Claude | 완료 |
 
 ## 상태 범례
 
@@ -71,3 +71,4 @@
 - 2026-11-30 [Claude]: 일괄 진행으로 10-12~10-17 구현(식탁 확대는 옆 버튼, 버팀 ×0·5~10초 ×0.5·사람 140 미만). (참고) 정식 빌드·자동 테스트 24개·한영 캡처 확인. 승인 목록에 없던 `ELB_TableViewButtonWidget`, `setup_sounds.py --new-only`를 추가하고, `ELB_CowTurntableComponent` 대신 `RotateResult`로 구현. 10-18 시작.
 - 2026-11-30 [Claude]: 10-18 구현(버전 1.1.0 Shipping 패키지와 zip, 안내문, 공개 사본 커밋). (참고) 자동 테스트 24개, 새 폴더 실행, 비밀값·확인용 명령 없음 확인. 10-12~10-18 사용자 확인 대기.
 - 2026-11-30 [Claude]: 사용자 지시로 영어 음식 도감의 글자 넘침과 도감 칸 높이를 고치고(황금소 영어 힌트 줄임) 1.1.0 패키지와 zip을 다시 만듦. (참고) 자동 테스트 24개, 1920·1280 한영 캡처, 새 폴더 실행 확인.
+- 2026-11-30 [Claude]: 사용자 확인으로 10-12~10-18 완료, `feature/10-12-to-10-18`에 커밋.
