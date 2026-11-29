@@ -51,7 +51,8 @@ GDD 9번 사운드 작업을 넣는다. 먹는 소리, 눕는 소리, 변신 "�
 - [x] 현재 task 문서가 실제 구현 기준으로 갱신됨
 
 ### 결과 확인
-- [ ] 1. 에디터 종료 → 정식 빌드 → 에디터 실행 후 `Content/Audio/DA_ELB_SoundConfig`와 `BP_ELB_GameMode`의 `Sound Config`에 5종 사운드(`Eat`, `LieDown`, `Transform`, `ButtonClick`, `BackgroundMusic`)가 지정되어 있고, `Session Frontend`에서 `EatLyingBeingCow` 자동화 테스트 17개(`Sound.AssetsAndTriggers` 포함)가 모두 통과하는지 확인한다.
+- [x] 1. 에디터 종료 → 정식 빌드 → 에디터 실행 후 `Content/Audio/DA_ELB_SoundConfig`와 `BP_ELB_GameMode`의 `Sound Config`에 5종 사운드(`Eat`, `LieDown`, `Transform`, `ButtonClick`, `BackgroundMusic`)가 지정되어 있고, `Session Frontend`에서 `EatLyingBeingCow` 자동화 테스트 17개(`Sound.AssetsAndTriggers` 포함)가 모두 통과하는지 확인한다.
   - (참고) 2026-11-29 Editor 정식 빌드 성공, `setup_sounds.py --apply` 적용 완료, 명령줄 자동화 테스트 17개 모두 통과.
-- [ ] 2. `L_Room`에서 PIE를 실행해 원룸 배경음악이 흐르고, 화면 버튼을 누를 때·음식을 먹을 때·침대나 소파에 실제로 누울 때·3일차 밤 변신 순간(`ELB.TestTransform Korea` 또는 9끼 종료)에 각각 알맞은 효과음(`"음매"` 포함)이 들리는지 확인한다(개별 시험: `ELB.TestSound Eat|Lie|Transform|Button|Bgm`).
+- [x] 2. `L_Room`에서 PIE를 실행해 원룸 배경음악이 흐르고, 화면 버튼을 누를 때·음식을 먹을 때·침대나 소파에 실제로 누울 때·3일차 밤 변신 순간(`ELB.TestTransform Korea` 또는 9끼 종료)에 각각 알맞은 효과음(`"음매"` 포함)이 들리는지 확인한다(개별 시험: `ELB.TestSound Eat|Lie|Transform|Button|Bgm`).
   - (참고) 2026-11-29 `-game` 실행에서 시작 시 배경음악(`SW_ELB_BgmLazyRoom`), 버튼(`SW_ELB_ButtonClick`), 음식 2회 섭취(`SW_ELB_Eat` ×2), 침대에 실제로 누운 순간(`SW_ELB_LieDown`), 밤 변신 순간(`SW_ELB_TransformMoo`) 재생 호출 로그를 모두 확인했다. 실제 스피커 청취 감각은 사용자 확인이 가능하며, 확인 후 `Saved/SaveGames` 임시 저장 파일을 삭제했다.
+- 2026-11-29 사용자가 소리가 잘 들린다고 확인하고 완료 처리를 결정함.

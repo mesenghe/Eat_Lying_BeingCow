@@ -2,9 +2,11 @@
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/WidgetComponent.h"
+#include "ELB_FoodLabelLayout.h"
 #include "Engine/CollisionProfile.h"
 #include "Engine/DataTable.h"
 #include "Engine/StaticMesh.h"
@@ -21,8 +23,30 @@ namespace
 {
 	// 원룸 고정 카메라(-750, -750, 800)를 정면으로 향하도록 음식 자리 기본 방향을 맞춘다.
 	const FRotator DefaultSlotRotation(0.0f, -135.0f, 0.0f);
-	const FVector UpperRowLabelOffset(0.0f, 0.0f, 22.0f);
-	const FVector LowerRowLabelOffset(0.0f, 0.0f, -2.5f);
+
+	// 카메라 위치를 알 수 없을 때 이름표를 두는 음식 위 높이.
+	const FVector DefaultLabelOffset(0.0f, 0.0f, 22.0f);
+
+	// 음식 메시가 화면에서 차지하는 사각형을 구한다. 화면 밖이라 구할 수 없으면 false를 돌려준다.
+	bool ProjectFoodArea(const APlayerController& PlayerController, const UStaticMeshComponent& FoodSlot, FBox2D& OutArea)
+	{
+		FVector LocalMin;
+		FVector LocalMax;
+		FoodSlot.GetLocalBounds(LocalMin, LocalMax);
+
+		OutArea = FBox2D(ForceInit);
+		for (int32 Corner = 0; Corner < 8; ++Corner)
+		{
+			const FVector LocalCorner((Corner & 1) ? LocalMax.X : LocalMin.X, (Corner & 2) ? LocalMax.Y : LocalMin.Y, (Corner & 4) ? LocalMax.Z : LocalMin.Z);
+			FVector2D ScreenPosition;
+			if (!PlayerController.ProjectWorldLocationToScreen(FoodSlot.GetComponentTransform().TransformPosition(LocalCorner), ScreenPosition))
+			{
+				return false;
+			}
+			OutArea += ScreenPosition;
+		}
+		return true;
+	}
 }
 
 AELB_DiningTable::AELB_DiningTable()
@@ -32,10 +56,10 @@ AELB_DiningTable::AELB_DiningTable()
 	FoodSlot3 = CreateFoodSlot(TEXT("FoodSlot3"));
 	FoodSlot4 = CreateFoodSlot(TEXT("FoodSlot4"));
 
-	FoodLabel1 = CreateFoodLabel(TEXT("FoodLabel1"), FoodSlot1, true);
-	FoodLabel2 = CreateFoodLabel(TEXT("FoodLabel2"), FoodSlot2, true);
-	FoodLabel3 = CreateFoodLabel(TEXT("FoodLabel3"), FoodSlot3, false);
-	FoodLabel4 = CreateFoodLabel(TEXT("FoodLabel4"), FoodSlot4, false);
+	FoodLabel1 = CreateFoodLabel(TEXT("FoodLabel1"), FoodSlot1);
+	FoodLabel2 = CreateFoodLabel(TEXT("FoodLabel2"), FoodSlot2);
+	FoodLabel3 = CreateFoodLabel(TEXT("FoodLabel3"), FoodSlot3);
+	FoodLabel4 = CreateFoodLabel(TEXT("FoodLabel4"), FoodSlot4);
 
 	AppliedMeshes.SetNum(4);
 	AppliedLabels.SetNum(4);
@@ -53,12 +77,12 @@ UStaticMeshComponent* AELB_DiningTable::CreateFoodSlot(FName SlotName)
 	return FoodSlot;
 }
 
-UWidgetComponent* AELB_DiningTable::CreateFoodLabel(FName LabelName, UStaticMeshComponent* ParentSlot, bool bAboveFood)
+UWidgetComponent* AELB_DiningTable::CreateFoodLabel(FName LabelName, UStaticMeshComponent* ParentSlot)
 {
 	UWidgetComponent* FoodLabel = CreateDefaultSubobject<UWidgetComponent>(LabelName);
 	FoodLabel->SetupAttachment(ParentSlot);
 	FoodLabel->SetMobility(EComponentMobility::Movable);
-	FoodLabel->SetRelativeLocation(bAboveFood ? UpperRowLabelOffset : LowerRowLabelOffset);
+	FoodLabel->SetRelativeLocation(DefaultLabelOffset);
 	FoodLabel->SetWidgetSpace(EWidgetSpace::Screen);
 	FoodLabel->SetDrawAtDesiredSize(true);
 	FoodLabel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -152,6 +176,47 @@ void AELB_DiningTable::ServeFoods(const TArray<const FELB_FoodRow*>& Foods)
 			SetFoodServed(SlotIndex, false);
 		}
 	}
+	ArrangeFoodLabels();
+}
+
+void AELB_DiningTable::ArrangeFoodLabels()
+{
+	const UWorld* World = GetWorld();
+	const APlayerController* PlayerController = World != nullptr ? World->GetFirstPlayerController() : nullptr;
+	if (PlayerController == nullptr || PlayerController->PlayerCameraManager == nullptr)
+	{
+		return;
+	}
+
+	const TArray<UStaticMeshComponent*, TInlineAllocator<4>> Slots = GetFoodSlots();
+	const TArray<UWidgetComponent*, TInlineAllocator<4>> Labels = GetFoodLabels();
+	TArray<FBox2D> FoodAreas;
+	TArray<int32> SlotIndices;
+	for (const int32 SlotIndex : GetServedFoodSlotIndices())
+	{
+		FBox2D Area;
+		if (Labels[SlotIndex] != nullptr && ProjectFoodArea(*PlayerController, *Slots[SlotIndex], Area))
+		{
+			FoodAreas.Add(Area);
+			SlotIndices.Add(SlotIndex);
+		}
+	}
+
+	// 이름표 컴포넌트는 월드 위치로 자리를 정하므로, 화면 자리를 음식과 같은 깊이의 월드 위치로 되돌린다.
+	const FVector CameraForward = PlayerController->PlayerCameraManager->GetCameraRotation().Vector();
+	const TArray<ELB_FoodLabelLayout::FPlacement> Placements = ELB_FoodLabelLayout::Place(FoodAreas);
+	for (int32 Index = 0; Index < Placements.Num(); ++Index)
+	{
+		FVector RayOrigin;
+		FVector RayDirection;
+		if (PlayerController->DeprojectScreenPositionToWorld(Placements[Index].Anchor.X, Placements[Index].Anchor.Y, RayOrigin, RayDirection))
+		{
+			const FPlane FoodPlane(Slots[SlotIndices[Index]]->GetComponentLocation(), CameraForward);
+			UWidgetComponent* Label = Labels[SlotIndices[Index]];
+			Label->SetWorldLocation(FMath::RayPlaneIntersection(RayOrigin, RayDirection, FoodPlane));
+			Label->SetPivot(Placements[Index].Pivot);
+		}
+	}
 }
 
 void AELB_DiningTable::ApplySlotFoodVisual(int32 SlotIndex, const FELB_FoodRow* Food)
@@ -176,8 +241,6 @@ void AELB_DiningTable::ApplySlotFoodVisual(int32 SlotIndex, const FELB_FoodRow* 
 	UWidgetComponent* LabelComp = Labels[SlotIndex];
 	if (LabelComp != nullptr && GetWorld() != nullptr && FSlateApplication::IsInitialized() && !IsRunningCommandlet())
 	{
-		// 맵에 저장된 식탁도 음식을 낼 때 각 열의 바깥쪽으로 이름표를 펼친다.
-		LabelComp->SetPivot(FVector2D(SlotIndex % 2 == 0 ? 1.0f : 0.0f, SlotIndex < 2 ? 1.0f : 0.0f));
 		UELB_FoodLabelWidget* LabelWidget = Cast<UELB_FoodLabelWidget>(LabelComp->GetWidget());
 		if (LabelWidget == nullptr)
 		{

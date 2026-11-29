@@ -64,7 +64,7 @@ protected:
 
 private:
 	UStaticMeshComponent* CreateFoodSlot(FName SlotName);
-	UWidgetComponent* CreateFoodLabel(FName LabelName, UStaticMeshComponent* ParentSlot, bool bAboveFood);
+	UWidgetComponent* CreateFoodLabel(FName LabelName, UStaticMeshComponent* ParentSlot);
 
 	TArray<UStaticMeshComponent*, TInlineAllocator<4>> GetFoodSlots() const;
 	TArray<UWidgetComponent*, TInlineAllocator<4>> GetFoodLabels() const;
@@ -72,6 +72,9 @@ private:
 	void ApplyAppearanceDefaults();
 	void ApplySlotFoodVisual(int32 SlotIndex, const FELB_FoodRow* Food);
 	void SetFoodServed(int32 SlotIndex, bool bServed);
+
+	// 지금 카메라에서 본 음식 위치에 맞춰 이름표를 식탁 바깥쪽으로 펼친다.
+	void ArrangeFoodLabels();
 
 #if !UE_BUILD_SHIPPING
 	void HandlePreviewFoodsCommand(const TArray<FString>& Args);
@@ -98,7 +101,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UStaticMeshComponent> FoodSlot4;
 
-	// 각 음식 자리 위·아래에 띄우는 음식 이름표 위젯 컴포넌트 1~4.
+	// 각 음식 자리 바깥쪽에 띄우는 음식 이름표 위젯 컴포넌트 1~4.
 	UPROPERTY(VisibleAnywhere, Category = "Components")
 	TObjectPtr<UWidgetComponent> FoodLabel1;
 

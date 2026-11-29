@@ -69,4 +69,5 @@ task 06-2~06-4에서 임시 수준으로 만든 화면(타이틀, 설정, 프로
 (참고) 2026-11-29 Claude 잡종소 제목 줄바꿈(사용자 승인)
 - 수정: `ELB_RunSummary.h/.cpp`에서 잡종소 이름을 소마다 한 줄씩 두 줄로 잇고 `bTwoLineName`을 전달, `ELB_ResultCardWidget.cpp`에서 두 줄 이름만 글자 30. 문구 `Result_Hybrid`는 `x {0} hybrid` / `× {0} 잡종소`. 에셋 변경 없음.
 - 확인: Editor 정식 빌드 성공, 자동화 테스트 18개 통과(잡종소 두 줄 검사 추가). 1280x720에서 소 8종이 첫 줄과 둘째 줄에 한 번씩 오는 8개 조합을 한·영으로 캡처해 모두 두 줄이고 단어 중간에서 끊기지 않음. 저장은 `-userdir`로 격리하고 지웠다.
-- [ ] `ELB.TestTransform Hybrid Japan USA`에서 제목이 두 줄로 자연스럽게 보이는지 확인한다.
+- [x] `ELB.TestTransform Hybrid Japan USA`에서 제목이 두 줄로 자연스럽게 보이는지 확인한다.
+- 2026-11-29 사용자가 잡종소 제목 보완까지 완료 처리를 결정함.

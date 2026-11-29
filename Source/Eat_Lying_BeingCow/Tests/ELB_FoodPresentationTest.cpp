@@ -1,6 +1,7 @@
 // 1차 음식 27종의 데이터(DT_Foods) 3D 메시 연결과 식탁(BP_Table)의 서빙·클릭 충돌·제거 동작을 검증한다.
 
 #include "../ELB_DiningTable.h"
+#include "../ELB_FoodLabelLayout.h"
 #include "../ELB_GameTypes.h"
 #include "Engine/DataTable.h"
 #include "Engine/StaticMesh.h"
@@ -8,6 +9,66 @@
 #include "PhysicsEngine/BodySetup.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
+
+namespace
+{
+	// 화면에서 이름표가 차지하는 사각형.
+	FBox2D GetLabelArea(const ELB_FoodLabelLayout::FPlacement& Placement, const FVector2D& LabelSize)
+	{
+		const FVector2D TopLeft = Placement.Anchor - Placement.Pivot * LabelSize;
+		return FBox2D(TopLeft, TopLeft + LabelSize);
+	}
+
+	// 테두리만 맞닿은 것은 겹침으로 보지 않는다.
+	bool AreasOverlap(const FBox2D& A, const FBox2D& B)
+	{
+		return A.Min.X < B.Max.X - 0.01 && B.Min.X < A.Max.X - 0.01 && A.Min.Y < B.Max.Y - 0.01 && B.Min.Y < A.Max.Y - 0.01;
+	}
+}
+
+// 이름표가 음식이나 다른 이름표와 겹치지 않는지, 카메라를 돌린 것처럼 음식 배치를 한 바퀴 돌려 가며 확인한다.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELB_FoodLabelLayoutTest, "EatLyingBeingCow.FoodPresentation.LabelLayout",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FELB_FoodLabelLayoutTest::RunTest(const FString& Parameters)
+{
+	const FVector2D FoodExtent(20.0, 14.0);
+	const FVector2D LabelSize(80.0, 18.0);
+	for (int32 Degrees = 0; Degrees < 360; Degrees += 5)
+	{
+		TArray<FBox2D> Foods;
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			const double Angle = FMath::DegreesToRadians(Degrees + Index * 90.0);
+			const FVector2D Center(640.0 + FMath::Cos(Angle) * 62.0, 360.0 + FMath::Sin(Angle) * 44.0);
+			Foods.Add(FBox2D(Center - FoodExtent, Center + FoodExtent));
+		}
+
+		const TArray<ELB_FoodLabelLayout::FPlacement> Placements = ELB_FoodLabelLayout::Place(Foods);
+		if (!TestEqual(TEXT("이름표 자리 개수"), Placements.Num(), 4))
+		{
+			return false;
+		}
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			const FBox2D Label = GetLabelArea(Placements[Index], LabelSize);
+			for (int32 Other = 0; Other < 4; ++Other)
+			{
+				TestFalse(*FString::Printf(TEXT("%d도: 이름표 %d이 음식 %d을 가리지 않음"), Degrees, Index + 1, Other + 1), AreasOverlap(Label, Foods[Other]));
+				if (Other > Index)
+				{
+					TestFalse(*FString::Printf(TEXT("%d도: 이름표 %d과 %d이 겹치지 않음"), Degrees, Index + 1, Other + 1),
+						AreasOverlap(Label, GetLabelArea(Placements[Other], LabelSize)));
+				}
+			}
+		}
+	}
+
+	const TArray<ELB_FoodLabelLayout::FPlacement> Single = ELB_FoodLabelLayout::Place({ FBox2D(FVector2D(0.0, 0.0), FVector2D(40.0, 20.0)) });
+	TestTrue(TEXT("음식이 하나면 이름표는 위쪽"), Single.Num() == 1 && Single[0].Pivot.Equals(FVector2D(0.5, 1.0)) && Single[0].Anchor.Equals(FVector2D(20.0, 0.0)));
+	TestEqual(TEXT("음식이 없으면 자리 없음"), ELB_FoodLabelLayout::Place({}).Num(), 0);
+	return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELB_FoodPresentationTest, "EatLyingBeingCow.FoodPresentation.AllPrimaryFoods",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
