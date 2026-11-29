@@ -1,44 +1,31 @@
-{게임 이름} - 실행 안내
+먹고 눕고 소되라 (Eat, Lying, Being Cow) - 실행 안내
 =====================================
-(작성 안내: {중괄호} 부분을 프로젝트에 맞게 바꾸고, 해당 없는 절은 지운 뒤 이 줄도 지운다.
- package_windows.ps1이 이 파일을 게임 실행 파일 옆에 복사한다.)
 
-[실행]
+[실행 - Windows]
 1. 받은 압축 파일을 원하는 폴더에 "전체" 풀어 주세요.
    (Windows 폴더 안의 파일을 따로 옮기거나 exe 파일만 복사하면 실행되지 않습니다.)
-2. {프로젝트이름}.exe 를 실행합니다.
+2. Eat_Lying_BeingCow.exe 를 실행합니다.
 3. 실행되지 않거나 DLL 오류가 나면
-   Engine\Extras\Redist\en-us\UEPrereqSetup_x64.exe 를 한 번 설치한 뒤 다시 실행합니다.
-4. 처음 실행할 때 Windows 방화벽 허용 창이 뜨면 "허용"을 눌러 주세요.
+   Engine\Extras\Redist\en-us 폴더의 설치 파일을 한 번 실행한 뒤 다시 시작합니다.
+4. Windows가 알 수 없는 게시자라고 알리면 "추가 정보" → "실행"을 누릅니다.
+   (코드 서명을 하지 않은 개인 제작 게임이라 나오는 안내입니다.)
 
-[조작]
-- {이동, 공격, 메뉴 등 주요 키}
+[필요한 사양]
+- 64비트 Windows 10 이상, DirectX 12를 지원하는 그래픽 카드
 
-[저장] (저장 기능이 있을 때)
-- {저장·불러오기 방법}
-- 저장 파일 위치: %LOCALAPPDATA%\{프로젝트이름}\Saved\SaveGames
+[놀이 방법]
+- 마우스 왼쪽 클릭만 사용합니다.
+- 식탁의 음식 4개 중 2개를 고르고, 다 먹으면 침대나 소파를 클릭해 눕습니다.
+- 빨리 누울수록 소에 가까워집니다. 3일 동안 9끼를 먹으면 결과가 나옵니다.
+- 타이틀의 "종료"로 게임을 끕니다. 게임 중에는 Alt + F4 로 끌 수 있습니다.
 
-[멀티플레이 - 인터넷 너머로 함께 하기] (멀티플레이가 있을 때)
-최대 {N}명. 한 사람이 "호스트", 나머지가 "참가"합니다.
-게임은 UDP 7777 포트를 사용합니다.
+[저장]
+- 도감과 언어 설정만 저장합니다. 생년월일과 성별은 저장하지 않습니다.
+- 저장 위치: %LOCALAPPDATA%\Eat_Lying_BeingCow\Saved\SaveGames
 
-방법 A. 공유기 포트포워딩 (호스트가 설정)
-  1. 호스트 PC의 내부 IP 확인: 명령 프롬프트에서 ipconfig → "IPv4 주소" (예: 192.168.0.10)
-  2. 공유기 관리 페이지에서 포트포워딩 추가
-     - 프로토콜: UDP / 외부 포트: 7777 / 내부 IP: 위 주소 / 내부 포트: 7777
-  3. 호스트의 공인 IP 확인: 웹 브라우저에서 "내 IP 주소" 검색
-  4. 호스트: 게임에서 {호스트 버튼 이름}
-  5. 참가자: {IP 입력 위치}에 호스트의 공인 IP 입력 후 {참가 버튼 이름}
-     (포트를 바꾼 경우 "IP:포트" 형식으로 입력, 예: 123.45.67.89:7777)
-
-방법 B. 가상 LAN 프로그램 (포트포워딩이 어려울 때)
-  1. 모든 참가자가 같은 가상 LAN 프로그램(예: ZeroTier, Radmin VPN, Tailscale)에 설치·가입합니다.
-  2. 호스트는 서버를 열고, 참가자는 그 프로그램이 보여 주는 호스트의 가상 IP를 입력해 참가합니다.
-
-같은 집/같은 공유기라면 호스트의 내부 IP(ipconfig의 IPv4 주소)를 입력하면 바로 접속됩니다.
-
-[접속이 안 될 때]
-- 호스트가 방화벽 허용을 했는지 확인 (Windows 보안 → 방화벽 → 앱 허용에서 {프로젝트이름} 체크)
-- 포트포워딩이 UDP 7777 로 되어 있는지 확인
-- 통신사 공유기 뒤에 공유기가 하나 더 있는 경우(이중 NAT) 포트포워딩이 막힐 수 있습니다 → 방법 B 사용
-- 모든 참가자가 같은 버전의 게임 파일을 사용해야 합니다.
+=====================================
+[English]
+1. Extract the whole zip, then run Eat_Lying_BeingCow.exe in the Windows folder.
+2. If Windows warns about an unknown publisher, choose "More info" > "Run anyway".
+3. Left-click only. Pick 2 of the 4 dishes, then click the bed or sofa to lie down.
+4. You can switch to English in Settings. Quit from the title screen, or press Alt + F4.

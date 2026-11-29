@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-29 13:08\n"
-"PO-Revision-Date: 2026-11-29 13:08\n"
+"POT-Creation-Date: 2026-11-29 13:43\n"
+"PO-Revision-Date: 2026-11-29 13:43\n"
 "Language-Team: \n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
@@ -1048,6 +1048,13 @@ msgstr "도감"
 msgctxt "ST_UI,Title_GameName"
 msgid "Eat, Lying, Being Cow"
 msgstr "먹고 눕고 소되라"
+
+#. Key:	Title_Quit
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Title_Quit"
+msgid "Quit"
+msgstr "종료"
 
 #. Key:	Title_Settings
 #. SourceLocation:	StringTables/ST_UI.csv

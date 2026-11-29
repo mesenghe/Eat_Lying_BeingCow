@@ -41,12 +41,14 @@ void AELB_HUD::BeginPlay()
 	LastProfile = FELB_PlayerProfile();
 	ShowTitle();
 
+#if !UE_BUILD_SHIPPING
 	QuickStartCommand = IConsoleManager::Get().RegisterConsoleCommand(TEXT("ELB.QuickStart"),
 		TEXT("화면을 건너뛰고 게임 모드의 Temporary Profile로 바로 판을 시작한다(확인용)."),
 		FConsoleCommandDelegate::CreateUObject(this, &AELB_HUD::QuickStart));
 	ScreenCommand = IConsoleManager::Get().RegisterConsoleCommand(TEXT("ELB.Screen"),
 		TEXT("확인용으로 화면을 바로 연다. 예: ELB.Screen Profile (Title, Settings, Profile, Fortune, Dex)"),
 		FConsoleCommandWithArgsDelegate::CreateUObject(this, &AELB_HUD::HandleScreenCommand));
+#endif
 }
 
 void AELB_HUD::EndPlay(const EEndPlayReason::Type EndPlayReason)

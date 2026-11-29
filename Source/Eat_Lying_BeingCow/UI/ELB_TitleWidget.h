@@ -1,4 +1,4 @@
-// 타이틀 화면: 게임 이름과 시작·도감·설정 버튼.
+// 타이틀 화면: 게임 이름과 시작·도감·설정·종료 버튼.
 
 #pragma once
 
@@ -23,4 +23,7 @@ private:
 
 	UFUNCTION()
 	void HandleSettings();
+
+	UFUNCTION()
+	void HandleQuit();
 };

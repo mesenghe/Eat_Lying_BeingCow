@@ -64,6 +64,7 @@ ST_UI,Title_Tagline,먹고 바로 누우면 소 된다!
 ST_UI,Title_Start,시작
 ST_UI,Title_CowDex,도감
 ST_UI,Title_Settings,설정
+ST_UI,Title_Quit,종료
 ST_UI,Settings_Title,설정
 ST_UI,Settings_Language,언어
 ST_UI,Language_Korean,한국어

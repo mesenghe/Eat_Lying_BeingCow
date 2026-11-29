@@ -35,9 +35,11 @@ void UELB_SaveSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	ApplyLanguage();
 
+#if !UE_BUILD_SHIPPING
 	LanguageCommand = IConsoleManager::Get().RegisterConsoleCommand(TEXT("ELB.Language"),
-		TEXT("화면 언어를 바꾸고 저장한다(설정 화면 전 임시). 예: ELB.Language Korean / ELB.Language English"),
+		TEXT("확인용: 화면 언어를 바꾸고 저장한다. 예: ELB.Language Korean / ELB.Language English"),
 		FConsoleCommandWithArgsDelegate::CreateUObject(this, &UELB_SaveSubsystem::HandleLanguageCommand));
+#endif
 }
 
 void UELB_SaveSubsystem::Deinitialize()
@@ -48,10 +50,12 @@ void UELB_SaveSubsystem::Deinitialize()
 		LanguageCommand = nullptr;
 	}
 
+#if WITH_EDITOR
 	if (GIsEditor)
 	{
 		FTextLocalizationManager::Get().DisableGameLocalizationPreview();
 	}
+#endif
 
 	Super::Deinitialize();
 }
@@ -60,11 +64,13 @@ void UELB_SaveSubsystem::Deinitialize()
 void UELB_SaveSubsystem::ApplyLanguage() const
 {
 	const FString CultureName = SaveGame->Language == EELB_Language::Korean ? TEXT("ko") : TEXT("en");
+#if WITH_EDITOR
 	if (GIsEditor)
 	{
 		FTextLocalizationManager::Get().EnableGameLocalizationPreview(CultureName);
 	}
 	else
+#endif
 	{
 		FInternationalization::Get().SetCurrentCulture(CultureName);
 	}
