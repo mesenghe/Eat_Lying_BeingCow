@@ -1,4 +1,4 @@
-// 1차 결과 소 8종의 데이터(DT_Cows)와 표시용 소(BP_ELB_DisplayCow) 외형 구성을 검증한다.
+// 결과 소 13종의 데이터(DT_Cows)와 표시용 소(BP_ELB_DisplayCow) 외형 구성을 검증한다.
 
 #include "../ELB_DisplayCow.h"
 #include "../ELB_GameTypes.h"
@@ -12,7 +12,7 @@
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELB_CowAppearanceDataTest, "EatLyingBeingCow.CowAppearance.AllPrimaryCows",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
-// 1차 소 8종 행이 모두 있고, 각 소의 머티리얼·품종 파츠가 모두 로드되며 외형 조합이 서로 구분되는지 확인한다.
+// 소 13종 행이 모두 있고, 각 소의 머티리얼·품종 파츠가 모두 로드되며 외형 조합이 서로 구분되는지 확인한다.
 bool FELB_CowAppearanceDataTest::RunTest(const FString& Parameters)
 {
 	UDataTable* CowTable = LoadObject<UDataTable>(nullptr, TEXT("/Game/Data/DT_Cows.DT_Cows"));

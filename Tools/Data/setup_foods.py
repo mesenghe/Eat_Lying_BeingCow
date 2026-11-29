@@ -1,6 +1,7 @@
-# 09-1 1차 음식 27종의 로우폴리 3D 정적 메시(국기·계열 표시·소고기 없음)와 기본 접시 메시를 만들고 BP_Table에 연결한다.
+# 09-1·10-7 음식 42종의 로우폴리 3D 정적 메시(국기·계열 표시·소고기 없음)와 기본 접시 메시를 만들고 BP_Table에 연결한다.
 # 기본 실행은 변경 없이 작업 대상만 출력하는 미리보기다.
 # 정식 빌드 후 에디터를 닫고 아래처럼 --apply로 적용한다:
+# --new-only를 함께 주면 아직 없는 음식 메시만 만들고 BP_Table과 기존 에셋은 건드리지 않는다.
 #   UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script="<이 파일 경로> --apply" -unattended -nosplash -nullrhi
 
 import math
@@ -10,6 +11,8 @@ import unreal as ue
 
 APPLY = "--apply" in sys.argv[1:] or "--apply" in " ".join(sys.argv)
 REBUILD_MESHES = "--rebuild" in sys.argv[1:] or "--rebuild" in " ".join(sys.argv)
+
+NEW_ONLY = "--new-only" in sys.argv[1:] or "--new-only" in " ".join(sys.argv)
 
 MESH_DIR = "/Game/Meshes"
 MAT_DIR = "/Game/Materials"
@@ -651,6 +654,286 @@ def sculpt_pizza(m):
     sculpt_pizza_slice(m, (2.2, 4.2), -148.0)
 
 
+# ==================== 2차 음식 15종 3D 조형 (국기·계열 표시·소고기 없음) ====================
+
+def sculpt_rosti(m):
+    # 검은 무쇠 팬 + 노릇한 감자채 전 + 사워크림 + 쪽파
+    iron = (0.13, 0.13, 0.14)
+    add_cone(m, (0.0, 0.0, 0.0), 11.6, 13.0, 2.6, iron, radial_steps=20)
+    add_segment(m, (12.0, 0.0, 2.0), (21.0, 0.0, 3.0), 1.3, 1.1, iron)
+    add_cyl(m, (0.0, 0.0, 2.2), 10.6, 2.2, (0.88, 0.62, 0.20), radial_steps=20)
+    for k in range(26):
+        a = k * 2.4
+        rad = 1.4 + (k % 7) * 1.4
+        x, y = rad * math.cos(a), rad * math.sin(a)
+        dx, dy = 2.0 * math.cos(a * 1.7), 2.0 * math.sin(a * 1.7)
+        col = (0.80, 0.50, 0.12) if k % 3 else (0.96, 0.78, 0.36)
+        add_segment(m, (x - dx, y - dy, 4.5), (x + dx, y + dy, 4.8), 0.45, 0.45, col, steps=6)
+    add_sphere(m, (0.0, 0.0, 5.3), (3.6, 3.4, 1.4), (0.98, 0.97, 0.94))
+    for gx, gy in ((-1.2, 0.6), (0.8, -1.0), (1.4, 1.2), (-0.4, -1.6)):
+        add_cyl(m, (gx, gy, 6.3), 0.5, 0.4, (0.20, 0.62, 0.20), radial_steps=8)
+
+
+def sculpt_chocolate(m):
+    # 흰 접시 + 은박지를 벗긴 판 초콜릿 + 동그란 초콜릿 봉봉
+    add_plate_base(m, 13.2)
+    dark = (0.27, 0.13, 0.06)
+    add_box(m, (-1.5, 0.5, 4.0), (16.0, 10.5, 1.2), dark, rot=(0, 20, 0))
+    c20, s20 = math.cos(math.radians(20)), math.sin(math.radians(20))
+    for i in range(4):
+        for j in range(3):
+            lx, ly = -5.7 + i * 3.8, -3.3 + j * 3.3
+            add_box(m, (-1.5 + lx * c20 - ly * s20, 0.5 + lx * s20 + ly * c20, 4.8), (3.2, 2.7, 0.9), (0.34, 0.17, 0.08), rot=(0, 20, 0))
+    add_box(m, (-8.2, -2.1, 4.1), (5.0, 11.4, 1.8), (0.82, 0.84, 0.88), rot=(0, 20, 0))
+    for x, y, col in ((6.8, 6.4, (0.90, 0.82, 0.68)), (2.0, 9.0, (0.22, 0.10, 0.05)), (7.6, -5.4, (0.46, 0.24, 0.12))):
+        add_sphere(m, (x, y, 4.2), (2.5, 2.5, 2.0), col)
+        add_sphere(m, (x, y, 6.0), (0.7, 0.7, 0.4), (0.96, 0.90, 0.74))
+
+
+def sculpt_fondue(m):
+    # 빨간 퐁듀 냄비와 받침 불 + 녹은 치즈 + 빵을 꽂은 꼬치 + 빵 조각
+    add_cyl(m, (0.0, 0.0, 0.0), 11.8, 0.9, (0.72, 0.52, 0.32), radial_steps=18)
+    metal = (0.24, 0.24, 0.26)
+    for k in range(3):
+        a = math.tau * k / 3.0
+        add_segment(m, (8.0 * math.cos(a), 8.0 * math.sin(a), 0.9), (6.6 * math.cos(a), 6.6 * math.sin(a), 5.4), 0.6, 0.6, metal)
+    add_cone(m, (0.0, 0.0, 0.9), 2.2, 1.2, 2.6, (0.96, 0.56, 0.12), radial_steps=12)
+    red = (0.74, 0.10, 0.09)
+    add_cone(m, (0.0, 0.0, 4.8), 6.6, 8.6, 5.6, red, radial_steps=18)
+    add_ring(m, (0.0, 0.0, 10.2), 8.2, 0.75, red, segments=18)
+    add_segment(m, (8.0, 0.0, 8.8), (15.6, 0.0, 10.2), 1.0, 0.9, (0.36, 0.22, 0.12))
+    add_cyl(m, (0.0, 0.0, 9.5), 7.8, 0.6, (0.98, 0.82, 0.28), radial_steps=18)
+    for a, l in ((1.9, 8.0), (2.7, 7.0)):
+        x, y = math.cos(a), math.sin(a)
+        add_segment(m, (x * 2.6, y * 2.6, 10.2), (x * (2.6 + l), y * (2.6 + l), 15.5), 0.32, 0.32, (0.78, 0.80, 0.84))
+        add_box(m, (x * 2.8, y * 2.8, 11.3), (2.8, 2.8, 2.6), (0.90, 0.70, 0.38), rot=(10, 30, 0))
+    for x, y, yaw in ((-8.8, -5.4, 20), (-6.0, -8.8, -15), (-9.4, -1.8, 45)):
+        add_box(m, (x, y, 2.3), (2.9, 2.9, 2.7), (0.92, 0.74, 0.42), rot=(0, yaw, 0))
+
+
+def build_croissant():
+    n = ue.DynamicMesh()
+    segs = 7
+    for i in range(segs):
+        u = (i - (segs - 1) * 0.5) / ((segs - 1) * 0.5)
+        ang = u * 1.25
+        r = 3.3 * (1.0 - 0.62 * abs(u)) + 0.4
+        x, y = 7.2 * math.sin(ang), 7.2 * (math.cos(ang) - 0.75)
+        col = (0.82, 0.50, 0.16) if i % 2 else (0.92, 0.64, 0.26)
+        add_sphere(n, (x, y, r * 0.9), (1.9, r * 1.05, r), col, rot=(0, math.degrees(-ang), 0))
+    return n
+
+
+def sculpt_croissant(m):
+    # 흰 접시 + 초승달 모양 크루아상 2개 + 딸기잼 종지
+    add_plate_base(m, 13.8)
+    roll = build_croissant()
+    for loc, yaw in (((-1.0, -6.2, 2.3), 6.0), ((-1.0, 6.2, 2.3), -174.0)):
+        t = ue.Transform()
+        t.translation = ue.Vector(*loc)
+        t.rotation = ue.Rotator(roll=0.0, pitch=0.0, yaw=yaw).quaternion()
+        ue.GeometryScript_MeshEdits.append_mesh(m, roll, t)
+    add_cone(m, (9.8, 0.0, 2.3), 2.0, 2.5, 2.0, (0.96, 0.96, 0.95), radial_steps=12)
+    add_sphere(m, (9.8, 0.0, 4.2), (2.0, 2.0, 0.6), (0.76, 0.08, 0.14))
+
+
+def sculpt_baguette(m):
+    # 나무 도마 + 칼집 난 긴 바게트 + 잘라 놓은 조각 3개 + 버터
+    add_box(m, (0.0, 0.0, 1.2), (25.0, 14.0, 1.2), (0.70, 0.49, 0.28))
+    crust = (0.80, 0.50, 0.18)
+    add_sphere(m, (-1.5, 2.4, 3.8), (12.0, 3.2, 2.7), crust)
+    for x in (-9.0, -4.8, -0.6, 3.6, 7.4):
+        add_segment(m, (x - 1.4, 1.0, 6.1), (x + 1.4, 3.6, 6.1), 0.55, 0.55, (0.97, 0.86, 0.58), steps=6)
+    for x in (-7.0, -2.2, 2.6):
+        add_cyl(m, (x, -4.2, 2.9), 2.5, 1.2, crust, rot=(68, 90, 0), radial_steps=14)
+        add_cyl(m, (x, -5.0, 3.1), 2.1, 0.5, (0.97, 0.90, 0.70), rot=(68, 90, 0), radial_steps=14)
+    add_box(m, (8.2, -4.0, 2.6), (4.0, 2.6, 1.8), (0.98, 0.88, 0.36), rot=(0, 12, 0))
+
+
+def sculpt_macaron(m):
+    # 분홍 접시 + 다섯 가지 색 마카롱 7개
+    add_plate_base(m, 13.2, (0.97, 0.93, 0.95), (0.93, 0.88, 0.91))
+    cols = [(0.95, 0.56, 0.66), (0.62, 0.84, 0.58), (0.96, 0.82, 0.42), (0.68, 0.54, 0.82), (0.56, 0.34, 0.22)]
+    spots = [(-5.0, -3.6, 2.4), (3.8, -5.0, 2.4), (6.2, 2.8, 2.4), (-1.2, 6.2, 2.4), (-6.4, 3.4, 2.4), (0.2, 0.2, 2.4), (0.6, 0.0, 8.2)]
+    for k, (x, y, z) in enumerate(spots):
+        col = cols[k % 5]
+        add_cyl(m, (x, y, z), 3.2, 1.2, col, radial_steps=16)
+        add_cyl(m, (x, y, z + 1.2), 2.9, 1.2, (0.98, 0.95, 0.90), radial_steps=16)
+        add_cyl(m, (x, y, z + 2.4), 3.2, 0.8, col, radial_steps=16)
+        add_sphere(m, (x, y, z + 3.2), (3.1, 3.1, 1.4), col)
+
+
+def sculpt_paella(m):
+    # 손잡이 두 개 달린 넓은 검은 팬 + 노란 밥 + 새우·홍합·콩·레몬
+    iron = (0.15, 0.15, 0.16)
+    add_cone(m, (0.0, 0.0, 0.0), 12.2, 14.2, 3.0, iron, radial_steps=22)
+    for side in (-1.0, 1.0):
+        add_ring(m, (0.0, side * 15.0, 2.8), 2.4, 0.55, (0.62, 0.14, 0.10), segments=10)
+    add_cyl(m, (0.0, 0.0, 2.4), 12.8, 0.9, (0.95, 0.70, 0.16), radial_steps=22)
+    for k in range(18):
+        a = k * 2.1
+        rad = 2.0 + (k % 5) * 2.2
+        add_sphere(m, (rad * math.cos(a), rad * math.sin(a), 3.4), (1.2, 0.8, 0.45), (0.98, 0.80, 0.30), rot=(0, k * 40, 0))
+    for k in range(4):
+        a = math.tau * k / 4.0 + 0.4
+        cx, cy = 6.6 * math.cos(a), 6.6 * math.sin(a)
+        for j in range(5):
+            b = a + 0.6 + j * 0.55
+            add_sphere(m, (cx + 2.2 * math.cos(b), cy + 2.2 * math.sin(b), 4.3), (1.3 - j * 0.14, 1.1 - j * 0.1, 1.1 - j * 0.1), (0.95, 0.45, 0.28))
+    for k in range(4):
+        a = math.tau * k / 4.0 + 1.2
+        x, y = 9.6 * math.cos(a), 9.6 * math.sin(a)
+        add_sphere(m, (x, y, 4.0), (2.3, 1.3, 0.8), (0.10, 0.10, 0.16), rot=(16, math.degrees(a), 0))
+        add_sphere(m, (x, y, 4.6), (1.4, 0.8, 0.6), (0.96, 0.66, 0.30), rot=(16, math.degrees(a), 0))
+    for k in range(9):
+        a = k * 0.7
+        add_sphere(m, (3.8 * math.cos(a * 2.0), 3.8 * math.sin(a * 1.3), 3.9), (0.7, 0.7, 0.6), (0.26, 0.62, 0.18))
+    for x, y, yaw in ((0.0, 0.2, 0), (-3.0, -2.0, 60)):
+        add_sphere(m, (x, y, 4.4), (2.4, 1.3, 1.2), (0.98, 0.88, 0.22), rot=(0, yaw, 0))
+
+
+def sculpt_churros(m):
+    # 흰 접시 + 골이 진 막대 추로스 5개 + 진한 초콜릿 컵
+    add_plate_base(m, 14.0)
+    sticks = [((-9.0, -4.6, 3.6), (6.0, -7.0, 3.6)), ((-9.6, -1.4, 3.6), (6.4, -3.2, 3.6)), ((-9.2, 2.0, 3.6), (4.0, 1.2, 3.6)),
+              ((-8.0, -3.8, 5.9), (6.0, -1.0, 5.9)), ((-8.6, 0.6, 5.8), (5.0, -5.4, 5.9))]
+    for p0, p1 in sticks:
+        for dy, dz in ((0.0, 0.55), (0.5, 0.0), (-0.5, 0.0), (0.0, -0.5)):
+            add_segment(m, (p0[0], p0[1] + dy, p0[2] + dz), (p1[0], p1[1] + dy, p1[2] + dz), 0.85, 0.85, (0.80, 0.50, 0.20), steps=6)
+        for u in (0.15, 0.4, 0.65, 0.9):
+            add_sphere(m, (p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u, p0[2] + 1.2), (0.6, 0.6, 0.4), (0.98, 0.95, 0.88))
+    add_cone(m, (6.8, 6.4, 2.3), 2.8, 3.8, 5.0, (0.95, 0.95, 0.96), radial_steps=16)
+    add_cyl(m, (6.8, 6.4, 6.6), 3.4, 0.9, (0.24, 0.11, 0.05), radial_steps=16)
+
+
+def sculpt_gazpacho(m):
+    # 유리 볼 + 차가운 붉은 토마토 수프 + 오이·파프리카·크루통 + 올리브유
+    add_plate_base(m, 13.0)
+    add_hollow_bowl(m, 6.6, 11.2, 8.6, 0.9, (0.80, 0.88, 0.92), (0.86, 0.22, 0.10))
+    add_cyl(m, (0.0, 0.0, 6.9), 10.0, 0.7, (0.88, 0.26, 0.12), radial_steps=18)
+    for k in range(7):
+        a = k * 0.9
+        x, y = (2.0 + (k % 3) * 1.9) * math.cos(a), (2.0 + (k % 3) * 1.9) * math.sin(a)
+        col = ((0.50, 0.78, 0.34), (0.98, 0.80, 0.20), (0.40, 0.70, 0.28))[k % 3]
+        add_box(m, (x, y, 8.0), (1.5, 1.5, 1.1), col, rot=(8, k * 33, 5))
+    for x, y in ((-5.4, 3.4), (-3.8, 5.4), (-6.4, 1.2)):
+        add_box(m, (x, y, 8.2), (2.1, 2.1, 1.7), (0.86, 0.62, 0.28), rot=(10, x * 20, 6))
+    add_sphere(m, (4.6, -3.8, 7.6), (2.4, 1.3, 0.25), (0.84, 0.74, 0.16), rot=(0, 30, 0))
+    add_sphere(m, (1.2, 0.4, 8.4), (1.9, 0.9, 0.4), (0.16, 0.56, 0.18), rot=(10, 40, 0))
+
+
+def sculpt_feijoada(m):
+    # 검은 냄비의 검은콩 스튜(소고기 없음) + 흰쌀밥 + 초록 케일 + 오렌지
+    add_plate_base(m, 14.4, (0.94, 0.92, 0.86), (0.90, 0.87, 0.80))
+    pot = ue.DynamicMesh()
+    add_hollow_bowl(pot, 5.4, 7.4, 6.2, 1.0, (0.20, 0.13, 0.10), (0.13, 0.07, 0.06))
+    add_cyl(pot, (0.0, 0.0, 4.8), 6.4, 0.6, (0.17, 0.09, 0.08), radial_steps=16)
+    for k in range(14):
+        a = k * 2.0
+        rad = 0.8 + (k % 5) * 1.1
+        add_sphere(pot, (rad * math.cos(a), rad * math.sin(a), 5.6), (0.95, 0.65, 0.55), (0.07, 0.05, 0.06), rot=(0, k * 50, 0))
+    for x, y in ((-2.0, 1.2), (2.2, -1.6)):
+        add_cyl(pot, (x, y, 5.5), 1.2, 0.8, (0.70, 0.30, 0.20), radial_steps=10)
+    t = ue.Transform()
+    t.translation = ue.Vector(-3.8, -1.2, 2.3)
+    ue.GeometryScript_MeshEdits.append_mesh(m, pot, t)
+    add_sphere(m, (6.6, -4.6, 3.6), (4.0, 3.8, 2.8), (0.97, 0.96, 0.93))
+    for x, y, yaw in ((6.8, 3.0, 10), (8.2, 1.4, 60), (5.4, 5.2, -30), (7.4, 4.8, 80)):
+        add_sphere(m, (x, y, 3.3), (2.4, 1.1, 0.9), (0.12, 0.40, 0.14), rot=(10, yaw, 0))
+    for x, y, yaw in ((-1.0, 9.6, 0), (2.4, 9.0, 25)):
+        add_cyl(m, (x, y, 2.6), 2.6, 0.7, (0.97, 0.56, 0.10), rot=(14, yaw, 0), radial_steps=14)
+        add_cyl(m, (x, y, 2.8), 2.1, 0.65, (0.99, 0.72, 0.28), rot=(14, yaw, 0), radial_steps=14)
+
+
+def sculpt_acai_bowl(m):
+    # 코코넛 껍질 그릇 + 보라색 아사이 + 바나나·딸기·그래놀라·코코넛
+    add_cyl(m, (0.0, 0.0, 0.0), 8.0, 1.0, (0.62, 0.46, 0.30), radial_steps=16)
+    add_hollow_bowl(m, 7.2, 12.0, 8.0, 1.2, (0.34, 0.22, 0.14), (0.30, 0.10, 0.34))
+    add_sphere(m, (0.0, 0.0, 6.6), (10.4, 10.4, 1.9), (0.33, 0.11, 0.38))
+    for k in range(5):
+        y = -5.6 + k * 2.6
+        add_cyl(m, (-5.2 + abs(k - 2) * 0.5, y, 7.8), 2.0, 0.8, (0.98, 0.92, 0.66), rot=(10, 0, 8), radial_steps=12)
+    for x, y in ((4.8, -5.0), (6.4, -1.6), (6.0, 2.0), (3.8, 5.2)):
+        add_sphere(m, (x, y, 8.2), (1.5, 1.4, 1.5), (0.86, 0.12, 0.18))
+    for k in range(14):
+        a = k * 1.9
+        add_box(m, (0.6 + 2.0 * math.cos(a), 4.4 * math.sin(a * 0.6), 8.7), (1.3, 1.0, 0.8), ((0.78, 0.54, 0.24), (0.66, 0.40, 0.16))[k % 2], rot=(k * 11, k * 37, 0))
+    for k in range(6):
+        add_segment(m, (-1.6 + k * 0.8, -6.8, 8.4), (-1.0 + k * 0.8, -5.2, 8.9), 0.25, 0.25, (0.99, 0.98, 0.95), steps=6)
+
+
+def sculpt_pao_de_queijo(m):
+    # 나무 바구니 + 동글동글한 치즈빵 7개 + 초록 천
+    basket = (0.66, 0.44, 0.22)
+    add_cone(m, (0.0, 0.0, 0.0), 9.6, 12.4, 4.6, basket, radial_steps=18)
+    for z in (1.4, 3.0, 4.4):
+        add_ring(m, (0.0, 0.0, z), 10.6 + z * 0.4, 0.55, (0.54, 0.34, 0.16), segments=18)
+    add_cyl(m, (0.0, 0.0, 4.2), 11.4, 0.6, (0.30, 0.58, 0.36), radial_steps=18)
+    for k, (x, y, z) in enumerate([(-6.0, -2.4, 6.4), (-1.6, -6.2, 6.4), (4.4, -4.4, 6.4), (6.2, 1.8, 6.4), (1.6, 6.2, 6.4), (-4.4, 4.6, 6.4), (0.2, 0.0, 9.6)]):
+        add_sphere(m, (x, y, z), (3.5, 3.4, 3.1), ((0.97, 0.80, 0.42), (0.95, 0.74, 0.34))[k % 2])
+        add_sphere(m, (x + 0.4, y - 0.3, z + 2.0), (1.9, 1.8, 1.2), (0.84, 0.54, 0.18))
+
+
+def sculpt_momo(m):
+    # 대나무 찜기 + 주름 잡은 둥근 만두 5개(채소소) + 붉은 소스
+    bamboo = (0.82, 0.66, 0.40)
+    add_cyl(m, (0.0, 0.0, 0.0), 12.8, 1.0, (0.56, 0.40, 0.22), radial_steps=20)
+    add_cyl(m, (0.0, 0.0, 1.0), 12.4, 0.6, (0.90, 0.80, 0.58), radial_steps=20)
+    add_ring(m, (0.0, 0.0, 2.0), 12.4, 0.9, bamboo, segments=20)
+    spots = [(-5.6, -4.0), (0.2, -7.0), (6.2, -3.6), (-4.6, 3.6), (2.0, 1.2)]
+    for x, y in spots:
+        add_sphere(m, (x, y, 3.2), (3.5, 3.5, 2.4), (0.96, 0.94, 0.88))
+        for k in range(8):
+            a = math.tau * k / 8.0
+            add_segment(m, (x + 2.7 * math.cos(a), y + 2.7 * math.sin(a), 4.2), (x, y, 6.4), 0.55, 0.4, (0.90, 0.87, 0.78), steps=6)
+        add_sphere(m, (x, y, 6.4), (0.9, 0.9, 0.7), (0.92, 0.89, 0.80))
+    add_cone(m, (5.4, 6.8, 1.5), 2.6, 3.4, 2.4, (0.36, 0.22, 0.14), radial_steps=14)
+    add_cyl(m, (5.4, 6.8, 3.4), 2.9, 0.5, (0.82, 0.20, 0.08), radial_steps=14)
+    for x, y, yaw in ((-3.2, 9.0, 20), (-0.6, 8.4, -20)):
+        add_sphere(m, (x, y, 2.4), (1.9, 0.9, 0.4), (0.18, 0.58, 0.20), rot=(0, yaw, 0))
+
+
+def sculpt_tsampa(m):
+    # 나무 그릇 + 구운 보릿가루 + 손으로 뭉친 경단 + 나무 숟가락
+    add_cyl(m, (0.0, 0.0, 0.0), 13.0, 0.8, (0.50, 0.16, 0.14), radial_steps=20)
+    add_ring(m, (0.0, 0.0, 0.8), 12.0, 0.5, (0.90, 0.70, 0.26), segments=20)
+    bowl = ue.DynamicMesh()
+    add_hollow_bowl(bowl, 5.6, 8.8, 6.6, 1.1, (0.46, 0.28, 0.15), (0.78, 0.62, 0.40))
+    add_cone(bowl, (0.0, 0.0, 5.2), 7.8, 1.2, 4.2, (0.84, 0.69, 0.46), radial_steps=16)
+    t = ue.Transform()
+    t.translation = ue.Vector(-2.8, -1.8, 0.8)
+    ue.GeometryScript_MeshEdits.append_mesh(m, bowl, t)
+    for x, y, z in ((6.6, 4.4, 2.8), (2.6, 8.2, 2.8), (8.6, 0.4, 2.8), (5.6, 7.0, 6.0)):
+        add_sphere(m, (x, y, z), (2.4, 2.2, 2.0), (0.70, 0.53, 0.32))
+    add_segment(m, (-3.0, -2.0, 9.0), (-11.0, 5.6, 13.0), 0.6, 0.5, (0.62, 0.42, 0.24))
+    add_sphere(m, (-2.6, -2.4, 8.8), (1.8, 1.4, 0.8), (0.62, 0.42, 0.24), rot=(0, 40, 0))
+
+
+def sculpt_butter_tea(m):
+    # 놋쇠 테를 두른 나무 찻잔의 연한 차와 버터 + 목이 긴 구리 주전자
+    add_cyl(m, (0.0, 0.0, 0.0), 12.6, 0.8, (0.30, 0.22, 0.44), radial_steps=20)
+    copper, brass = (0.72, 0.38, 0.18), (0.88, 0.70, 0.28)
+    pot = ue.DynamicMesh()
+    add_lathe(pot, [(3.6, 0.0), (5.6, 3.6), (5.0, 8.0), (2.4, 11.6), (2.2, 15.0), (3.0, 16.0)], copper, radial_steps=16)
+    add_ring(pot, (0.0, 0.0, 8.0), 5.0, 0.5, brass, segments=16)
+    add_ring(pot, (0.0, 0.0, 12.0), 2.5, 0.45, brass, segments=12)
+    add_cone(pot, (0.0, 0.0, 16.0), 2.6, 0.5, 2.4, brass, radial_steps=12)
+    add_segment(pot, (0.0, 4.6, 5.0), (0.0, 9.4, 12.4), 1.2, 0.7, copper)
+    for p0, p1 in (((0.0, -4.4, 8.0), (0.0, -8.0, 10.0)), ((0.0, -8.0, 10.0), (0.0, -6.4, 13.8)), ((0.0, -6.4, 13.8), (0.0, -2.4, 13.8))):
+        add_segment(pot, p0, p1, 0.6, 0.6, brass)
+    t = ue.Transform()
+    t.translation = ue.Vector(-5.0, 0.0, 0.8)
+    ue.GeometryScript_MeshEdits.append_mesh(m, pot, t)
+    cup = ue.DynamicMesh()
+    add_hollow_bowl(cup, 2.8, 5.2, 5.2, 0.8, (0.40, 0.22, 0.12), (0.88, 0.72, 0.52), radial_steps=16)
+    add_ring(cup, (0.0, 0.0, 4.9), 4.9, 0.45, brass, segments=16)
+    add_cyl(cup, (0.0, 0.0, 3.8), 4.4, 0.6, (0.90, 0.75, 0.56), radial_steps=16)
+    add_box(cup, (0.2, 0.3, 4.9), (2.4, 2.2, 1.0), (0.99, 0.90, 0.46), rot=(0, 25, 0))
+    t2 = ue.Transform()
+    t2.translation = ue.Vector(6.0, 0.6, 0.8)
+    ue.GeometryScript_MeshEdits.append_mesh(m, cup, t2)
+
+
 FOOD_SCULPTORS = [
     ("Milk", sculpt_milk),
     ("Yogurt", sculpt_yogurt),
@@ -679,6 +962,21 @@ FOOD_SCULPTORS = [
     ("Pasta", sculpt_pasta),
     ("Risotto", sculpt_risotto),
     ("Pizza", sculpt_pizza),
+    ("Rosti", sculpt_rosti),
+    ("Chocolate", sculpt_chocolate),
+    ("Fondue", sculpt_fondue),
+    ("Croissant", sculpt_croissant),
+    ("Baguette", sculpt_baguette),
+    ("Macaron", sculpt_macaron),
+    ("Paella", sculpt_paella),
+    ("Churros", sculpt_churros),
+    ("Gazpacho", sculpt_gazpacho),
+    ("Feijoada", sculpt_feijoada),
+    ("AcaiBowl", sculpt_acai_bowl),
+    ("PaoDeQueijo", sculpt_pao_de_queijo),
+    ("Momo", sculpt_momo),
+    ("Tsampa", sculpt_tsampa),
+    ("ButterTea", sculpt_butter_tea),
 ]
 
 
@@ -799,8 +1097,9 @@ def main():
     plate_mesh = bake_static_mesh(PLATE_MESH_PATH, lambda m: add_plate_base(m, 14.5), vertex_mat, uniform_scale=1.15)
     for row_name, sculpt_fn in FOOD_SCULPTORS:
         bake_static_mesh(f"{MESH_DIR}/SM_ELB_Food_{row_name}", sculpt_fn, vertex_mat, uniform_scale=1.22)
-    configure_table_blueprint(plate_mesh)
-    cleanup_obsolete_2d_assets()
+    if not NEW_ONLY:
+        configure_table_blueprint(plate_mesh)
+        cleanup_obsolete_2d_assets()
     log("완료")
 
 

@@ -1,7 +1,7 @@
 Key,SourceString
 Result_Human,Still human
 Result_HalfCow,Half cow
-Result_Hybrid,x {0} hybrid
+Result_Hybrid,x {0} mix
 Result_Golden,Golden {0}
 CowWithCountry,{0} ({1})
 Title_GameName,"Eat, Lying, Being Cow"
@@ -36,7 +36,7 @@ Fortune_Lucky,Lucky cuisine today: {0}
 Fortune_NoLucky,None
 Fortune_OxBonus,Year of the Ox! You'll turn into a cow a little more easily.
 Fortune_Start,Let's eat
-Hud_DayMeal,Day {0} · {1}  ({2}/{3})
+Hud_DayMeal,Day {0} · {1} ({2}/{3})
 Hud_Breakfast,Breakfast
 Hud_Lunch,Lunch
 Hud_Dinner,Dinner
@@ -53,10 +53,6 @@ Part_Ears,Ears
 Part_Tail,Tail
 Part_Horns,Horns
 Part_Nose,Nose
-Shape_Sphere,Ball
-Shape_Cone,Cone
-Shape_Cylinder,Cylinder
-Shape_Cube,Cube
 Result_Title,Night of Day 3 - the transformation!
 Result_Purity,Cow purity: {0}%
 Result_NewFound,New discovery!
@@ -69,7 +65,6 @@ Comment_Hybrid,Two cows in one. Maybe your diet was a bit too balanced.
 Comment_Golden,A legendary golden cow! The Year of the Ox really pays off.
 Dex_Title,Cow Dex
 Dex_Count,Found {0} / {1}
-Dex_Found,{0} - best purity {1}%
 Dex_Unknown,???
 Dex_Hybrid,Hybrid cow
 Dex_Golden,Golden cow

@@ -1,4 +1,4 @@
-// 도감 초상/실루엣 텍스처 12종 로드와 황금소 결과 문구의 중첩 괄호 없음을 검증한다.
+// 도감 초상/실루엣 텍스처 17종 로드와 황금소 결과 문구의 중첩 괄호 없음을 검증한다.
 
 #include "../ELB_GameTypes.h"
 #include "../ELB_RunSummary.h"
@@ -39,7 +39,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELB_UIPolishIconsAndTextTest, "EatLyingBeingCo
 
 bool FELB_UIPolishIconsAndTextTest::RunTest(const FString& Parameters)
 {
-	// 1) 도감 12개 항목의 초상/실루엣 텍스처가 모두 로드되고 256x256 크기인지 확인
+	// 1) 도감 17개 항목의 초상/실루엣 텍스처가 모두 로드되고 256x256 크기인지 확인
 	TArray<FName> DexKeys;
 	for (const EELB_CowCategory Category : TEnumRange<EELB_CowCategory>())
 	{

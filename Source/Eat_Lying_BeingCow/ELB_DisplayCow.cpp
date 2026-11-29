@@ -371,7 +371,7 @@ namespace
 
 	FCowPreviewState GPreviewState;
 
-	// 미리보기 소를 스폰하거나 재사용하고 지정한 순번(0~7)의 계열 외형과 안내 문구를 표시한다.
+	// 미리보기 소를 스폰하거나 재사용하고 지정한 순번의 계열 외형과 안내 문구를 표시한다.
 	void ShowPreviewCowAtIndex(UWorld* World, int32 TargetIndex)
 	{
 		if (World == nullptr)
@@ -480,7 +480,7 @@ namespace
 
 	FAutoConsoleCommandWithWorldAndArgs GPreviewCowCommand(
 		TEXT("ELB.PreviewCow"),
-		TEXT("확인용 결과 소 외형 미리보기. 인자 없음/Next: 다음 소, All [초]: 8종 연속 순회, 계열명(Dairy~Italy) 또는 1~8: 해당 소, Off: 종료"),
+		TEXT("확인용 결과 소 외형 미리보기. 인자 없음/Next: 다음 소, All [초]: 전체 연속 순회, 계열명(Dairy~Himalaya) 또는 번호: 해당 소, Off: 종료"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World)
 		{
 			if (World == nullptr)
@@ -544,7 +544,7 @@ namespace
 				return;
 			}
 
-			UE_LOG(LogTemp, Warning, TEXT("ELB.PreviewCow: 알 수 없는 인자 '%s' (Next, All, Off, Dairy~Italy, 1~8 사용)"), *Arg);
+			UE_LOG(LogTemp, Warning, TEXT("ELB.PreviewCow: 알 수 없는 인자 '%s' (Next, All, Off, Dairy~Himalaya, 번호 사용)"), *Arg);
 		}));
 }
 #endif // !UE_BUILD_SHIPPING

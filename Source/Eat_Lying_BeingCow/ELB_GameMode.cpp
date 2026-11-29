@@ -259,19 +259,31 @@ bool AELB_GameMode::EvaluateProfile(const FELB_PlayerProfile& Profile, FELB_Prof
 	return bReadyToRun && ELB_ProfileCalc::Evaluate(Profile, *ZodiacTable, *LunarNewYearTable, AgeTiers, OverAgeTimeScale, FDateTime::Today(), OutResult);
 }
 
-// 판마다 다른 출제가 나오도록 새 씨앗으로 난수를 초기화한다.
+// 판마다 다른 출제가 나오도록 새 씨앗으로 난수를 초기화한다. 계열이 많아도 먹은 음식이 결과로 이어지게 판마다 일부 계열만 쓴다.
 void AELB_GameMode::PrepareFoodPicking()
 {
-	AllFoodRowNames.Reset();
-	AllFoodTags.Reset();
+	FoodRandom.Initialize(FMath::Rand());
+	const TSet<EELB_CowCategory> RunCategories = ELB_MealPicker::PickRunCategories(RunCategoryCount, ScoreBonus.LuckyCategory, FoodRandom);
+
+	RunFoodRowNames.Reset();
+	RunFoodTags.Reset();
 	for (const TPair<FName, uint8*>& RowPair : FoodTable->GetRowMap())
 	{
 		const FELB_FoodRow* Food = reinterpret_cast<const FELB_FoodRow*>(RowPair.Value);
-		AllFoodRowNames.Add(RowPair.Key);
-		AllFoodTags.Add(Food != nullptr ? Food->Tags : TArray<EELB_CowCategory>());
+		if (Food != nullptr && ELB_MealPicker::IsFoodInRun(Food->Tags, RunCategories))
+		{
+			RunFoodRowNames.Add(RowPair.Key);
+			RunFoodTags.Add(Food->Tags);
+		}
 	}
 
-	FoodRandom.Initialize(FMath::Rand());
+	TArray<FString> CategoryNames;
+	for (const EELB_CowCategory Category : RunCategories)
+	{
+		CategoryNames.Add(GetCategoryName(Category));
+	}
+	UE_LOG(LogTemp, Log, TEXT("%s: 이번 판 계열 %d개: %s / 음식 %d종"), *GetName(), CategoryNames.Num(), *FString::Join(CategoryNames, TEXT(", ")), RunFoodRowNames.Num());
+
 	RecordChange = EELB_DexRecordChange::None;
 	BestPurityPercent = 0.0f;
 	ImmediateMealCount = 0;
@@ -498,21 +510,21 @@ void AELB_GameMode::StartMeal(int32 NewMealIndex)
 #endif
 }
 
-// 한 끼니 안에서는 겹치지 않게, 되도록 서로 다른 계열로 고른다.
+// 한 끼니 안에서는 겹치지 않게 서로 다른 계열로 고른다.
 void AELB_GameMode::PickFoodsForMeal()
 {
 	const int32 SlotCount = DiningTable->GetFoodSlotCount();
-	if (AllFoodRowNames.Num() < SlotCount)
+	if (RunFoodRowNames.Num() < SlotCount)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("%s: 음식 데이터가 %d개뿐이라 식탁 자리를 다 채울 수 없습니다."), *GetName(), AllFoodRowNames.Num());
+		UE_LOG(LogTemp, Warning, TEXT("%s: 음식 데이터가 %d개뿐이라 식탁 자리를 다 채울 수 없습니다."), *GetName(), RunFoodRowNames.Num());
 	}
 
-	const TArray<int32> PickedIndices = ELB_MealPicker::PickFoods(AllFoodTags, SlotCount, FoodRandom);
+	const TArray<int32> PickedIndices = ELB_MealPicker::PickFoods(RunFoodTags, SlotCount, FoodRandom);
 
 	ServedFoodRowNames.Reset();
 	for (const int32 FoodIndex : PickedIndices)
 	{
-		ServedFoodRowNames.Add(AllFoodRowNames[FoodIndex]);
+		ServedFoodRowNames.Add(RunFoodRowNames[FoodIndex]);
 	}
 }
 

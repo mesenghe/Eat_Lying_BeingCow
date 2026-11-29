@@ -106,7 +106,7 @@ void AELB_DiningTable::BeginPlay()
 #if !UE_BUILD_SHIPPING
 	PreviewFoodsCommand = IConsoleManager::Get().RegisterConsoleCommand(
 		TEXT("ELB.PreviewFoods"),
-		TEXT("확인용 1차 음식 27종 3D 미리보기. ELB.PreviewFoods 1|2|3 (9개씩 3D 전시장 표시) / ELB.PreviewFoods Table [시작번호] (식탁에 4개 배치) / ELB.PreviewFoods Off"),
+		TEXT("확인용 음식 3D 미리보기. ELB.PreviewFoods 쪽번호 (9개씩 3D 전시장 표시) / ELB.PreviewFoods Table [시작번호] (식탁에 4개 배치) / ELB.PreviewFoods Off"),
 		FConsoleCommandWithArgsDelegate::CreateUObject(this, &AELB_DiningTable::HandlePreviewFoodsCommand));
 #endif
 }
@@ -424,7 +424,8 @@ void AELB_DiningTable::HandlePreviewFoodsCommand(const TArray<FString>& Args)
 		return;
 	}
 
-	const int32 Page = FMath::Clamp(FCString::Atoi(*Mode), 1, 3);
+	const int32 PageCount = FMath::DivideAndRoundUp(AllFoods.Num(), 9);
+	const int32 Page = FMath::Clamp(FCString::Atoi(*Mode), 1, PageCount);
 	const int32 StartIndex = (Page - 1) * 9;
 	const int32 EndIndex = FMath::Min(StartIndex + 9, AllFoods.Num());
 
@@ -517,7 +518,7 @@ void AELB_DiningTable::HandlePreviewFoodsCommand(const TArray<FString>& Args)
 	if (Hud != nullptr)
 	{
 		Hud->ClearScreen();
-		Hud->SetPreviewBanner(FText::FromString(FString::Printf(TEXT("1차 음식 3D 미리보기 %d/3 (%d~%d / %d)"), Page, StartIndex + 1, EndIndex, AllFoods.Num())));
+		Hud->SetPreviewBanner(FText::FromString(FString::Printf(TEXT("음식 3D 미리보기 %d/%d (%d~%d / %d)"), Page, PageCount, StartIndex + 1, EndIndex, AllFoods.Num())));
 	}
 	PC->SetViewTarget(StageActor);
 }

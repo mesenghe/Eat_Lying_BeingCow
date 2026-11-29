@@ -19,7 +19,7 @@
 
 namespace
 {
-	constexpr int32 DexColumns = 4;
+	constexpr int32 DexColumns = 5;
 
 #if !UE_BUILD_SHIPPING
 	// 확인용 도감 미리보기 상태: 0=저장 기록 그대로, 1=일부 발견(실루엣+컬러 비교), 2=전체 발견.

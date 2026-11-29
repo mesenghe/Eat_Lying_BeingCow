@@ -1,4 +1,4 @@
-// 1차 음식 27종의 데이터(DT_Foods) 3D 메시 연결과 식탁(BP_Table)의 서빙·클릭 충돌·제거 동작을 검증한다.
+// 음식 42종의 데이터(DT_Foods) 3D 메시 연결과 식탁(BP_Table)의 서빙·클릭 충돌·제거 동작을 검증한다.
 
 #include "../ELB_DiningTable.h"
 #include "../ELB_FoodLabelLayout.h"
@@ -83,7 +83,7 @@ bool FELB_FoodPresentationTest::RunTest(const FString& Parameters)
 
 	TestTrue(TEXT("DT_Foods 행 구조가 FELB_FoodRow"), FoodTable->GetRowStruct() == FELB_FoodRow::StaticStruct());
 	const TArray<FName> RowNames = FoodTable->GetRowNames();
-	if (!TestEqual(TEXT("1차 음식 27종 행 개수"), RowNames.Num(), 27))
+	if (!TestEqual(TEXT("음식 42종 행 개수"), RowNames.Num(), 42))
 	{
 		return false;
 	}
@@ -119,7 +119,7 @@ bool FELB_FoodPresentationTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	TestEqual(TEXT("27종 모두 서로 다른 3D 음식 메시 보유"), MeshPaths.Num(), 27);
+	TestEqual(TEXT("42종 모두 서로 다른 3D 음식 메시 보유"), MeshPaths.Num(), 42);
 
 	UClass* TableBPClass = LoadClass<AELB_DiningTable>(nullptr, TEXT("/Game/Blueprints/BP_Table.BP_Table_C"));
 	if (!TestNotNull(TEXT("BP_Table 클래스 로드"), TableBPClass))

@@ -13,8 +13,9 @@ namespace
 	constexpr int32 BalanceRunCount = 2000;
 	constexpr int32 BalanceMealCount = 9;
 	constexpr float BalanceBaseScore = 10.0f;
+	constexpr int32 BalanceRunCategoryCount = 8;
 
-	// 먹는 방식. Favorite이 있으면 그 계열 음식을 먼저 고르고, 없으면 아무거나 2개 먹는다.
+	// 먹는 방식. Favorite이 있으면 그 계열이 나오는 판에서 그 계열 음식을 먼저(혼합보다 순수 음식을 먼저) 고르고, 없으면 아무거나 2개 먹는다.
 	struct FBalanceStyle
 	{
 		TOptional<EELB_CowCategory> Favorite;
@@ -23,8 +24,18 @@ namespace
 	};
 
 	// 한 판(9끼)을 계산한다. 배율은 모든 끼니에 똑같이 적용한다.
-	FELB_JudgeResult SimulateRun(const TArray<TArray<EELB_CowCategory>>& FoodTags, const FBalanceStyle& Style, FRandomStream& Random)
+	FELB_JudgeResult SimulateRun(const TArray<TArray<EELB_CowCategory>>& AllFoodTags, const FBalanceStyle& Style, FRandomStream& Random)
 	{
+		const TSet<EELB_CowCategory> RunCategories = ELB_MealPicker::PickRunCategories(BalanceRunCategoryCount, Style.Favorite, Random);
+		TArray<TArray<EELB_CowCategory>> FoodTags;
+		for (const TArray<EELB_CowCategory>& Tags : AllFoodTags)
+		{
+			if (ELB_MealPicker::IsFoodInRun(Tags, RunCategories))
+			{
+				FoodTags.Add(Tags);
+			}
+		}
+
 		FELB_ScoreBonus Bonus;
 		Bonus.GlobalMultiplier = Style.bOxYear ? 1.1f : 1.0f;
 
@@ -35,7 +46,8 @@ namespace
 			if (Style.Favorite.IsSet())
 			{
 				const EELB_CowCategory Favorite = Style.Favorite.GetValue();
-				Served.StableSort([&](int32 A, int32 B) { return FoodTags[A].Contains(Favorite) && !FoodTags[B].Contains(Favorite); });
+				auto GetOrder = [&](int32 Index) { return FoodTags[Index].Contains(Favorite) ? FoodTags[Index].Num() : 100; };
+				Served.StableSort([&](int32 A, int32 B) { return GetOrder(A) < GetOrder(B); });
 			}
 			for (int32 Eaten = 0; Eaten < 2; ++Eaten)
 			{
@@ -108,7 +120,8 @@ bool FELB_RunBalanceTest::RunTest(const FString& Parameters)
 	};
 
 	FBalanceStyle AnyFood;
-	TestTrue(TEXT("잡종소가 나올 수 있음"), RunStyle(TEXT("아무거나, 즉시"), AnyFood).FindRef(TEXT("Hybrid")) > 0);
+	const int32 HybridCount = RunStyle(TEXT("아무거나, 즉시"), AnyFood).FindRef(TEXT("Hybrid"));
+	TestTrue(TEXT("잡종소가 나오되 3분의 1을 넘지 않음"), HybridCount > 0 && HybridCount * 3 < BalanceRunCount);
 
 	AnyFood.Multiplier = 1.0f;
 	TestEqual(TEXT("x1.0으로만 누우면 반인반소"), RunStyle(TEXT("아무거나, x1.0"), AnyFood).FindRef(TEXT("HalfCow")), BalanceRunCount);
@@ -116,19 +129,26 @@ bool FELB_RunBalanceTest::RunTest(const FString& Parameters)
 	AnyFood.Multiplier = 0.3f;
 	TestEqual(TEXT("끝까지 버티면 사람"), RunStyle(TEXT("아무거나, 버팀"), AnyFood).FindRef(TEXT("Human")), BalanceRunCount);
 
+	int32 LowestFavorite = BalanceRunCount;
+	int32 HighestFavorite = 0;
+
 	// 계열마다 좋아하는 음식만 고르면 그 소가 될 수 있고, 소띠면 황금소도 될 수 있어야 한다.
 	for (const EELB_CowCategory Category : TEnumRange<EELB_CowCategory>())
 	{
 		const FString Name = StaticEnum<EELB_CowCategory>()->GetNameStringByValue(static_cast<int64>(Category));
 		FBalanceStyle Style;
 		Style.Favorite = Category;
-		TestTrue(*FString::Printf(TEXT("%s 소에 도달하는 판이 있음"), *Name), RunStyle(Name + TEXT(" 위주, 즉시"), Style).FindRef(Name) > 0);
+		const int32 FavoriteCount = RunStyle(Name + TEXT(" 위주, 즉시"), Style).FindRef(Name);
+		TestTrue(*FString::Printf(TEXT("%s 위주로 먹으면 45%% 넘게 그 소가 됨"), *Name), FavoriteCount * 100 > BalanceRunCount * 45);
+		LowestFavorite = FMath::Min(LowestFavorite, FavoriteCount);
+		HighestFavorite = FMath::Max(HighestFavorite, FavoriteCount);
 
 		Style.bOxYear = true;
 		const int32 GoldenCount = RunStyle(Name + TEXT(" 위주, 즉시, 소띠"), Style).FindRef(TEXT("Golden"));
 		TestTrue(*FString::Printf(TEXT("%s 위주로 황금소가 나올 수 있음"), *Name), GoldenCount > 0);
 		TestTrue(*FString::Printf(TEXT("%s 위주 황금소는 절반 미만"), *Name), GoldenCount < BalanceRunCount / 2);
 	}
+	TestTrue(TEXT("한 계열 위주 확률의 계열별 차이가 20%p 미만"), (HighestFavorite - LowestFavorite) * 100 < BalanceRunCount * 20);
 	return true;
 }
 

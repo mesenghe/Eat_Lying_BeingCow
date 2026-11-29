@@ -158,7 +158,7 @@ private:
 	// 해당 번호의 끼니를 시작하고 음식을 뽑는다. 마지막 끼니를 넘으면 판정한다.
 	void StartMeal(int32 NewMealIndex);
 
-	// 음식 목록과 태그를 모아 두고, 판마다 다른 출제가 나오게 난수를 준비한다.
+	// 판마다 다른 출제가 나오게 난수를 준비하고, 이번 판 계열을 추려 그 계열 음식만 모아 둔다.
 	void PrepareFoodPicking();
 
 	// 이번 끼니 음식을 ELB_MealPicker로 식탁 자리 수만큼 뽑는다.
@@ -281,6 +281,10 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "0.0"))
 	float MaxWaitForLyingDown = 5.0f;
 
+	// 한 판에 나오는 계열 수. 행운 계열은 반드시 들어간다. 0이면 모든 계열이 나온다.
+	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "0"))
+	int32 RunCategoryCount = 8;
+
 	// 식후 경과 시간 구간별 눕기 배율. 짧은 구간부터 순서대로 둔다.
 	UPROPERTY(EditDefaultsOnly, Category = "Meal")
 	TArray<FELB_LieDownTier> LieDownTiers;
@@ -351,9 +355,9 @@ private:
 	// 이번 끼니에 먹은 음식의 행 이름.
 	TArray<FName> EatenFoodRowNames;
 
-	// 음식 데이터의 행 이름과 태그. 같은 인덱스가 같은 음식이다.
-	TArray<FName> AllFoodRowNames;
-	TArray<TArray<EELB_CowCategory>> AllFoodTags;
+	// 이번 판에 나올 수 있는 음식의 행 이름과 태그. 같은 인덱스가 같은 음식이다.
+	TArray<FName> RunFoodRowNames;
+	TArray<TArray<EELB_CowCategory>> RunFoodTags;
 
 	// 출제에 쓰는 난수. 판 시작에 새 씨앗으로 초기화한다.
 	FRandomStream FoodRandom;

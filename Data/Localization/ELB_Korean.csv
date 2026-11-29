@@ -120,10 +120,6 @@ ST_UI,Part_Ears,귀
 ST_UI,Part_Tail,꼬리
 ST_UI,Part_Horns,뿔
 ST_UI,Part_Nose,코
-ST_UI,Shape_Sphere,공
-ST_UI,Shape_Cone,원뿔
-ST_UI,Shape_Cylinder,원기둥
-ST_UI,Shape_Cube,상자
 ST_Cows,Comment_Holstein,흑백 무늬가 멋진 젖소가 되었어요. 우유 한 잔 어때요?
 ST_Cows,Comment_Hanwoo,황갈색 한우가 되었어요. 역시 밥심!
 ST_Cows,Comment_Wagyu,마블링이 고운 와규가 되었어요. 고급스러워요.
@@ -145,7 +141,36 @@ ST_UI,Comment_Hybrid,두 소가 섞인 잡종소가 되었어요. 너무 골고�
 ST_UI,Comment_Golden,전설의 황금소! 역시 소띠는 다르네요.
 ST_UI,Dex_Title,도감
 ST_UI,Dex_Count,발견 {0} / {1}
-ST_UI,Dex_Found,{0} - 최고 순도 {1}%
 ST_UI,Dex_Unknown,???
 ST_UI,Dex_Hybrid,잡종소
 ST_UI,Dex_Golden,황금소
+ST_Foods,Rosti,뢰스티
+ST_Foods,Chocolate,초콜릿
+ST_Foods,Fondue,퐁듀
+ST_Foods,Croissant,크루아상
+ST_Foods,Baguette,바게트
+ST_Foods,Macaron,마카롱
+ST_Foods,Paella,파에야
+ST_Foods,Churros,추로스
+ST_Foods,Gazpacho,가스파초
+ST_Foods,Feijoada,페이조아다
+ST_Foods,AcaiBowl,아사이볼
+ST_Foods,PaoDeQueijo,팡지케이주
+ST_Foods,Momo,모모
+ST_Foods,Tsampa,짬파
+ST_Foods,ButterTea,버터차
+ST_Cows,BrownSwiss,브라운 스위스
+ST_Cows,Charolais,샤롤레
+ST_Cows,ToroBravo,투우
+ST_Cows,Nelore,넬로레
+ST_Cows,Yak,야크
+ST_Cows,Country_Switzerland,스위스
+ST_Cows,Country_France,프랑스
+ST_Cows,Country_Spain,스페인
+ST_Cows,Country_Brazil,브라질
+ST_Cows,Country_Himalaya,히말라야
+ST_Cows,Comment_BrownSwiss,목에 소방울을 단 브라운 스위스가 되었어요. 어디 있는지 다 들려요.
+ST_Cows,Comment_Charolais,크림색 근육질 샤롤레가 되었어요. 바게트로 운동했나 봐요.
+ST_Cows,Comment_ToroBravo,뿔이 날카로운 검은 투우가 되었어요. 추로스 앞에서는 순해요.
+ST_Cows,Comment_Nelore,혹과 긴 귀가 멋진 하얀 넬로레가 되었어요. 축제에 갈 준비 완료!
+ST_Cows,Comment_Yak,털이 바닥까지 닿는 야크가 되었어요. 이불이 필요 없겠네요.

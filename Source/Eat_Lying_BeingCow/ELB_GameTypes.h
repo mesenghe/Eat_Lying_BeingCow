@@ -11,7 +11,7 @@
 class UMaterialInterface;
 class UStaticMesh;
 
-// 음식 태그이자 결과 소를 정하는 계열. GDD 8번 `소 도감`의 1차 계열 8개다.
+// 음식 태그이자 결과 소를 정하는 계열. GDD 8번 `소 도감`의 13개다. 새 계열은 끝에 추가한다.
 // CSV에서는 이 이름(Dairy, Korea 등)으로 적는다.
 UENUM(BlueprintType)
 enum class EELB_CowCategory : uint8
@@ -24,6 +24,11 @@ enum class EELB_CowCategory : uint8
 	India,
 	China,
 	Italy,
+	Switzerland,
+	France,
+	Spain,
+	Brazil,
+	Himalaya,
 	Count UMETA(Hidden)
 };
 

@@ -13,6 +13,8 @@ import unreal as ue
 
 APPLY = "--apply" in sys.argv[1:] or "--apply" in " ".join(sys.argv)
 
+# --new-only를 함께 주면 아직 없는 메시·머티리얼만 만들고 기존 에셋과 Blueprint는 건드리지 않는다.
+NEW_ONLY = "--new-only" in sys.argv[1:] or "--new-only" in " ".join(sys.argv)
 PROJECT_DIR = ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir())
 MESH_DIR = "/Game/Meshes"
 MAT_DIR = "/Game/Materials"
@@ -176,6 +178,8 @@ def ensure_coat_instance(name, master_mat, rgb, tex_asset=None):
     editor = ue.MaterialEditingLibrary
     if ue.EditorAssetLibrary.does_asset_exist(path):
         mi = ue.load_asset(path)
+        if NEW_ONLY:
+            return mi
     else:
         mi = ue.AssetToolsHelpers.get_asset_tools().create_asset(
             name, MAT_DIR, ue.MaterialInstanceConstant, ue.MaterialInstanceConstantFactoryNew()
@@ -350,6 +354,74 @@ def sculpt_udder(mesh):
     add_oval(mesh, (-18, 0, 37), (12, 13, 9), pink)
 
 
+def sculpt_cowbell(mesh):
+    """브라운 스위스의 붉은 목줄과 큰 놋쇠 소방울."""
+    strap, brass = (0.60, 0.08, 0.07), (0.86, 0.62, 0.16)
+    # 목(32,64)→(56,82)에 수직인 고리
+    ring = []
+    for k in range(14):
+        a = 6.2831853 * k / 14
+        r = 18.5
+        u, v = r * ue.MathLibrary.cos(a), r * ue.MathLibrary.sin(a)
+        ring.append((44 - 0.6 * v, u, 73 + 0.8 * v))
+    for k in range(14):
+        add_taper(mesh, ring[k], ring[(k + 1) % 14], 3.4, 3.4, strap)
+    add_taper(mesh, (55, 0, 57), (55, 0, 53), 2.2, 2.2, strap)
+    add_taper(mesh, (56, 0, 38), (56, 0, 53), 10.5, 6.5, brass)
+    add_taper(mesh, (56, 0, 36), (56, 0, 39), 11.5, 10.5, (0.72, 0.48, 0.10))
+    add_oval(mesh, (56, 0, 35), (3.2, 3.2, 3.6), (0.30, 0.20, 0.10))
+
+
+def sculpt_muscle_bulk(mesh):
+    """샤롤레의 두툼한 어깨·가슴·엉덩이 근육."""
+    for side in (-1, 1):
+        add_oval(mesh, (28, side * 15, 60), (23, 14, 23))
+        add_oval(mesh, (-30, side * 14, 58), (24, 15, 24))
+        add_oval(mesh, (30, side * 17, 42), (11, 9.5, 14))
+        add_oval(mesh, (-30, side * 17, 42), (12, 10, 15))
+    add_oval(mesh, (42, 0, 54), (17, 20, 20))
+    add_oval(mesh, (48, 0, 80), (16, 17, 15))
+    add_oval(mesh, (70, 0, 99), (8, 10, 5))
+
+
+def sculpt_horns_sharp(mesh):
+    """투우의 앞으로 휘어 솟은 길고 날카로운 뿔."""
+    horn, tip = (0.88, 0.82, 0.66), (0.06, 0.05, 0.05)
+    for side in (-1, 1):
+        add_taper(mesh, (60, side * 11, 96), (64, side * 30, 101), 5.2, 4.0, horn)
+        add_taper(mesh, (64, side * 30, 101), (80, side * 36, 112), 4.0, 2.4, horn)
+        add_taper(mesh, (80, side * 36, 112), (96, side * 31, 126), 2.4, 0.4, tip)
+
+
+def sculpt_ears_long(mesh):
+    """넬로레의 옆으로 길게 뻗어 늘어진 잎 모양 귀."""
+    for side in (-1, 1):
+        add_taper(mesh, (62, side * 14, 91), (63, side * 29, 82), 4.5, 7.5)
+        add_taper(mesh, (63, side * 29, 82), (65, side * 41, 64), 7.5, 2.0)
+
+
+def sculpt_yak_skirt(mesh):
+    """야크의 바닥까지 닿는 긴 털과 북슬북슬한 꼬리, 어깨 털."""
+    for side in (-1, 1):
+        for x in (-34, -20, -6, 8, 22, 34):
+            add_taper(mesh, (x, side * 21, 62), (x, side * 27, 3), 11.5, 8.0)
+    for y in (-14, 0, 14):
+        add_taper(mesh, (-44, y, 62), (-50, y, 4), 11.0, 8.0)
+        add_taper(mesh, (42, y, 60), (46, y, 6), 11.0, 7.5)
+    add_oval(mesh, (20, 0, 84), (24, 22, 16))
+    add_oval(mesh, (48, 0, 70), (18, 22, 20))
+    add_taper(mesh, (-54, 3, 66), (-62, 5, 10), 5.0, 11.0)
+
+
+def sculpt_horns_yak(mesh):
+    """야크의 옆으로 나와 위로 크게 휘어 오른 회색 뿔."""
+    grey, tip = (0.42, 0.40, 0.38), (0.16, 0.15, 0.15)
+    for side in (-1, 1):
+        add_taper(mesh, (60, side * 11, 96), (60, side * 30, 100), 5.6, 4.6, grey)
+        add_taper(mesh, (60, side * 30, 100), (63, side * 40, 116), 4.6, 3.2, grey)
+        add_taper(mesh, (63, side * 40, 116), (68, side * 34, 134), 3.2, 0.6, tip)
+
+
 MESH_SPECS = [
     ("SM_ELB_CowBase", sculpt_cow_base, "coat"),
     ("SM_ELB_CowDetails", sculpt_cow_details, "vertex"),
@@ -365,6 +437,12 @@ MESH_SPECS = [
     ("SM_ELB_Breed_LongCoat", sculpt_long_coat, "coat"),
     ("SM_ELB_Breed_Forelock", sculpt_forelock, "coat"),
     ("SM_ELB_Breed_Udder", sculpt_udder, "vertex"),
+    ("SM_ELB_Breed_Cowbell", sculpt_cowbell, "vertex"),
+    ("SM_ELB_Breed_MuscleBulk", sculpt_muscle_bulk, "coat"),
+    ("SM_ELB_Breed_HornsSharp", sculpt_horns_sharp, "vertex"),
+    ("SM_ELB_Breed_EarsLong", sculpt_ears_long, "coat"),
+    ("SM_ELB_Breed_YakSkirt", sculpt_yak_skirt, "coat"),
+    ("SM_ELB_Breed_HornsYak", sculpt_horns_yak, "vertex"),
 ]
 
 
@@ -375,7 +453,7 @@ def ensure_static_mesh(asset_name, sculpt_fn, material):
         return None
     if ue.EditorAssetLibrary.does_asset_exist(path):
         mesh = ue.load_asset(path)
-        if mesh.get_material(0) != material:
+        if not NEW_ONLY and mesh.get_material(0) != material:
             mesh.set_material(0, material)
             ue.EditorAssetLibrary.save_loaded_asset(mesh, only_if_is_dirty=False)
         return mesh
@@ -441,6 +519,11 @@ def main():
         ("MI_ELB_Coat_Gir", (0.48, 0.16, 0.10), None),
         ("MI_ELB_Coat_WaterBuffalo", (0.07, 0.08, 0.10), None),
         ("MI_ELB_Coat_Chianina", (0.95, 0.94, 0.91), None),
+        ("MI_ELB_Coat_BrownSwiss", (0.30, 0.23, 0.17), None),
+        ("MI_ELB_Coat_Charolais", (0.90, 0.76, 0.52), None),
+        ("MI_ELB_Coat_ToroBravo", (0.022, 0.020, 0.022), None),
+        ("MI_ELB_Coat_Nelore", (0.80, 0.82, 0.85), None),
+        ("MI_ELB_Coat_Yak", (0.075, 0.045, 0.032), None),
     ]
     for mi_name, rgb, tex in coat_specs:
         ensure_coat_instance(mi_name, coat_master, rgb, tex)
@@ -450,11 +533,12 @@ def main():
         target_mat = coat_master if mat_kind == "coat" else vcol_mat
         built_meshes[mesh_name] = ensure_static_mesh(mesh_name, sculpt_fn, target_mat)
 
-    ensure_display_cow_blueprint(
-        built_meshes.get("SM_ELB_CowBase"),
-        built_meshes.get("SM_ELB_CowDetails"),
-        coat_master,
-    )
+    if not NEW_ONLY:
+        ensure_display_cow_blueprint(
+            built_meshes.get("SM_ELB_CowBase"),
+            built_meshes.get("SM_ELB_CowDetails"),
+            coat_master,
+        )
     log("완료")
 
 

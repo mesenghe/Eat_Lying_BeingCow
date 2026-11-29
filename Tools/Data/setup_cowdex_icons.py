@@ -15,6 +15,9 @@ import unreal as ue
 APPLY = "--apply" in sys.argv[1:] or "--apply" in " ".join(sys.argv)
 REBUILD = "--rebuild" in sys.argv[1:] or "--rebuild" in " ".join(sys.argv)
 
+# --new-only를 함께 주면 아직 없는 아이콘만 만들고 기존 아이콘은 다시 저장하지 않는다.
+NEW_ONLY = "--new-only" in sys.argv[1:] or "--new-only" in " ".join(sys.argv)
+
 SIZE = 256
 PROJECT_DIR = ue.Paths.convert_relative_path_to_full(ue.Paths.project_dir())
 RAW_UI_DIR = os.path.join(PROJECT_DIR, "Data", "UI")
@@ -139,6 +142,8 @@ def draw_cow_base(
     shaggy=False,
     tall=False,
     halo=False,
+    muscle=False,
+    skirt=False,
 ):
     muzzle = (0.97, 0.75, 0.77)
     nostril = (0.38, 0.16, 0.18)
@@ -184,6 +189,16 @@ def draw_cow_base(
         for sx in (96, 118, 140, 162, 182):
             c.ellipse(sx, body_cy + body_ry - 2, 16, 14, coat_dark)
 
+    if muscle:
+        for mx, my in ((102, 128), (186, 126)):
+            c.ellipse(mx, my, 34, 40, coat)
+        c.ellipse(186, 168, 22, 26, coat)
+        c.ellipse(96, 172, 20, 24, coat)
+    if skirt:
+        for sx in range(78, 208, 14):
+            c.capsule(sx, 140, sx - 2, 222, 13.0, 8.0, coat_dark)
+        c.capsule(206, 128, 232, 214, 9.0, 13.0, coat_dark)
+
     if spots == "holstein":
         patch = (0.13, 0.13, 0.15)
         c.ellipse(122, body_cy - 12, 24, 20, patch, angle_deg=20)
@@ -211,12 +226,24 @@ def draw_cow_base(
         c.capsule(hx - 54, hy - 6, hx - 44, hy - 40, 5.0, 2.5, horn_col)
         c.capsule(hx + 14, hy - 18, hx + 58, hy - 6, 8.0, 5.0, horn_col)
         c.capsule(hx + 58, hy - 6, hx + 48, hy - 40, 5.0, 2.5, horn_col)
+    elif horn_style == "sharp":
+        for s in (-1, 1):
+            c.capsule(hx + s * 14, hy - 18, hx + s * 42, hy - 26, 7.0, 5.0, horn_col)
+            c.capsule(hx + s * 42, hy - 26, hx + s * 40, hy - 64, 5.0, 1.4, horn_col)
+    elif horn_style == "yak":
+        for s in (-1, 1):
+            c.capsule(hx + s * 14, hy - 18, hx + s * 44, hy - 18, 7.5, 6.0, (0.50, 0.48, 0.46))
+            c.capsule(hx + s * 44, hy - 18, hx + s * 54, hy - 46, 6.0, 4.0, (0.50, 0.48, 0.46))
+            c.capsule(hx + s * 54, hy - 46, hx + s * 40, hy - 72, 4.0, 1.4, (0.30, 0.28, 0.27))
     elif horn_style == "curved_back":
         c.capsule(hx - 10, hy - 22, hx - 4, hy - 52, 6.5, 2.8, horn_col)
         c.capsule(hx + 14, hy - 22, hx + 28, hy - 50, 6.5, 2.8, horn_col)
 
     # 귀 스타일
-    if ear_style == "droopy":
+    if ear_style == "long":
+        c.ellipse(hx - 42, hy + 8, 30, 9, coat_dark, angle_deg=-34)
+        c.ellipse(hx + 44, hy + 8, 30, 9, coat_dark, angle_deg=34)
+    elif ear_style == "droopy":
         c.ellipse(hx - 28, hy + 12, 10, 26, coat_dark, angle_deg=18)
         c.ellipse(hx + 30, hy + 12, 10, 26, coat_dark, angle_deg=-18)
     else:
@@ -234,6 +261,14 @@ def draw_cow_base(
     if not forelock:
         c.ellipse(hx - 12, hy - 4, 4.2, 4.6, eye)
         c.ellipse(hx + 10, hy - 4, 4.2, 4.6, eye)
+
+
+def draw_bell(c):
+    """브라운 스위스의 목줄과 소방울(몸을 그린 뒤 덧그린다)."""
+    c.capsule(84, 138, 124, 122, 6.0, 6.0, (0.64, 0.12, 0.10))
+    c.capsule(102, 144, 102, 170, 9.0, 17.0, (0.92, 0.70, 0.22))
+    c.round_rect(102, 176, 20, 5, 4, (0.76, 0.52, 0.12))
+    c.ellipse(102, 184, 5, 6, (0.34, 0.22, 0.12))
 
 
 def draw_human(c, half_cow=False):
@@ -282,6 +317,11 @@ DEX_PAINTERS = [
     ("Cow_India", lambda c: draw_cow_base(c, (0.82, 0.74, 0.66), (0.66, 0.46, 0.36), horn_style="curved_back", ear_style="droopy", hump="back")),
     ("Cow_China", lambda c: draw_cow_base(c, (0.34, 0.36, 0.40), (0.24, 0.26, 0.30), horn_style="dark_crescent")),
     ("Cow_Italy", lambda c: draw_cow_base(c, (0.96, 0.95, 0.92), (0.84, 0.82, 0.78), horn_style="short", tall=True)),
+    ("Cow_Switzerland", lambda c: (draw_cow_base(c, (0.60, 0.50, 0.42), (0.44, 0.36, 0.30), horn_style="short"), draw_bell(c))),
+    ("Cow_France", lambda c: draw_cow_base(c, (0.96, 0.89, 0.76), (0.86, 0.76, 0.60), horn_style="none", muscle=True)),
+    ("Cow_Spain", lambda c: draw_cow_base(c, (0.16, 0.14, 0.15), (0.09, 0.08, 0.09), horn_style="sharp", hump="shoulder")),
+    ("Cow_Brazil", lambda c: draw_cow_base(c, (0.93, 0.94, 0.95), (0.76, 0.78, 0.81), horn_style="short", ear_style="long", hump="back")),
+    ("Cow_Himalaya", lambda c: draw_cow_base(c, (0.34, 0.25, 0.20), (0.24, 0.17, 0.14), horn_style="yak", forelock=True, skirt=True)),
     ("Hybrid", lambda c: (draw_cow_base(c, (0.88, 0.88, 0.88), (0.72, 0.72, 0.72), horn_style="wide", hump="back"), c.clip_split_tint((0.85, 0.56, 0.26), (0.32, 0.52, 0.78)))),
     ("Golden", lambda c: draw_cow_base(c, (1.0, 0.82, 0.22), (0.88, 0.64, 0.10), horn_style="standard", halo=True)),
     ("HalfCow", lambda c: draw_human(c, half_cow=True)),
@@ -297,7 +337,7 @@ def ensure_dex_icon(key, paint_fn):
     asset_exists = ue.EditorAssetLibrary.does_asset_exist(asset_path)
     log(f"도감 아이콘: {key} -> {asset_path} (PNG {'있음' if png_exists else '생성'}, 에셋 {'있음' if asset_exists else '임포트'})")
 
-    if not APPLY:
+    if not APPLY or (NEW_ONLY and png_exists and asset_exists):
         return
 
     if REBUILD or not png_exists:

@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-29 12:12\n"
-"PO-Revision-Date: 2026-11-29 12:12\n"
+"POT-Creation-Date: 2026-11-29 13:08\n"
+"PO-Revision-Date: 2026-11-29 13:08\n"
 "Language-Team: \n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
@@ -20,6 +20,20 @@ msgctxt "ST_Cows,AmericanBuffalo"
 msgid "American Buffalo"
 msgstr "아메리칸 버팔로"
 
+#. Key:	BrownSwiss
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,BrownSwiss"
+msgid "Brown Swiss"
+msgstr "브라운 스위스"
+
+#. Key:	Charolais
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Charolais"
+msgid "Charolais"
+msgstr "샤롤레"
+
 #. Key:	Chianina
 #. SourceLocation:	StringTables/ST_Cows.csv
 #: StringTables/ST_Cows.csv
@@ -33,6 +47,20 @@ msgstr "키아니나"
 msgctxt "ST_Cows,Comment_AmericanBuffalo"
 msgid "A shaggy American buffalo. Everything comes in large."
 msgstr "덥수룩한 아메리칸 버팔로가 되었어요. 뭐든 라지 사이즈!"
+
+#. Key:	Comment_BrownSwiss
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_BrownSwiss"
+msgid "A Brown Swiss with a ringing cowbell. Everyone hears you coming."
+msgstr "목에 소방울을 단 브라운 스위스가 되었어요. 어디 있는지 다 들려요."
+
+#. Key:	Comment_Charolais
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Charolais"
+msgid "A cream-colored Charolais, all muscle. Baguettes make great dumbbells."
+msgstr "크림색 근육질 샤롤레가 되었어요. 바게트로 운동했나 봐요."
 
 #. Key:	Comment_Chianina
 #. SourceLocation:	StringTables/ST_Cows.csv
@@ -76,6 +104,20 @@ msgctxt "ST_Cows,Comment_Holstein_Male"
 msgid "A dairy cow... that gives no milk. Still very stylish."
 msgstr "젖 안 나오는 젖소가 되었어요. 그래도 무늬는 멋져요."
 
+#. Key:	Comment_Nelore
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Nelore"
+msgid "A white Nelore with a hump and long ears. Ready for the carnival."
+msgstr "혹과 긴 귀가 멋진 하얀 넬로레가 되었어요. 축제에 갈 준비 완료!"
+
+#. Key:	Comment_ToroBravo
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_ToroBravo"
+msgid "A black Toro Bravo with sharp horns. Did someone say churros?"
+msgstr "뿔이 날카로운 검은 투우가 되었어요. 추로스 앞에서는 순해요."
+
 #. Key:	Comment_Wagyu
 #. SourceLocation:	StringTables/ST_Cows.csv
 #: StringTables/ST_Cows.csv
@@ -90,6 +132,20 @@ msgctxt "ST_Cows,Comment_WaterBuffalo"
 msgid "A water buffalo with big curved horns. One more spicy hot pot!"
 msgstr "뒤로 휜 뿔이 멋진 물소가 되었어요. 마라탕 한 그릇 더!"
 
+#. Key:	Comment_Yak
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Comment_Yak"
+msgid "A yak with hair down to the floor. No blanket needed."
+msgstr "털이 바닥까지 닿는 야크가 되었어요. 이불이 필요 없겠네요."
+
+#. Key:	Country_Brazil
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_Brazil"
+msgid "Brazil"
+msgstr "브라질"
+
 #. Key:	Country_China
 #. SourceLocation:	StringTables/ST_Cows.csv
 #: StringTables/ST_Cows.csv
@@ -103,6 +159,20 @@ msgstr "중국"
 msgctxt "ST_Cows,Country_Dairy"
 msgid "Dairy"
 msgstr "유제품"
+
+#. Key:	Country_France
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_France"
+msgid "France"
+msgstr "프랑스"
+
+#. Key:	Country_Himalaya
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_Himalaya"
+msgid "Himalayas"
+msgstr "히말라야"
 
 #. Key:	Country_India
 #. SourceLocation:	StringTables/ST_Cows.csv
@@ -131,6 +201,20 @@ msgstr "일본"
 msgctxt "ST_Cows,Country_Korea"
 msgid "Korea"
 msgstr "한국"
+
+#. Key:	Country_Spain
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_Spain"
+msgid "Spain"
+msgstr "스페인"
+
+#. Key:	Country_Switzerland
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Country_Switzerland"
+msgid "Switzerland"
+msgstr "스위스"
 
 #. Key:	Country_UK
 #. SourceLocation:	StringTables/ST_Cows.csv
@@ -174,6 +258,20 @@ msgctxt "ST_Cows,Holstein"
 msgid "Holstein"
 msgstr "홀스타인"
 
+#. Key:	Nelore
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Nelore"
+msgid "Nelore"
+msgstr "넬로레"
+
+#. Key:	ToroBravo
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,ToroBravo"
+msgid "Toro Bravo"
+msgstr "투우"
+
 #. Key:	Wagyu
 #. SourceLocation:	StringTables/ST_Cows.csv
 #: StringTables/ST_Cows.csv
@@ -187,6 +285,27 @@ msgstr "와규"
 msgctxt "ST_Cows,WaterBuffalo"
 msgid "Water Buffalo"
 msgstr "물소"
+
+#. Key:	Yak
+#. SourceLocation:	StringTables/ST_Cows.csv
+#: StringTables/ST_Cows.csv
+msgctxt "ST_Cows,Yak"
+msgid "Yak"
+msgstr "야크"
+
+#. Key:	AcaiBowl
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,AcaiBowl"
+msgid "Açaí Bowl"
+msgstr "아사이볼"
+
+#. Key:	Baguette
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Baguette"
+msgid "Baguette"
+msgstr "바게트"
 
 #. Key:	Bibimbap
 #. SourceLocation:	StringTables/ST_Foods.csv
@@ -202,12 +321,40 @@ msgctxt "ST_Foods,BlackTea"
 msgid "Black Tea"
 msgstr "홍차"
 
+#. Key:	ButterTea
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,ButterTea"
+msgid "Butter Tea"
+msgstr "버터차"
+
 #. Key:	CaliforniaRoll
 #. SourceLocation:	StringTables/ST_Foods.csv
 #: StringTables/ST_Foods.csv
 msgctxt "ST_Foods,CaliforniaRoll"
 msgid "California Roll"
 msgstr "캘리포니아롤"
+
+#. Key:	Chocolate
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Chocolate"
+msgid "Chocolate"
+msgstr "초콜릿"
+
+#. Key:	Churros
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Churros"
+msgid "Churros"
+msgstr "추로스"
+
+#. Key:	Croissant
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Croissant"
+msgid "Croissant"
+msgstr "크루아상"
 
 #. Key:	Curry
 #. SourceLocation:	StringTables/ST_Foods.csv
@@ -223,6 +370,13 @@ msgctxt "ST_Foods,DimSum"
 msgid "Dim Sum"
 msgstr "딤섬"
 
+#. Key:	Feijoada
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Feijoada"
+msgid "Feijoada"
+msgstr "페이조아다"
+
 #. Key:	FishAndChips
 #. SourceLocation:	StringTables/ST_Foods.csv
 #: StringTables/ST_Foods.csv
@@ -230,12 +384,26 @@ msgctxt "ST_Foods,FishAndChips"
 msgid "Fish and Chips"
 msgstr "피시앤칩스"
 
+#. Key:	Fondue
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Fondue"
+msgid "Fondue"
+msgstr "퐁듀"
+
 #. Key:	FriedChicken
 #. SourceLocation:	StringTables/ST_Foods.csv
 #: StringTables/ST_Foods.csv
 msgctxt "ST_Foods,FriedChicken"
 msgid "Fried Chicken"
 msgstr "프라이드치킨"
+
+#. Key:	Gazpacho
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Gazpacho"
+msgid "Gazpacho"
+msgstr "가스파초"
 
 #. Key:	Guobaorou
 #. SourceLocation:	StringTables/ST_Foods.csv
@@ -286,6 +454,13 @@ msgctxt "ST_Foods,Lassi"
 msgid "Lassi"
 msgstr "라씨"
 
+#. Key:	Macaron
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Macaron"
+msgid "Macarons"
+msgstr "마카롱"
+
 #. Key:	Malatang
 #. SourceLocation:	StringTables/ST_Foods.csv
 #: StringTables/ST_Foods.csv
@@ -299,6 +474,13 @@ msgstr "마라탕"
 msgctxt "ST_Foods,Milk"
 msgid "Milk"
 msgstr "우유"
+
+#. Key:	Momo
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Momo"
+msgid "Momo"
+msgstr "모모"
 
 #. Key:	Naan
 #. SourceLocation:	StringTables/ST_Foods.csv
@@ -314,12 +496,26 @@ msgctxt "ST_Foods,Onigiri"
 msgid "Onigiri"
 msgstr "오니기리"
 
+#. Key:	Paella
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Paella"
+msgid "Paella"
+msgstr "파에야"
+
 #. Key:	Pancakes
 #. SourceLocation:	StringTables/ST_Foods.csv
 #: StringTables/ST_Foods.csv
 msgctxt "ST_Foods,Pancakes"
 msgid "Pancakes"
 msgstr "팬케이크"
+
+#. Key:	PaoDeQueijo
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,PaoDeQueijo"
+msgid "Pão de Queijo"
+msgstr "팡지케이주"
 
 #. Key:	Pasta
 #. SourceLocation:	StringTables/ST_Foods.csv
@@ -349,6 +545,13 @@ msgctxt "ST_Foods,Risotto"
 msgid "Risotto"
 msgstr "리소토"
 
+#. Key:	Rosti
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Rosti"
+msgid "Rösti"
+msgstr "뢰스티"
+
 #. Key:	Scone
 #. SourceLocation:	StringTables/ST_Foods.csv
 #: StringTables/ST_Foods.csv
@@ -362,6 +565,13 @@ msgstr "스콘"
 msgctxt "ST_Foods,Sushi"
 msgid "Sushi"
 msgstr "초밥"
+
+#. Key:	Tsampa
+#. SourceLocation:	StringTables/ST_Foods.csv
+#: StringTables/ST_Foods.csv
+msgctxt "ST_Foods,Tsampa"
+msgid "Tsampa"
+msgstr "짬파"
 
 #. Key:	Tteokbokki
 #. SourceLocation:	StringTables/ST_Foods.csv
@@ -446,13 +656,6 @@ msgstr "{0} ({1})"
 msgctxt "ST_UI,Dex_Count"
 msgid "Found {0} / {1}"
 msgstr "발견 {0} / {1}"
-
-#. Key:	Dex_Found
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Dex_Found"
-msgid "{0} - best purity {1}%"
-msgstr "{0} - 최고 순도 {1}%"
 
 #. Key:	Dex_Golden
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -563,7 +766,7 @@ msgstr "돋아난 소 부위: {0}"
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,Hud_DayMeal"
-msgid "Day {0} · {1}  ({2}/{3})"
+msgid "Day {0} · {1} ({2}/{3})"
 msgstr "{0}일차 {1} ({2}/{3}끼)"
 
 #. Key:	Hud_Dinner
@@ -780,7 +983,7 @@ msgstr "사람 그대로"
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,Result_Hybrid"
-msgid "x {0} hybrid"
+msgid "x {0} mix"
 msgstr "× {0} 잡종소"
 
 #. Key:	Result_NewBest
@@ -831,34 +1034,6 @@ msgstr "언어"
 msgctxt "ST_UI,Settings_Title"
 msgid "Settings"
 msgstr "설정"
-
-#. Key:	Shape_Cone
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Shape_Cone"
-msgid "Cone"
-msgstr "원뿔"
-
-#. Key:	Shape_Cube
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Shape_Cube"
-msgid "Cube"
-msgstr "상자"
-
-#. Key:	Shape_Cylinder
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Shape_Cylinder"
-msgid "Cylinder"
-msgstr "원기둥"
-
-#. Key:	Shape_Sphere
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Shape_Sphere"
-msgid "Ball"
-msgstr "공"
 
 #. Key:	Title_CowDex
 #. SourceLocation:	StringTables/ST_UI.csv
