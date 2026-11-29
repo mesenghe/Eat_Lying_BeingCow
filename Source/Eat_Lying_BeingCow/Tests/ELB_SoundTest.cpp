@@ -109,8 +109,12 @@ bool FELB_SoundAssetsAndTriggersTest::RunTest(const FString& Parameters)
 	Profile.BirthDay = 15;
 	TestTrue(TEXT("사운드 검증용 판 시작"), GameMode->StartRun(Profile));
 
-	GameMode->TryEatFood(*Table, 0);
-	GameMode->TryEatFood(*Table, 1);
+	GameMode->TryPickFood(*Table, 0);
+	GameMode->TryPickFood(*Table, 1);
+	TestEqual(TEXT("고르기만 하면 먹는 소리 없음"), AudioComp->GetPlayedCount(EELB_SoundEvent::Eat), 0);
+
+	GameMode->NotifyFoodEaten(0);
+	GameMode->NotifyFoodEaten(1);
 	TestEqual(TEXT("음식 2개 섭취 시 먹는 소리 2회"), AudioComp->GetPlayedCount(EELB_SoundEvent::Eat), 2);
 
 	GameMode->TryLieDown();

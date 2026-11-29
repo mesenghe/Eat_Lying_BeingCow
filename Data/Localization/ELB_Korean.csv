@@ -108,9 +108,11 @@ ST_UI,Hud_Breakfast,아침
 ST_UI,Hud_Lunch,점심
 ST_UI,Hud_Dinner,저녁
 ST_UI,Hud_PickFoods,음식 {1}개를 클릭해 드세요 ({0}/{1}) · {2}초
+ST_UI,Hud_Eating,식탁에서 먹는 중...
 ST_UI,Hud_LieDown,침대나 소파에 누우세요! 지금 x{0} · {1}초
 ST_UI,Hud_Lying,누워서 쉬는 중... 곧 다음 끼니
 ST_UI,Hud_Food,{0}: {1}
+ST_UI,Hud_FoodPicked,{0}: {1} (고름)
 ST_UI,Hud_FoodEaten,{0}: {1} (먹음)
 ST_UI,Hud_CowParts,돋아난 소 부위: {0}
 ST_UI,Hud_None,없음

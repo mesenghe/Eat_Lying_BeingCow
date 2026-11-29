@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-29 11:15\n"
-"PO-Revision-Date: 2026-11-29 11:15\n"
+"POT-Creation-Date: 2026-11-29 12:12\n"
+"PO-Revision-Date: 2026-11-29 12:12\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -573,6 +573,13 @@ msgctxt "ST_UI,Hud_Dinner"
 msgid "Dinner"
 msgstr "Dinner"
 
+#. Key:	Hud_Eating
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_Eating"
+msgid "Eating at the table..."
+msgstr "Eating at the table..."
+
 #. Key:	Hud_Food
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
@@ -586,6 +593,13 @@ msgstr "{0}: {1}"
 msgctxt "ST_UI,Hud_FoodEaten"
 msgid "{0}: {1} (eaten)"
 msgstr "{0}: {1} (eaten)"
+
+#. Key:	Hud_FoodPicked
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_FoodPicked"
+msgid "{0}: {1} (picked)"
+msgstr "{0}: {1} (picked)"
 
 #. Key:	Hud_LieDown
 #. SourceLocation:	StringTables/ST_UI.csv

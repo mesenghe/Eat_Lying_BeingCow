@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "ELB_CowJudge.h"
 #include "ELB_GameTypes.h"
+#include "ELB_MealOrder.h"
 #include "ELB_ProfileCalc.h"
 #include "ELB_RunSummary.h"
 #include "GameFramework/GameModeBase.h"
@@ -77,7 +78,8 @@ public:
 	// 9끼 판정이 끝나면 불린다. HUD가 결과 카드를 띄운다.
 	FSimpleMulticastDelegate OnRunFinished;
 
-	// 음식 하나를 먹었을 때(클릭·시간 초과 모두), 눕기 배율이 확정됐을 때, 실제로 가구에 누웠을 때, 새 끼니가 시작될 때 불린다. 캐릭터 동작·사운드에 쓴다.
+	// 음식을 골랐을 때(클릭·시간 초과 모두), 음식 하나를 다 먹었을 때, 눕기 배율이 확정됐을 때, 실제로 가구에 누웠을 때, 새 끼니가 시작될 때 불린다. 캐릭터 동작·사운드에 쓴다.
+	FSimpleMulticastDelegate OnFoodPicked;
 	FSimpleMulticastDelegate OnFoodEaten;
 	FSimpleMulticastDelegate OnLieDownConfirmed;
 	FSimpleMulticastDelegate OnPlayerLaidDown;
@@ -102,8 +104,17 @@ public:
 	// 끼니 단계별 제한 시간을 확인하고 진행 정보를 화면에 표시한다.
 	virtual void Tick(float DeltaSeconds) override;
 
-	// 식탁 대기 중이고 아직 2개를 다 먹지 않았으면 그 음식을 먹는다. 먹었으면 true.
-	bool TryEatFood(AELB_DiningTable& Table, int32 SlotIndex);
+	// 식탁 단계이고 아직 2개를 다 고르지 않았으면 그 음식을 고른다. 먹는 것은 캐릭터가 식탁에 도착한 뒤다. 골랐으면 true.
+	bool TryPickFood(AELB_DiningTable& Table, int32 SlotIndex);
+
+	// 고른 음식 중 다음에 먹을 음식 자리. 없으면 INDEX_NONE.
+	int32 GetNextFoodSlotToEat() const;
+
+	// 캐릭터가 그 자리 음식을 다 먹었음을 알린다. 차례가 아니면 무시한다.
+	void NotifyFoodEaten(int32 SlotIndex);
+
+	// 음식을 올려 둔 식탁.
+	const AELB_DiningTable* GetDiningTable() const { return DiningTable; }
 
 	// 식후 타이머가 흐르는 중이면 지금 경과 시간으로 배율을 확정하고 눕는다. 누웠으면 true.
 	bool TryLieDown();
@@ -128,7 +139,7 @@ private:
 	enum class EMealPhase : uint8
 	{
 		NotStarted,	// 타이틀·프로필 화면 중이라 아직 끼니가 시작되지 않음
-		Table,		// 식탁에 음식이 놓여 있고 2개를 고르는 중
+		Table,		// 식탁에 음식이 놓여 있고 2개를 골라 먹는 중
 		AfterMeal,	// 2개를 다 먹고 식후 타이머가 흐르는 중
 		Lying,		// 누워서 다음 끼니까지 빨리감기 중
 		Finished	// 9끼가 모두 끝나고 판정이 나옴
@@ -153,11 +164,20 @@ private:
 	// 이번 끼니 음식을 ELB_MealPicker로 식탁 자리 수만큼 뽑는다.
 	void PickFoodsForMeal();
 
-	// 음식 하나를 먹은 것으로 처리하고, 2개째면 식후 타이머를 시작한다.
-	void EatFood(int32 SlotIndex, bool bEatenAutomatically);
+	// 식탁 단계의 고르기 시간과, 고른 음식을 먹기까지 기다린 시간을 센다.
+	void TickTable(float DeltaSeconds);
 
-	// 식탁 제한 시간이 끝났을 때 남은 개수만큼 무작위로 먹는다.
-	void EatRemainingFoodsAtRandom();
+	// 음식 자리를 고른 것으로 처리하고 알린다.
+	bool PickFood(int32 SlotIndex, bool bPickedAutomatically);
+
+	// 고르기 제한 시간이 끝났을 때 남은 개수만큼 무작위로 고른다.
+	void PickRemainingFoodsAtRandom();
+
+	// 식탁에 남아 있고 아직 고르지 않은 음식 자리 번호 목록.
+	TArray<int32> GetPickableSlots() const;
+
+	// 고른 음식을 모두 먹었으면 식후 단계로 넘어가 식후 타이머를 시작한다.
+	void StartAfterMealIfFinished();
 
 	// 확정된 배율로 먹은 음식 점수를 쌓고 누움 단계 또는 다음 끼니로 넘어간다. bImmediate는 "즉시" 구간에 누웠는지다(황금소 조건).
 	void FinishMeal(float Multiplier, bool bHeldOut, bool bImmediate);
@@ -245,6 +265,10 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "0.1"))
 	float TableTimeLimit = 8.0f;
 
+	// 고른 음식을 먹기까지(식탁 도착 포함) 기다리는 최대 시간(초). 넘으면 길이 막힌 것으로 보고 도착하지 않아도 먹는다.
+	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "1.0"))
+	float MaxWaitForEating = 5.0f;
+
 	// 2개를 먹은 뒤 눕지 않고 버틸 수 있는 최대 시간(초). 넘기면 버팀으로 처리한다.
 	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "0.1"))
 	float AfterMealTimeLimit = 10.0f;
@@ -316,6 +340,10 @@ private:
 	bool bPlayerLaidDown = false;
 	bool bCowPartUpdatedThisLying = false;
 	float LyingWaitSeconds = 0.0f;
+
+	// 이번 끼니에 고른 음식과 먹은 상태, 마지막으로 고르거나 먹은 뒤 기다린 시간(초).
+	FELB_MealOrder MealOrder;
+	float EatWaitSeconds = 0.0f;
 
 	// 이번 끼니에 식탁 자리마다 놓인 음식의 행 이름. 인덱스가 음식 자리 번호다.
 	TArray<FName> ServedFoodRowNames;

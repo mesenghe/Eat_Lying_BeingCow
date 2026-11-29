@@ -132,8 +132,10 @@ bool FELB_RoomPropsLightingTest::RunTest(const FString& Parameters)
 
 	auto AdvanceOneMeal = [&]()
 	{
-		GameMode->TryEatFood(*Table, 0);
-		GameMode->TryEatFood(*Table, 1);
+		GameMode->TryPickFood(*Table, 0);
+		GameMode->TryPickFood(*Table, 1);
+		GameMode->NotifyFoodEaten(0);
+		GameMode->NotifyFoodEaten(1);
 		GameMode->TryLieDown();
 		GameMode->NotifyPlayerLaidDown();
 		GameMode->Tick(3.5f);

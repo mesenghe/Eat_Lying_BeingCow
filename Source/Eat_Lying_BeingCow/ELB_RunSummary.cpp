@@ -1,6 +1,7 @@
 #include "ELB_RunSummary.h"
 
 #include "ELB_DiningTable.h"
+#include "ELB_MealOrder.h"
 #include "Engine/DataTable.h"
 
 namespace
@@ -130,7 +131,7 @@ namespace ELB_RunSummary
 		State.MealIndex = Input.MealIndex;
 		State.MealCount = Input.MealCount;
 		State.MealsPerDay = Input.MealsPerDay;
-		State.EatenCount = Input.EatenCount;
+		State.PickedCount = Input.MealOrder != nullptr ? Input.MealOrder->GetPickedCount() : 0;
 		State.FoodsPerMeal = Input.FoodsPerMeal;
 		State.CowPartStage = Input.CowPartStage;
 		State.CurrentMultiplier = Input.CurrentMultiplier;
@@ -150,6 +151,7 @@ namespace ELB_RunSummary
 				Food.Name = GetFoodDisplayText(Input.FoodTable, (*Input.ServedFoodRowNames)[SlotIndex]);
 				Food.SlotNumber = SlotIndex + 1;
 				Food.bEaten = !Input.DiningTable->IsFoodServed(SlotIndex);
+				Food.bPicked = !Food.bEaten && Input.MealOrder != nullptr && Input.MealOrder->IsPicked(SlotIndex);
 			}
 		}
 

@@ -72,7 +72,7 @@ private:
 	// 부위에 메시와 색을 입힌다.
 	void ApplyPartLook(UStaticMeshComponent* Part, UStaticMesh* PartMesh, const FLinearColor& Color);
 
-	void HandleFoodEaten();
+	void HandleFoodPicked();
 	void HandleLieDownConfirmed();
 	void HandleMealStarted();
 
@@ -90,6 +90,12 @@ private:
 
 	// 누워 있는 동안 배가 천천히 오르내리게 몸통 두께를 바꾼다.
 	void UpdateBreathing();
+
+	// 식탁의 도착 지점까지 왔는지.
+	bool IsAtTable() const;
+
+	// 고른 음식이 있고 식탁에 도착했으면 한 개씩 먹고, 다 먹으면 게임 모드에 알린다.
+	void UpdateEating(float DeltaSeconds);
 
 	// 걷기·먹기에 따라 팔다리 각도를 정한다.
 	void UpdateLimbs(float DeltaSeconds);
@@ -164,7 +170,7 @@ private:
 
 	// 음식을 먹을 때 팔을 입으로 가져가는 동작 시간(초).
 	UPROPERTY(EditDefaultsOnly, Category = "Motion", meta = (ClampMin = "0.1"))
-	float EatDuration = 1.2f;
+	float EatDuration = 0.8f;
 
 	// 누워서 한 번 숨 쉬는 시간(초).
 	UPROPERTY(EditDefaultsOnly, Category = "Motion", meta = (ClampMin = "0.2"))
@@ -174,9 +180,9 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Motion", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float BreathAmount = 0.25f;
 
-	// 먹을 때 식탁이 이 거리 안에 있으면 식탁 쪽으로 돌아선다(cm).
-	UPROPERTY(EditDefaultsOnly, Category = "Motion", meta = (ClampMin = "0.0"))
-	float FaceTableDistance = 300.0f;
+	// 식탁의 도착 지점에 이만큼 가까워지면 멈춰서 먹는다(cm).
+	UPROPERTY(EditDefaultsOnly, Category = "Motion", meta = (ClampMin = "10.0"))
+	float EatArriveDistance = 60.0f;
 
 	// 눕기 가구의 도착 지점에 이만큼 가까워지면 눕는다(cm).
 	UPROPERTY(EditDefaultsOnly, Category = "Motion", meta = (ClampMin = "10.0"))
@@ -189,8 +195,8 @@ private:
 	float WalkPhase = 0.0f;
 	float EatTimeLeft = 0.0f;
 
-	// 먹었지만 아직 보여 주지 못한 먹기 동작 수. 걷는 중에 먹으면 멈춘 뒤에 차례로 보여 준다.
-	int32 PendingEatCount = 0;
+	// 지금 먹고 있는 음식 자리. 먹는 중이 아니면 INDEX_NONE.
+	int32 EatingSlotIndex = INDEX_NONE;
 
 	// 가구로 가는 중 멈춰 있는 시간. 길이 막혀 도착하지 못해도 잠시 뒤 그 자리에서 눕게 한다.
 	float StuckSeconds = 0.0f;

@@ -125,7 +125,7 @@ void AELB_PlayerCharacter::BeginPlay()
 
 	if (AELB_GameMode* GameMode = GetWorld()->GetAuthGameMode<AELB_GameMode>())
 	{
-		GameMode->OnFoodEaten.AddUObject(this, &AELB_PlayerCharacter::HandleFoodEaten);
+		GameMode->OnFoodPicked.AddUObject(this, &AELB_PlayerCharacter::HandleFoodPicked);
 		GameMode->OnLieDownConfirmed.AddUObject(this, &AELB_PlayerCharacter::HandleLieDownConfirmed);
 		GameMode->OnMealStarted.AddUObject(this, &AELB_PlayerCharacter::HandleMealStarted);
 	}
@@ -135,7 +135,7 @@ void AELB_PlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	if (AELB_GameMode* GameMode = GetWorld() != nullptr ? GetWorld()->GetAuthGameMode<AELB_GameMode>() : nullptr)
 	{
-		GameMode->OnFoodEaten.RemoveAll(this);
+		GameMode->OnFoodPicked.RemoveAll(this);
 		GameMode->OnLieDownConfirmed.RemoveAll(this);
 		GameMode->OnMealStarted.RemoveAll(this);
 	}
@@ -147,10 +147,59 @@ void AELB_PlayerCharacter::SetLieTarget(AELB_RoomObject* Target)
 	LieTarget = Target;
 }
 
-// 음식을 클릭하면 먹기는 바로 처리되지만, 동작은 식탁 앞에 도착해 멈춘 뒤에 보여 준다.
-void AELB_PlayerCharacter::HandleFoodEaten()
+// 음식을 고르면 식탁으로 걸어간다. 이미 식탁 앞이면 그 자리에서 먹으므로 움직이지 않는다.
+void AELB_PlayerCharacter::HandleFoodPicked()
 {
-	++PendingEatCount;
+	const AELB_GameMode* GameMode = GetWorld()->GetAuthGameMode<AELB_GameMode>();
+	if (GameMode != nullptr && GameMode->GetDiningTable() != nullptr && !IsAtTable())
+	{
+		UAIBlueprintHelperLibrary::SimpleMoveToLocation(GetController(), GameMode->GetDiningTable()->GetArrivalLocation());
+	}
+}
+
+bool AELB_PlayerCharacter::IsAtTable() const
+{
+	const AELB_GameMode* GameMode = GetWorld()->GetAuthGameMode<AELB_GameMode>();
+	const AELB_DiningTable* Table = GameMode != nullptr ? GameMode->GetDiningTable() : nullptr;
+	return Table != nullptr && FVector::Dist2D(GetActorLocation(), Table->GetArrivalLocation()) <= EatArriveDistance;
+}
+
+void AELB_PlayerCharacter::UpdateEating(float DeltaSeconds)
+{
+	AELB_GameMode* GameMode = GetWorld()->GetAuthGameMode<AELB_GameMode>();
+	if (GameMode == nullptr)
+	{
+		return;
+	}
+
+	if (EatingSlotIndex != INDEX_NONE)
+	{
+		EatTimeLeft = FMath::Max(0.0f, EatTimeLeft - DeltaSeconds);
+		if (EatTimeLeft <= 0.0f)
+		{
+			const int32 EatenSlotIndex = EatingSlotIndex;
+			EatingSlotIndex = INDEX_NONE;
+			GameMode->NotifyFoodEaten(EatenSlotIndex);
+		}
+		return;
+	}
+
+	const int32 NextSlotIndex = GameMode->GetNextFoodSlotToEat();
+	if (NextSlotIndex == INDEX_NONE || !IsAtTable())
+	{
+		return;
+	}
+
+	// 도착 판정은 걷는 중에 일어나므로 남은 이동을 멈추고 식탁을 본다.
+	if (AController* MyController = GetController())
+	{
+		MyController->StopMovement();
+	}
+	GetCharacterMovement()->StopMovementImmediately();
+	const FVector ToTable = GameMode->GetDiningTable()->GetActorLocation() - GetActorLocation();
+	SetActorRotation(FRotator(0.0f, ToTable.Rotation().Yaw, 0.0f));
+	EatingSlotIndex = NextSlotIndex;
+	EatTimeLeft = EatDuration;
 }
 
 void AELB_PlayerCharacter::HandleLieDownConfirmed()
@@ -163,6 +212,8 @@ void AELB_PlayerCharacter::HandleMealStarted()
 {
 	StandUp();
 	LieTarget = nullptr;
+	EatingSlotIndex = INDEX_NONE;
+	EatTimeLeft = 0.0f;
 }
 
 // 클릭으로 정해진 가구가 없으면(시간 초과 뒤 자동 진행 등) 가장 가까운 눕기 가구로 간다.
@@ -199,7 +250,7 @@ void AELB_PlayerCharacter::LieDown()
 {
 	Pose = EPose::Lying;
 	EatTimeLeft = 0.0f;
-	PendingEatCount = 0;
+	EatingSlotIndex = INDEX_NONE;
 	LyingSeconds = 0.0f;
 
 	// 도착 판정은 걷는 중에 일어나므로 캡슐이 누운 몸을 끌고 가지 않게 남은 이동을 멈춘다.
@@ -270,7 +321,7 @@ void AELB_PlayerCharacter::PrepareForEnding(const FVector& FloorLocation, float 
 	}
 	GetCharacterMovement()->StopMovementImmediately();
 	EatTimeLeft = 0.0f;
-	PendingEatCount = 0;
+	EatingSlotIndex = INDEX_NONE;
 	StandUp();
 	HipLeft->SetRelativeRotation(FRotator::ZeroRotator);
 	HipRight->SetRelativeRotation(FRotator::ZeroRotator);
@@ -333,6 +384,7 @@ void AELB_PlayerCharacter::Tick(float DeltaSeconds)
 		break;
 
 	case EPose::Standing:
+		UpdateEating(DeltaSeconds);
 		break;
 	}
 
@@ -343,25 +395,6 @@ void AELB_PlayerCharacter::Tick(float DeltaSeconds)
 void AELB_PlayerCharacter::UpdateLimbs(float DeltaSeconds)
 {
 	const float Speed = GetVelocity().Size2D();
-	EatTimeLeft = FMath::Max(0.0f, EatTimeLeft - DeltaSeconds);
-
-	// 멈춰 서 있고 이전 동작이 끝났으면 쌓인 먹기 동작을 하나 시작한다.
-	if (PendingEatCount > 0 && EatTimeLeft <= 0.0f && Speed < 10.0f && Pose == EPose::Standing)
-	{
-		--PendingEatCount;
-		EatTimeLeft = EatDuration;
-
-		// 식탁 가까이에 있으면 식탁 쪽으로 돌아서 먹는다.
-		for (TActorIterator<AELB_DiningTable> It(GetWorld()); It; ++It)
-		{
-			const FVector ToTable = It->GetActorLocation() - GetActorLocation();
-			if (ToTable.Size2D() <= FaceTableDistance)
-			{
-				SetActorRotation(FRotator(0.0f, ToTable.Rotation().Yaw, 0.0f));
-			}
-			break;
-		}
-	}
 
 	float Swing = 0.0f;
 	if (Pose != EPose::Lying)
@@ -375,7 +408,7 @@ void AELB_PlayerCharacter::UpdateLimbs(float DeltaSeconds)
 	ShoulderLeft->SetRelativeRotation(FRotator(-Swing, 0.0f, 0.0f));
 
 	float RightArmPitch = Swing;
-	if (EatTimeLeft > 0.0f)
+	if (EatingSlotIndex != INDEX_NONE)
 	{
 		// 팔을 앞으로 들어 올려(양수 피치가 앞쪽) 입 근처에서 오물오물 흔든다.
 		const float EatProgress = 1.0f - EatTimeLeft / EatDuration;

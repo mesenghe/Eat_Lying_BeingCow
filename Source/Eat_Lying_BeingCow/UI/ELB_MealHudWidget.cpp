@@ -101,7 +101,10 @@ void UELB_MealHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
 	switch (State.Phase)
 	{
 	case EPhase::Table:
-		StatusText->SetText(FText::Format(UIText(TEXT("Hud_PickFoods")), FText::AsNumber(State.EatenCount), FText::AsNumber(State.FoodsPerMeal), SecondsLeft));
+		StatusText->SetText(FText::Format(UIText(TEXT("Hud_PickFoods")), FText::AsNumber(State.PickedCount), FText::AsNumber(State.FoodsPerMeal), SecondsLeft));
+		break;
+	case EPhase::Eating:
+		StatusText->SetText(UIText(TEXT("Hud_Eating")));
 		break;
 	case EPhase::AfterMeal:
 		StatusText->SetText(FText::Format(UIText(TEXT("Hud_LieDown")), FormatMultiplier(State.CurrentMultiplier), SecondsLeft));
@@ -130,8 +133,11 @@ void UELB_MealHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
 		if (bHasFood)
 		{
 			const FELB_MealHudState::FFood& Food = State.Foods[Index];
-			FoodTexts[Index]->SetText(FText::Format(UIText(Food.bEaten ? TEXT("Hud_FoodEaten") : TEXT("Hud_Food")), FText::AsNumber(Food.SlotNumber), Food.Name));
-			FoodTexts[Index]->SetColorAndOpacity(FSlateColor(Food.bEaten ? ELB_UITheme::GetOverlayMutedColor() : ELB_UITheme::GetOverlayTextColor()));
+			const TCHAR* FoodKey = Food.bEaten ? TEXT("Hud_FoodEaten") : Food.bPicked ? TEXT("Hud_FoodPicked") : TEXT("Hud_Food");
+			const FLinearColor FoodColor = Food.bEaten ? ELB_UITheme::GetOverlayMutedColor()
+				: Food.bPicked ? ELB_UITheme::GetOverlayAccentColor() : ELB_UITheme::GetOverlayTextColor();
+			FoodTexts[Index]->SetText(FText::Format(UIText(FoodKey), FText::AsNumber(Food.SlotNumber), Food.Name));
+			FoodTexts[Index]->SetColorAndOpacity(FSlateColor(FoodColor));
 		}
 	}
 

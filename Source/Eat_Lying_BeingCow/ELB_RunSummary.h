@@ -8,6 +8,7 @@
 
 class AELB_DiningTable;
 class UDataTable;
+struct FELB_MealOrder;
 
 // 플레이 HUD가 읽는 지금 끼니 상태. 계열·점수·소력처럼 결과를 드러내는 값은 넣지 않는다(GDD 6번 진행 피드백 규칙).
 struct FELB_MealHudState
@@ -16,6 +17,7 @@ struct FELB_MealHudState
 	{
 		NotStarted,
 		Table,
+		Eating,
 		AfterMeal,
 		Lying,
 		Finished
@@ -28,6 +30,8 @@ struct FELB_MealHudState
 		// 식탁 자리 순서 번호(1~4).
 		int32 SlotNumber = 1;
 
+		// 골랐지만 아직 먹지 않았는지, 이미 먹었는지.
+		bool bPicked = false;
 		bool bEaten = false;
 	};
 
@@ -35,7 +39,7 @@ struct FELB_MealHudState
 	int32 MealIndex = 0;
 	int32 MealCount = 9;
 	int32 MealsPerDay = 3;
-	int32 EatenCount = 0;
+	int32 PickedCount = 0;
 	int32 FoodsPerMeal = 2;
 
 	// 지금 단계의 남은 시간(초)과 남은 시간 비율(1 → 0).
@@ -82,7 +86,6 @@ struct FELB_MealHudInput
 	int32 MealIndex = 0;
 	int32 MealCount = 9;
 	int32 MealsPerDay = 3;
-	int32 EatenCount = 0;
 	int32 FoodsPerMeal = 2;
 	int32 CowPartStage = 0;
 	float PhaseElapsedSeconds = 0.0f;
@@ -90,6 +93,7 @@ struct FELB_MealHudInput
 	float CurrentMultiplier = 1.0f;
 	const UDataTable* FoodTable = nullptr;
 	const AELB_DiningTable* DiningTable = nullptr;
+	const FELB_MealOrder* MealOrder = nullptr;
 	const TArray<FName>* ServedFoodRowNames = nullptr;
 };
 

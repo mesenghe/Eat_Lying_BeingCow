@@ -41,9 +41,11 @@ Hud_Breakfast,Breakfast
 Hud_Lunch,Lunch
 Hud_Dinner,Dinner
 Hud_PickFoods,Click {1} dishes to eat ({0}/{1}) · {2}s
+Hud_Eating,Eating at the table...
 Hud_LieDown,Lie down on the bed or sofa! Now x{0} · {1}s
 Hud_Lying,Resting... the next meal is coming
 Hud_Food,{0}: {1}
+Hud_FoodPicked,{0}: {1} (picked)
 Hud_FoodEaten,{0}: {1} (eaten)
 Hud_CowParts,Cow parts: {0}
 Hud_None,none

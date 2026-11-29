@@ -32,7 +32,7 @@ namespace
 			const int32 FoodSlotIndex = DiningTable->FindFoodSlotIndex(HitResult.GetComponent());
 			if (FoodSlotIndex != INDEX_NONE)
 			{
-				GameMode->TryEatFood(*DiningTable, FoodSlotIndex);
+				GameMode->TryPickFood(*DiningTable, FoodSlotIndex);
 			}
 			return;
 		}
@@ -117,8 +117,22 @@ void AELB_PlayerController::HandleClick()
 		return;
 	}
 
-	// 먹기와 눕기는 클릭한 순간에 확정되므로, 이동 가능 여부와 상관없이 먼저 알린다.
+	// 고른 음식을 다 먹기 전에는 식탁만 클릭할 수 있다. 침대·소파로 새면 식탁에 들르지 못한다.
+	const AELB_GameMode* GameMode = GetWorld()->GetAuthGameMode<AELB_GameMode>();
+	if (GameMode != nullptr && GameMode->GetNextFoodSlotToEat() != INDEX_NONE && !RoomObject->IsA<AELB_DiningTable>())
+	{
+		UE_LOG(LogTemp, Log, TEXT("%s: 고른 음식을 먹기 전이라 %s 클릭을 무시합니다."), *GetName(), *RoomObject->GetName());
+		return;
+	}
+
+	// 고르기와 눕기는 클릭한 순간에 정해지므로, 이동 가능 여부와 상관없이 먼저 알린다.
 	ReportClickToGameMode(GetWorld(), *RoomObject, HitResult);
+
+	// 먹을 음식이 있으면 식탁까지 걷기와 멈춤은 캐릭터가 맡는다.
+	if (GameMode != nullptr && GameMode->GetNextFoodSlotToEat() != INDEX_NONE)
+	{
+		return;
+	}
 
 	// 길찾기 데이터가 없으면 이동 명령이 조용히 무시되므로 원인을 로그로 남긴다.
 	const UNavigationSystemV1* NavigationSystem = UNavigationSystemV1::GetCurrent(GetWorld());

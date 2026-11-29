@@ -183,14 +183,14 @@ void AELB_GameMode::HandleAutoPlayCommand(const TArray<FString>& Args)
 	}
 }
 
-// 한 프레임에 한 가지 행동만 한다. 클릭과 같은 TryEatFood·TryLieDown 경로를 쓴다.
+// 한 프레임에 한 가지 행동만 한다. 클릭과 같은 TryPickFood·TryLieDown 경로를 쓴다.
 void AELB_GameMode::TickAutoPlay()
 {
 	if (Phase == EMealPhase::Table && DiningTable != nullptr)
 	{
-		const TArray<int32> Served = DiningTable->GetServedFoodSlotIndices();
-		int32 Choice = Served.IsEmpty() ? INDEX_NONE : Served[0];
-		for (const int32 SlotIndex : Served)
+		const TArray<int32> Pickable = GetPickableSlots();
+		int32 Choice = Pickable.IsEmpty() ? INDEX_NONE : Pickable[0];
+		for (const int32 SlotIndex : Pickable)
 		{
 			const FELB_FoodRow* Food = FindFood(ServedFoodRowNames[SlotIndex]);
 			if (AutoPlayCategory.IsSet() && Food != nullptr && Food->Tags.Contains(AutoPlayCategory.GetValue()))
@@ -201,7 +201,7 @@ void AELB_GameMode::TickAutoPlay()
 		}
 		if (Choice != INDEX_NONE)
 		{
-			TryEatFood(*DiningTable, Choice);
+			TryPickFood(*DiningTable, Choice);
 		}
 	}
 	else if (Phase == EMealPhase::AfterMeal)
@@ -366,10 +366,7 @@ void AELB_GameMode::Tick(float DeltaSeconds)
 		break;
 
 	case EMealPhase::Table:
-		if (PhaseElapsedSeconds >= TableTimeLimit)
-		{
-			EatRemainingFoodsAtRandom();
-		}
+		TickTable(DeltaSeconds);
 		break;
 
 	case EMealPhase::AfterMeal:
@@ -407,16 +404,39 @@ void AELB_GameMode::Tick(float DeltaSeconds)
 
 }
 
+// 고르기 시간은 다 고를 때까지만 센다. 걷고 먹는 시간은 제한 시간에 넣지 않는다.
+void AELB_GameMode::TickTable(float DeltaSeconds)
+{
+	EatWaitSeconds = MealOrder.HasPending() ? EatWaitSeconds + DeltaSeconds : 0.0f;
+	if (EatWaitSeconds >= MaxWaitForEating)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: [%s] 캐릭터가 %.1f초 안에 식탁에서 먹지 못해 고른 음식을 바로 먹은 것으로 처리합니다."), *GetName(), *GetMealLabel(), MaxWaitForEating);
+		while (MealOrder.HasPending() && Phase == EMealPhase::Table)
+		{
+			NotifyFoodEaten(MealOrder.GetNextSlot());
+		}
+	}
+
+	// 이번 프레임에 새로 고른 음식은 다음 프레임부터 기다린 시간을 센다.
+	if (Phase == EMealPhase::Table && !MealOrder.IsFullyPicked() && PhaseElapsedSeconds >= TableTimeLimit)
+	{
+		PickRemainingFoodsAtRandom();
+	}
+}
+
 // 다른 식탁이나 이미 먹은 자리, 식탁 단계가 아닐 때의 클릭은 무시한다.
-bool AELB_GameMode::TryEatFood(AELB_DiningTable& Table, int32 SlotIndex)
+bool AELB_GameMode::TryPickFood(AELB_DiningTable& Table, int32 SlotIndex)
 {
 	if (Phase != EMealPhase::Table || &Table != DiningTable || !Table.IsFoodServed(SlotIndex))
 	{
 		return false;
 	}
+	return PickFood(SlotIndex, false);
+}
 
-	EatFood(SlotIndex, false);
-	return true;
+int32 AELB_GameMode::GetNextFoodSlotToEat() const
+{
+	return Phase == EMealPhase::Table ? MealOrder.GetNextSlot() : INDEX_NONE;
 }
 
 // 걷는 시간이 불리하지 않도록 클릭한 순간의 경과 시간으로 배율을 확정한다.
@@ -438,6 +458,8 @@ void AELB_GameMode::StartMeal(int32 NewMealIndex)
 	MealIndex = NewMealIndex;
 	PhaseElapsedSeconds = 0.0f;
 	EatenFoodRowNames.Reset();
+	MealOrder.Reset(FoodsPerMeal);
+	EatWaitSeconds = 0.0f;
 
 	if (MealIndex >= DayCount * MealsPerDay)
 	{
@@ -494,46 +516,67 @@ void AELB_GameMode::PickFoodsForMeal()
 	}
 }
 
-// 두 번째 음식을 먹은 순간부터 식후 타이머를 센다.
-void AELB_GameMode::EatFood(int32 SlotIndex, bool bEatenAutomatically)
+bool AELB_GameMode::PickFood(int32 SlotIndex, bool bPickedAutomatically)
 {
-	if (!ServedFoodRowNames.IsValidIndex(SlotIndex))
+	if (!ServedFoodRowNames.IsValidIndex(SlotIndex) || !MealOrder.TryPick(SlotIndex))
+	{
+		return false;
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("%s: [%s] %s을(를) 골랐습니다%s (%d/%d)"),
+		*GetName(), *GetMealLabel(), *GetFoodDisplayName(ServedFoodRowNames[SlotIndex]), bPickedAutomatically ? TEXT(" (시간 초과로 자동)") : TEXT(""),
+		MealOrder.GetPickedCount(), FoodsPerMeal);
+	OnFoodPicked.Broadcast();
+	return true;
+}
+
+void AELB_GameMode::NotifyFoodEaten(int32 SlotIndex)
+{
+	if (Phase != EMealPhase::Table || !MealOrder.MarkEaten(SlotIndex))
 	{
 		return;
 	}
 
+	EatWaitSeconds = 0.0f;
 	const FName FoodRowName = ServedFoodRowNames[SlotIndex];
 	EatenFoodRowNames.Add(FoodRowName);
-	OnFoodEaten.Broadcast();
 	DiningTable->RemoveFood(SlotIndex);
+	OnFoodEaten.Broadcast();
 
-	UE_LOG(LogTemp, Log, TEXT("%s: [%s] %s을(를) 먹었습니다%s (%d/%d)"),
-		*GetName(), *GetMealLabel(), *GetFoodDisplayName(FoodRowName), bEatenAutomatically ? TEXT(" (시간 초과로 자동)") : TEXT(""),
-		EatenFoodRowNames.Num(), FoodsPerMeal);
+	UE_LOG(LogTemp, Log, TEXT("%s: [%s] %s을(를) 먹었습니다 (%d/%d)"),
+		*GetName(), *GetMealLabel(), *GetFoodDisplayName(FoodRowName), EatenFoodRowNames.Num(), FoodsPerMeal);
+	StartAfterMealIfFinished();
+}
 
-	if (EatenFoodRowNames.Num() >= FoodsPerMeal)
+// 두 번째 음식을 다 먹은 순간부터 식후 타이머를 센다.
+void AELB_GameMode::StartAfterMealIfFinished()
+{
+	if (MealOrder.IsFinished())
 	{
 		Phase = EMealPhase::AfterMeal;
 		PhaseElapsedSeconds = 0.0f;
 	}
 }
 
-// 남은 음식 중에서 무작위로 골라 2개를 채운다.
-void AELB_GameMode::EatRemainingFoodsAtRandom()
+TArray<int32> AELB_GameMode::GetPickableSlots() const
 {
-	while (Phase == EMealPhase::Table)
-	{
-		const TArray<int32> ServedIndices = DiningTable->GetServedFoodSlotIndices();
-		if (ServedIndices.IsEmpty())
-		{
-			// 음식 자리가 모자라 2개를 채울 수 없으면 먹은 만큼으로 식후 단계에 들어간다.
-			UE_LOG(LogTemp, Warning, TEXT("%s: [%s] 남은 음식이 없어 %d개만 먹고 넘어갑니다."), *GetName(), *GetMealLabel(), EatenFoodRowNames.Num());
-			Phase = EMealPhase::AfterMeal;
-			PhaseElapsedSeconds = 0.0f;
-			return;
-		}
+	TArray<int32> Slots = DiningTable->GetServedFoodSlotIndices();
+	Slots.RemoveAll([this](int32 SlotIndex) { return MealOrder.IsPicked(SlotIndex); });
+	return Slots;
+}
 
-		EatFood(ServedIndices[FMath::RandRange(0, ServedIndices.Num() - 1)], true);
+void AELB_GameMode::PickRemainingFoodsAtRandom()
+{
+	while (!MealOrder.IsFullyPicked())
+	{
+		const TArray<int32> Slots = GetPickableSlots();
+		if (Slots.IsEmpty() || !PickFood(Slots[FMath::RandRange(0, Slots.Num() - 1)], true))
+		{
+			// 음식 자리가 모자라 2개를 채울 수 없으면 고른 만큼만 먹는다.
+			UE_LOG(LogTemp, Warning, TEXT("%s: [%s] 남은 음식이 없어 %d개만 먹고 넘어갑니다."), *GetName(), *GetMealLabel(), MealOrder.GetPickedCount());
+			MealOrder.StopPicking();
+			StartAfterMealIfFinished();
+		}
 	}
 }
 
@@ -724,7 +767,7 @@ FELB_MealHudState AELB_GameMode::GetMealHudState() const
 	Input.MealIndex = MealIndex;
 	Input.MealCount = DayCount * MealsPerDay;
 	Input.MealsPerDay = MealsPerDay;
-	Input.EatenCount = EatenFoodRowNames.Num();
+	Input.MealOrder = &MealOrder;
 	Input.FoodsPerMeal = FoodsPerMeal;
 	Input.CowPartStage = CowPartStage;
 	Input.PhaseElapsedSeconds = PhaseElapsedSeconds;
@@ -738,7 +781,7 @@ FELB_MealHudState AELB_GameMode::GetMealHudState() const
 		Input.Phase = EPhase::NotStarted;
 		break;
 	case EMealPhase::Table:
-		Input.Phase = EPhase::Table;
+		Input.Phase = MealOrder.IsFullyPicked() ? EPhase::Eating : EPhase::Table;
 		Input.PhaseLimitSeconds = TableTimeLimit;
 		break;
 	case EMealPhase::AfterMeal:

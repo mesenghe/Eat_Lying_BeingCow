@@ -266,8 +266,10 @@ bool FELB_CowPartGrowAfterLyingTest::RunTest(const FString& Parameters)
 	RunInTempWorld([&](AELB_GameMode& GameMode, AELB_DiningTable& Table)
 	{
 		TestTrue(TEXT("판 시작 성공"), GameMode.StartRun(Profile));
-		TestTrue(TEXT("1번 음식 먹기"), GameMode.TryEatFood(Table, 0));
-		TestTrue(TEXT("2번 음식 먹기"), GameMode.TryEatFood(Table, 1));
+		TestTrue(TEXT("1번 음식 고르기"), GameMode.TryPickFood(Table, 0));
+		TestTrue(TEXT("2번 음식 고르기"), GameMode.TryPickFood(Table, 1));
+		GameMode.NotifyFoodEaten(0);
+		GameMode.NotifyFoodEaten(1);
 		TestTrue(TEXT("즉시 눕기 확정(배율 x2.0, 소력 40 이상)"), GameMode.TryLieDown());
 
 		TestEqual(TEXT("가구 클릭 직후에는 부위 단계 0"), GameMode.GetCowPartStage(), 0);
@@ -292,15 +294,19 @@ bool FELB_CowPartGrowAfterLyingTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("버팀 검증 판 시작"), GameMode.StartRun(Profile));
 		for (int32 Meal = 0; Meal < 7; ++Meal)
 		{
-			TestTrue(TEXT("버팀 끼니 1번 음식 먹기"), GameMode.TryEatFood(Table, 0));
-			TestTrue(TEXT("버팀 끼니 2번 음식 먹기"), GameMode.TryEatFood(Table, 1));
+			TestTrue(TEXT("버팀 끼니 1번 음식 고르기"), GameMode.TryPickFood(Table, 0));
+			TestTrue(TEXT("버팀 끼니 2번 음식 고르기"), GameMode.TryPickFood(Table, 1));
+			GameMode.NotifyFoodEaten(0);
+			GameMode.NotifyFoodEaten(1);
 			GameMode.Tick(10.5f);
 		}
 
 		TestEqual(TEXT("7끼 연속 버팀(소력 40 초과) 후에도 눕기 전에는 0단계 유지"), GameMode.GetCowPartStage(), 0);
 
-		TestTrue(TEXT("8끼 1번 음식 먹기"), GameMode.TryEatFood(Table, 0));
-		TestTrue(TEXT("8끼 2번 음식 먹기"), GameMode.TryEatFood(Table, 1));
+		TestTrue(TEXT("8끼 1번 음식 고르기"), GameMode.TryPickFood(Table, 0));
+		TestTrue(TEXT("8끼 2번 음식 고르기"), GameMode.TryPickFood(Table, 1));
+		GameMode.NotifyFoodEaten(0);
+		GameMode.NotifyFoodEaten(1);
 		TestTrue(TEXT("8끼 눕기 확정"), GameMode.TryLieDown());
 
 		GameMode.Tick(0.5f);
