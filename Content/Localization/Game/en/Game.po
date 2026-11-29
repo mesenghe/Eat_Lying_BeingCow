@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-29 16:14\n"
-"PO-Revision-Date: 2026-11-29 16:14\n"
+"POT-Creation-Date: 2026-11-29 16:46\n"
+"PO-Revision-Date: 2026-11-29 16:46\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -899,8 +899,8 @@ msgstr "Baseball snacks and fluffy stacks. Go big."
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,Hint_Golden"
-msgid "Born in a certain animal year, one favorite country, and never a moment of delay."
-msgstr "Born in a certain animal year, one favorite country, and never a moment of delay."
+msgid "The right birth year, one favorite country, and no dawdling."
+msgstr "The right birth year, one favorite country, and no dawdling."
 
 #. Key:	Hint_HalfCow
 #. SourceLocation:	StringTables/ST_UI.csv

@@ -25,7 +25,7 @@ void UELB_FoodDexWidget::BuildContent(UVerticalBox& Content)
 	AddText(Content, UIText(TEXT("FoodDex_Title")), ELB_UITheme::ScreenTitleSize, true);
 
 	UUniformGridPanel* Grid = WidgetTree->ConstructWidget<UUniformGridPanel>(UUniformGridPanel::StaticClass());
-	Grid->SetSlotPadding(FMargin(5.0f, 5.0f));
+	Grid->SetSlotPadding(FMargin(3.0f, 5.0f));
 	if (UVerticalBoxSlot* GridSlot = Cast<UVerticalBoxSlot>(Content.AddChild(Grid)))
 	{
 		GridSlot->SetPadding(FMargin(0.0f, 6.0f));
@@ -44,11 +44,12 @@ void UELB_FoodDexWidget::BuildContent(UVerticalBox& Content)
 		}
 
 		USizeBox* CardSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-		CardSize->SetWidthOverride(150.0f);
-		CardSize->SetMinDesiredHeight(186.0f);
+		CardSize->SetWidthOverride(160.0f);
+		// 줄바꿈에 따라 높이가 바뀌면 화면 맞춤 배율과 서로 밀어 카드가 화면을 넘을 수 있어 높이를 고정한다.
+		CardSize->SetHeightOverride(206.0f);
 		UBorder* Card = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
 		Card->SetBrush(ELB_UITheme::GetDexFoundCardBrush());
-		Card->SetPadding(FMargin(6.0f, 6.0f));
+		Card->SetPadding(FMargin(4.0f, 6.0f));
 		UVerticalBox* CardBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 
 		auto AddCentered = [CardBox](UWidget* Widget, float TopPad)
@@ -64,14 +65,14 @@ void UELB_FoodDexWidget::BuildContent(UVerticalBox& Content)
 			UTextBlock* Label = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
 			Label->SetText(Text);
 			Label->SetJustification(ETextJustify::Center);
-			Label->SetWrapTextAt(136.0f);
+			Label->SetWrapTextAt(152.0f);
 			Label->SetColorAndOpacity(FSlateColor(Color));
 			Label->SetFont(Hud->GetFont(Size, true));
 			return Label;
 		};
 
-		AddCentered(ELB_FoodVisuals::MakeImage(*WidgetTree, ELB_FoodVisuals::LoadFood(RowNames[Index]), FVector2D(84.0f, 84.0f)), 0.0f);
-		AddCentered(MakeText(Food->DisplayName, 17, ELB_UITheme::GetInkPrimary()), 1.0f);
+		AddCentered(ELB_FoodVisuals::MakeImage(*WidgetTree, ELB_FoodVisuals::LoadFood(RowNames[Index]), FVector2D(72.0f, 72.0f)), 0.0f);
+		AddCentered(MakeText(Food->DisplayName, 15, ELB_UITheme::GetInkPrimary()), 1.0f);
 
 		// 국기와 나라 이름. 두 계열이면 두 줄로 적는다.
 		for (const EELB_CowCategory Category : Food->Tags)

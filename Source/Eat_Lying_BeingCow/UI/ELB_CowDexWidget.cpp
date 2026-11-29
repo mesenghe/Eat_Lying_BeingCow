@@ -137,8 +137,8 @@ void UELB_CowDexWidget::BuildContent(UVerticalBox& Content)
 
 		USizeBox* CardSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 		CardSize->SetWidthOverride(262.0f);
-		// 네 줄까지 가는 힌트도 셀의 원하는 높이에 반영한다.
-		CardSize->SetMinDesiredHeight(204.0f);
+		// 네 줄까지 가는 힌트도 들어가게 높이를 고정한다. 줄바꿈에 따라 바뀌면 화면 맞춤 배율과 서로 밀 수 있다.
+		CardSize->SetHeightOverride(216.0f);
 
 		UBorder* CardBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
 		CardBorder->SetBrush(bFound ? ELB_UITheme::GetDexFoundCardBrush() : ELB_UITheme::GetDexLockedCardBrush());

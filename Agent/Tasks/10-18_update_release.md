@@ -21,9 +21,10 @@
 
 ## 구현 결과
 
-- 버전 1.1.0. 배포본: `Saved/Packages/Shipping_20261130_011454_630f48e6`, zip `Eat_Lying_BeingCow_Shipping_20261130.zip`(390,982,313바이트, 풀면 29개 파일 534,993,504바이트), SHA256 `C63CBDAD031ADC771C0CAE56E1B044D4DB176ECBE66E9B859AE47B28FCD49274`.
+- 버전 1.1.0. 배포본: `Saved/Packages/Shipping_20261130_015007_612f2de7`, zip `Eat_Lying_BeingCow_Shipping_20261130.zip`(390,982,233바이트, 풀면 29개 파일 534,993,504바이트), SHA256 `5CDDBF7B8236209D40D761FC60BACA0CD58445C0845A87E8F648558DAD0E1729`.
 - 코드 기준: 커밋 `b849e22` + 10-12~10-18 변경.
 - `README_KR.txt`와 공개 사본의 README를 바뀐 놀이 방법에 맞췄다.
+- 처음 만든 `Shipping_20261130_011454_630f48e6`은 영어 음식 도감 글자가 칸을 넘어 쓰지 않는다(지우지 않음).
 - 공개 사본에 새 커밋을 만들었다(원격에 올리는 것은 사용자).
 
 ## 수동 작업
