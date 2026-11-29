@@ -333,6 +333,26 @@ void UELB_TransformComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	}
 }
 
+void UELB_TransformComponent::RotateResult(float DeltaYaw)
+{
+	if (Step != EStep::Done || GetWorld() == nullptr)
+	{
+		return;
+	}
+
+	const FRotator Delta(0.0f, DeltaYaw, 0.0f);
+	if (SpawnedCow != nullptr)
+	{
+		SpawnedCow->AddActorWorldRotation(Delta);
+		SpawnedCow->RefreshHybridSplit();
+		return;
+	}
+	for (TActorIterator<AELB_PlayerCharacter> It(GetWorld()); It; ++It)
+	{
+		It->SetActorRotation(It->GetActorRotation() + Delta);
+	}
+}
+
 void UELB_TransformComponent::CleanupStageActors()
 {
 	if (SpawnedCow != nullptr)

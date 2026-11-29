@@ -46,17 +46,6 @@ bool FELB_MealOrderTest::RunTest(const FString& Parameters)
 	Order.MarkEaten(2);
 	TestEqual(TEXT("다음 차례는 나중에 고른 음식"), Order.GetNextSlot(), 1);
 
-	// 음식이 모자라면 고른 개수만 먹고 끝난다.
-	Order.Reset(2);
-	Order.TryPick(0);
-	Order.StopPicking();
-	TestFalse(TEXT("고른 음식을 먹기 전에는 끝나지 않음"), Order.IsFinished());
-	Order.MarkEaten(0);
-	TestTrue(TEXT("모자란 끼니도 끝남"), Order.IsFinished());
-
-	Order.Reset(2);
-	Order.StopPicking();
-	TestTrue(TEXT("고를 음식이 하나도 없으면 바로 끝남"), Order.IsFinished());
 	return true;
 }
 
@@ -132,35 +121,72 @@ bool FELB_MealOrderGameModeTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("다 먹은 뒤 눕기"), GameMode.TryLieDown());
 	});
 
-	// 2) 시간이 끝나면 부족한 만큼 골라 주기만 하고, 도착하지 못해도 5초 뒤에는 진행된다.
+	// 2) 고르는 시간은 제한이 없고, 고른 뒤 도착하지 못하면 5초 뒤에 진행된다.
 	RunInTempWorld([&](AELB_GameMode& GameMode, AELB_DiningTable& Table)
 	{
 		GameMode.StartRun(Profile);
-		GameMode.Tick(8.1f);
-		TestTrue(TEXT("시간 초과 뒤에는 먹는 중"), GameMode.GetMealHudState().Phase == EPhase::Eating);
-		TestEqual(TEXT("시간 초과로 골라도 음식 4개가 남음"), Table.GetServedFoodSlotIndices().Num(), 4);
-		GameMode.Tick(0.1f);
-		if (GameMode.GetMealHudState().Phase == EPhase::Eating)
-		{
-			GameMode.Tick(5.1f);
-		}
+		GameMode.Tick(120.0f);
+		TestTrue(TEXT("오래 기다려도 고르는 중"), GameMode.GetMealHudState().Phase == EPhase::Table);
+		TestEqual(TEXT("저절로 사라지는 음식 없음"), Table.GetServedFoodSlotIndices().Num(), 4);
+		GameMode.TryPickFood(Table, 0);
+		GameMode.TryPickFood(Table, 1);
+		GameMode.Tick(5.1f);
 		TestTrue(TEXT("먹지 못하고 오래 지나면 식후로 진행"), GameMode.GetMealHudState().Phase == EPhase::AfterMeal);
-		TestEqual(TEXT("고른 2개만 사라짐"), Table.GetServedFoodSlotIndices().Num(), 2);
 	});
 
-	// 3) 하나를 먹은 뒤 고르지 않고 있으면 남은 하나만 무작위로 고른다.
+	// 3) 안 먹고 누우면 다음 끼니로 가고, 9끼 모두 안 먹으면 사람 그대로다.
+	RunInTempWorld([&](AELB_GameMode& GameMode, AELB_DiningTable& Table)
+	{
+		GameMode.StartRun(Profile);
+		for (int32 Meal = 0; Meal < 9; ++Meal)
+		{
+			TestTrue(*FString::Printf(TEXT("%d끼 안 먹고 눕기"), Meal + 1), GameMode.TryLieDown());
+			GameMode.NotifyPlayerLaidDown();
+			GameMode.Tick(3.5f);
+		}
+		TestTrue(TEXT("9끼가 끝남"), GameMode.GetMealHudState().Phase == EPhase::Finished);
+		TestTrue(TEXT("안 먹고만 자면 사람 그대로"), GameMode.GetFinalJudgeResult().Outcome == EELB_JudgeOutcome::Human);
+		TestEqual(TEXT("소력 0"), GameMode.GetFinalJudgeResult().CowPower, 0.0f);
+		TestEqual(TEXT("소 부위 없음"), GameMode.GetCowPartStage(), 0);
+	});
+
+	// 4) 하나만 먹고 누우면 먹은 하나만 반영되고, 고른 음식을 먹기 전에는 눕지 못한다.
 	RunInTempWorld([&](AELB_GameMode& GameMode, AELB_DiningTable& Table)
 	{
 		GameMode.StartRun(Profile);
 		GameMode.TryPickFood(Table, 1);
+		TestFalse(TEXT("고른 음식을 먹기 전에는 눕지 못함"), GameMode.TryLieDown());
 		GameMode.NotifyFoodEaten(1);
 		TestTrue(TEXT("하나 먹고 더 고를 수 있음"), GameMode.GetMealHudState().Phase == EPhase::Table);
-		TestTrue(TEXT("먹을 차례 없음"), GameMode.GetNextFoodSlotToEat() == INDEX_NONE);
-		GameMode.Tick(8.1f);
-		const int32 NextSlot = GameMode.GetNextFoodSlotToEat();
-		TestTrue(TEXT("시간 초과로 다른 음식을 고름"), NextSlot != INDEX_NONE && NextSlot != 1);
-		GameMode.NotifyFoodEaten(NextSlot);
-		TestTrue(TEXT("나머지를 먹으면 식후"), GameMode.GetMealHudState().Phase == EPhase::AfterMeal);
+		TestTrue(TEXT("하나만 먹고 눕기"), GameMode.TryLieDown());
+		GameMode.NotifyPlayerLaidDown();
+		GameMode.Tick(3.5f);
+		TestEqual(TEXT("다음 끼니로 진행"), GameMode.GetMealIndex(), 1);
+	});
+
+	// 5) 제때 눕지 않은 끼니가 많으면 사람으로 남는다(바로 누운 끼니 2번, 버틴 끼니 7번).
+	RunInTempWorld([&](AELB_GameMode& GameMode, AELB_DiningTable& Table)
+	{
+		GameMode.StartRun(Profile);
+		for (int32 Meal = 0; Meal < 9; ++Meal)
+		{
+			GameMode.TryPickFood(Table, 0);
+			GameMode.TryPickFood(Table, 1);
+			GameMode.NotifyFoodEaten(0);
+			GameMode.NotifyFoodEaten(1);
+			if (Meal < 2)
+			{
+				GameMode.TryLieDown();
+				GameMode.NotifyPlayerLaidDown();
+				GameMode.Tick(3.5f);
+			}
+			else
+			{
+				GameMode.Tick(20.0f);
+			}
+		}
+		TestTrue(*FString::Printf(TEXT("많이 버티면 사람 그대로(소력 %.0f)"), GameMode.GetFinalJudgeResult().CowPower),
+			GameMode.GetFinalJudgeResult().Outcome == EELB_JudgeOutcome::Human);
 	});
 	return true;
 }

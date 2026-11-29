@@ -70,13 +70,8 @@ struct FELB_ResultSummary
 	// 잡종소처럼 이름이 두 줄인 결과. 카드에서 이름을 작은 글자로 보여 준다.
 	bool bTwoLineName = false;
 
-	// 소가 된 결과(소, 잡종소, 황금소)만 순도를 보여 준다.
-	bool bShowPurity = false;
-	float PurityPercent = 0.0f;
-
-	// 도감 기록 변화와 이 결과의 최고 순도(%).
+	// 도감 기록 변화. 순도는 판정에만 쓰고 보여 주지 않는다.
 	EELB_DexRecordChange RecordChange = EELB_DexRecordChange::None;
-	float BestPurityPercent = 0.0f;
 };
 
 // 게임 모드의 현재 진행 값으로 플레이 HUD 상태를 만들 때 넘기는 입력 묶음.
@@ -116,7 +111,7 @@ namespace ELB_RunSummary
 
 	// 결과 카드에 표시할 판정 결과 요약을 조립한다.
 	EAT_LYING_BEINGCOW_API FELB_ResultSummary MakeResultSummary(const TArray<FELB_CowRow>& CowRows, const FELB_JudgeResult& FinalResult,
-		EELB_Gender Gender, EELB_DexRecordChange RecordChange, float BestPurityPercent);
+		EELB_Gender Gender, EELB_DexRecordChange RecordChange);
 
 	// 플레이 HUD가 매 프레임 표시할 현재 끼니 상태를 조립한다.
 	EAT_LYING_BEINGCOW_API FELB_MealHudState MakeMealHudState(const FELB_MealHudInput& Input);

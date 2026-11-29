@@ -1,10 +1,12 @@
 #include "ELB_CowDexWidget.h"
 
+#include "../ELB_AudioComponent.h"
 #include "../ELB_GameMode.h"
 #include "../ELB_SaveGame.h"
 #include "../ELB_SaveSubsystem.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
+#include "Components/HorizontalBox.h"
 #include "Components/Image.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
@@ -19,7 +21,11 @@
 
 namespace
 {
-	constexpr int32 DexColumns = 5;
+	constexpr int32 DexColumns = 6;
+
+	// 이름(???)과 힌트 글자 크기.
+	constexpr int32 NameTextSize = 18;
+	constexpr int32 HintTextSize = 17;
 
 #if !UE_BUILD_SHIPPING
 	// 확인용 도감 미리보기 상태: 0=저장 기록 그대로, 1=일부 발견(실루엣+컬러 비교), 2=전체 발견.
@@ -57,13 +63,12 @@ namespace
 		}));
 #endif
 
-	// 도감 한 칸: 저장 키, 초상 아이콘 경로, 보여 줄 이름, 순도를 보여 줄지.
+	// 도감 한 칸: 저장 키, 초상 아이콘 경로, 보여 줄 이름.
 	struct FDexEntry
 	{
 		FName Key;
 		FString IconPath;
 		FText Name;
-		bool bShowPurity = true;
 	};
 }
 
@@ -81,13 +86,13 @@ void UELB_CowDexWidget::BuildContent(UVerticalBox& Content)
 			const FName CowKey = ELB_CowDex::GetCowKey(Cow.Category);
 			const FString AssetName = FString::Printf(TEXT("T_ELB_Dex_%s"), *CowKey.ToString());
 			Entries.Add({ CowKey, FString::Printf(TEXT("/Game/UI/%s.%s"), *AssetName, *AssetName),
-				FText::Format(UIText(TEXT("CowWithCountry")), Cow.CowName, Cow.Country), true });
+				FText::Format(UIText(TEXT("CowWithCountry")), Cow.CowName, Cow.Country) });
 		}
 	}
-	Entries.Add({ TEXT("Hybrid"), TEXT("/Game/UI/T_ELB_Dex_Hybrid.T_ELB_Dex_Hybrid"), UIText(TEXT("Dex_Hybrid")), true });
-	Entries.Add({ TEXT("Golden"), TEXT("/Game/UI/T_ELB_Dex_Golden.T_ELB_Dex_Golden"), UIText(TEXT("Dex_Golden")), true });
-	Entries.Add({ TEXT("HalfCow"), TEXT("/Game/UI/T_ELB_Dex_HalfCow.T_ELB_Dex_HalfCow"), UIText(TEXT("Result_HalfCow")), false });
-	Entries.Add({ TEXT("Human"), TEXT("/Game/UI/T_ELB_Dex_Human.T_ELB_Dex_Human"), UIText(TEXT("Result_Human")), false });
+	Entries.Add({ TEXT("Hybrid"), TEXT("/Game/UI/T_ELB_Dex_Hybrid.T_ELB_Dex_Hybrid"), UIText(TEXT("Dex_Hybrid")) });
+	Entries.Add({ TEXT("Golden"), TEXT("/Game/UI/T_ELB_Dex_Golden.T_ELB_Dex_Golden"), UIText(TEXT("Dex_Golden")) });
+	Entries.Add({ TEXT("HalfCow"), TEXT("/Game/UI/T_ELB_Dex_HalfCow.T_ELB_Dex_HalfCow"), UIText(TEXT("Result_HalfCow")) });
+	Entries.Add({ TEXT("Human"), TEXT("/Game/UI/T_ELB_Dex_Human.T_ELB_Dex_Human"), UIText(TEXT("Result_Human")) });
 
 	auto IsEntryFound = [&](int32 Index, const FDexEntry& Entry) -> bool
 	{
@@ -104,17 +109,6 @@ void UELB_CowDexWidget::BuildContent(UVerticalBox& Content)
 		return SaveSubsystem != nullptr && SaveSubsystem->IsDiscovered(Entry.Key);
 	};
 
-	auto GetEntryPurity = [&](int32 Index, const FDexEntry& Entry) -> int32
-	{
-#if !UE_BUILD_SHIPPING
-		if (GDexPreviewMode > 0 && (SaveSubsystem == nullptr || !SaveSubsystem->IsDiscovered(Entry.Key)))
-		{
-			return 72 + (Index * 5) % 27;
-		}
-#endif
-		return SaveSubsystem != nullptr ? FMath::RoundToInt(SaveSubsystem->GetBestPurity(Entry.Key)) : 0;
-	};
-
 	int32 FoundCount = 0;
 	for (int32 Index = 0; Index < Entries.Num(); ++Index)
 	{
@@ -125,6 +119,8 @@ void UELB_CowDexWidget::BuildContent(UVerticalBox& Content)
 	UTextBlock* CountText = AddText(Content, FText::Format(UIText(TEXT("Dex_Count")), FText::AsNumber(FoundCount), FText::AsNumber(Entries.Num())),
 		ELB_UITheme::BodySize, true);
 	CountText->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetInkSecondary()));
+
+	AddText(Content, UIText(TEXT("Dex_HintGuide")), ELB_UITheme::CaptionSize)->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetInkSecondary()));
 
 	UUniformGridPanel* Grid = WidgetTree->ConstructWidget<UUniformGridPanel>(UUniformGridPanel::StaticClass(), TEXT("DexGrid"));
 	Grid->SetSlotPadding(FMargin(7.0f, 6.0f));
@@ -140,9 +136,9 @@ void UELB_CowDexWidget::BuildContent(UVerticalBox& Content)
 		const bool bFound = IsEntryFound(Index, Entry);
 
 		USizeBox* CardSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-		CardSize->SetWidthOverride(228.0f);
-		// 두 줄 품종명과 순도까지 셀의 원하는 높이에 반영한다.
-		CardSize->SetMinDesiredHeight(154.0f);
+		CardSize->SetWidthOverride(262.0f);
+		// 네 줄까지 가는 힌트도 셀의 원하는 높이에 반영한다.
+		CardSize->SetMinDesiredHeight(204.0f);
 
 		UBorder* CardBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
 		CardBorder->SetBrush(bFound ? ELB_UITheme::GetDexFoundCardBrush() : ELB_UITheme::GetDexLockedCardBrush());
@@ -171,33 +167,23 @@ void UELB_CowDexWidget::BuildContent(UVerticalBox& Content)
 		UTextBlock* NameBlock = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
 		NameBlock->SetText(bFound ? Entry.Name : UIText(TEXT("Dex_Unknown")));
 		NameBlock->SetJustification(ETextJustify::Center);
-		NameBlock->SetWrapTextAt(208.0f);
+		NameBlock->SetWrapTextAt(240.0f);
 		NameBlock->SetColorAndOpacity(FSlateColor(bFound ? ELB_UITheme::GetInkPrimary() : ELB_UITheme::GetInkSecondary()));
 		if (Hud != nullptr)
 		{
-			NameBlock->SetFont(Hud->GetFont(16, true));
+			NameBlock->SetFont(Hud->GetFont(NameTextSize, true));
 		}
 		if (UVerticalBoxSlot* NameSlot = Cast<UVerticalBoxSlot>(CardBox->AddChild(NameBlock)))
 		{
 			NameSlot->SetHorizontalAlignment(HAlign_Center);
 		}
 
-		// 하단 최고 순도 표시(순도가 있는 발견 항목만)
-		if (bFound && Entry.bShowPurity)
+		if (!bFound)
 		{
-			UTextBlock* PurityBlock = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
-			PurityBlock->SetText(FText::Format(UIText(TEXT("Result_Purity")), FText::AsNumber(GetEntryPurity(Index, Entry))));
-			PurityBlock->SetJustification(ETextJustify::Center);
-			PurityBlock->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetInkAccent()));
-			if (Hud != nullptr)
-			{
-				PurityBlock->SetFont(Hud->GetFont(14, true));
-			}
-			if (UVerticalBoxSlot* PuritySlot = Cast<UVerticalBoxSlot>(CardBox->AddChild(PurityBlock)))
-			{
-				PuritySlot->SetHorizontalAlignment(HAlign_Center);
-				PuritySlot->SetPadding(FMargin(0.0f, 2.0f, 0.0f, 0.0f));
-			}
+			CardBorder->SetCursor(EMouseCursor::Hand);
+			LockedCards.Add(CardBorder);
+			LockedTexts.Add(NameBlock);
+			LockedKeys.Add(Entry.Key);
 		}
 
 		CardBorder->SetContent(CardBox);
@@ -210,8 +196,56 @@ void UELB_CowDexWidget::BuildContent(UVerticalBox& Content)
 		}
 	}
 
-	AddButton(Content, UIText(TEXT("Common_Back")), GET_FUNCTION_NAME_CHECKED(UELB_CowDexWidget, HandleBack),
+	UHorizontalBox* ButtonRow = AddRow(Content);
+	AddButton(*ButtonRow, UIText(TEXT("Dex_ToFoods")), GET_FUNCTION_NAME_CHECKED(UELB_CowDexWidget, HandleFoodDex),
+		ELB_UITheme::ButtonTextSize, EELB_ButtonTone::Primary, 200.0f);
+	AddButton(*ButtonRow, UIText(TEXT("Common_Back")), GET_FUNCTION_NAME_CHECKED(UELB_CowDexWidget, HandleBack),
 		ELB_UITheme::ButtonTextSize, EELB_ButtonTone::Secondary, 180.0f);
+}
+
+FReply UELB_CowDexWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
+{
+	for (int32 Index = 0; Index < LockedCards.Num(); ++Index)
+	{
+		if (InMouseEvent.GetEffectingButton() != EKeys::LeftMouseButton || !LockedCards[Index]->GetCachedGeometry().IsUnderLocation(InMouseEvent.GetScreenSpacePosition()))
+		{
+			continue;
+		}
+
+		const bool bShowHint = !HintedIndices.Contains(Index);
+		if (bShowHint)
+		{
+			HintedIndices.Add(Index);
+		}
+		else
+		{
+			HintedIndices.Remove(Index);
+		}
+		LockedTexts[Index]->SetText(bShowHint ? UIText(*FString::Printf(TEXT("Hint_%s"), *LockedKeys[Index].ToString())) : UIText(TEXT("Dex_Unknown")));
+
+		LockedTexts[Index]->SetColorAndOpacity(FSlateColor(bShowHint ? ELB_UITheme::GetInkPrimary() : ELB_UITheme::GetInkSecondary()));
+
+		const AELB_HUD* Hud = GetHud();
+		if (Hud != nullptr)
+		{
+			LockedTexts[Index]->SetFont(Hud->GetFont(bShowHint ? HintTextSize : NameTextSize, true));
+			const AELB_GameMode* GameMode = Hud->GetGameMode();
+			if (GameMode != nullptr && GameMode->GetAudioComponent() != nullptr)
+			{
+				GameMode->GetAudioComponent()->PlayButtonClickSound();
+			}
+		}
+		return FReply::Handled();
+	}
+	return Super::NativeOnMouseButtonDown(InGeometry, InMouseEvent);
+}
+
+void UELB_CowDexWidget::HandleFoodDex()
+{
+	if (AELB_HUD* Hud = GetHud())
+	{
+		Hud->ShowFoodDex();
+	}
 }
 
 void UELB_CowDexWidget::HandleBack()

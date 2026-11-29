@@ -58,6 +58,9 @@ public:
 
 	const UStaticMesh* GetDefaultPlateMesh() const { return DefaultPlateMesh; }
 
+	// 지금 카메라에서 본 음식 위치에 맞춰 이름표를 식탁 바깥쪽으로 펼친다. 시점이 바뀌면 다시 부른다.
+	void ArrangeFoodLabels();
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -73,8 +76,6 @@ private:
 	void ApplySlotFoodVisual(int32 SlotIndex, const FELB_FoodRow* Food);
 	void SetFoodServed(int32 SlotIndex, bool bServed);
 
-	// 지금 카메라에서 본 음식 위치에 맞춰 이름표를 식탁 바깥쪽으로 펼친다.
-	void ArrangeFoodLabels();
 
 #if !UE_BUILD_SHIPPING
 	void HandlePreviewFoodsCommand(const TArray<FString>& Args);

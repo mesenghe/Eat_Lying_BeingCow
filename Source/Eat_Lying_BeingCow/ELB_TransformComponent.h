@@ -34,6 +34,9 @@ public:
 	// 변신으로 스폰된 표시용 소 액터(소 결과가 아니면 nullptr).
 	AELB_DisplayCow* GetSpawnedCow() const { return SpawnedCow; }
 
+	// 결과를 구경할 때 변신한 소(사람·반인반소면 캐릭터)를 좌우로 돌린다. 연출이 끝난 뒤에만 돈다.
+	void RotateResult(float DeltaYaw);
+
 	// 변신 순간(펑 하고 외형이 바뀌는 시점)에 불린다. 09-3 사운드 연결 지점이다.
 	FSimpleMulticastDelegate OnTransformMoment;
 

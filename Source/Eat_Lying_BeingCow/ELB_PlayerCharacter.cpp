@@ -200,6 +200,7 @@ void AELB_PlayerCharacter::UpdateEating(float DeltaSeconds)
 	SetActorRotation(FRotator(0.0f, ToTable.Rotation().Yaw, 0.0f));
 	EatingSlotIndex = NextSlotIndex;
 	EatTimeLeft = EatDuration;
+	GameMode->NotifyEatingStarted();
 }
 
 void AELB_PlayerCharacter::HandleLieDownConfirmed()

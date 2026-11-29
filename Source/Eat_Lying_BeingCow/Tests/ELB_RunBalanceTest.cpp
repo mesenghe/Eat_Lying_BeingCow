@@ -124,9 +124,12 @@ bool FELB_RunBalanceTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("잡종소가 나오되 3분의 1을 넘지 않음"), HybridCount > 0 && HybridCount * 3 < BalanceRunCount);
 
 	AnyFood.Multiplier = 1.0f;
-	TestEqual(TEXT("x1.0으로만 누우면 반인반소"), RunStyle(TEXT("아무거나, x1.0"), AnyFood).FindRef(TEXT("HalfCow")), BalanceRunCount);
+	TestEqual(TEXT("평균 배율이 1.0이면 반인반소"), RunStyle(TEXT("아무거나, 평균 x1.0"), AnyFood).FindRef(TEXT("HalfCow")), BalanceRunCount);
 
-	AnyFood.Multiplier = 0.3f;
+	AnyFood.Multiplier = 0.5f;
+	TestEqual(TEXT("늘 늦게(x0.5) 누우면 사람"), RunStyle(TEXT("아무거나, x0.5"), AnyFood).FindRef(TEXT("Human")), BalanceRunCount);
+
+	AnyFood.Multiplier = 0.0f;
 	TestEqual(TEXT("끝까지 버티면 사람"), RunStyle(TEXT("아무거나, 버팀"), AnyFood).FindRef(TEXT("Human")), BalanceRunCount);
 
 	int32 LowestFavorite = BalanceRunCount;

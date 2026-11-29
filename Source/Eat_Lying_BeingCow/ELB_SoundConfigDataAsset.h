@@ -17,9 +17,13 @@ public:
 	// 사운드 설정 기본 음량을 초기화한다.
 	UELB_SoundConfigDataAsset();
 
-	// 음식을 하나 먹을 때 재생하는 효과음.
+	// 음식을 하나 다 먹었을 때 재생하는 효과음.
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Sound")
 	TObjectPtr<USoundBase> EatSound;
+
+	// 음식을 먹는 동안 재생하는 씹는 소리.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Sound")
+	TObjectPtr<USoundBase> ChewSound;
 
 	// 침대·소파에 실제로 누울 때 재생하는 효과음.
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Sound")
@@ -40,6 +44,10 @@ public:
 	// 먹는 소리 음량 배율.
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Volume", meta = (ClampMin = "0.0", ClampMax = "2.0"))
 	float EatVolume = 0.85f;
+
+	// 씹는 소리 음량 배율.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Volume", meta = (ClampMin = "0.0", ClampMax = "2.0"))
+	float ChewVolume = 0.9f;
 
 	// 눕는 소리 음량 배율.
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Volume", meta = (ClampMin = "0.0", ClampMax = "2.0"))

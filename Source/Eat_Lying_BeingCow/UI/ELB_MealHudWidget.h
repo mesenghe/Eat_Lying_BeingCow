@@ -39,4 +39,8 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTextBlock> PartsText;
+
+	// 음식에 마우스를 올려 보라는 안내. 음식을 고르는 동안만 보인다.
+	UPROPERTY(Transient)
+	TObjectPtr<UTextBlock> HoverHintText;
 };

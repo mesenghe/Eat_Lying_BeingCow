@@ -264,6 +264,29 @@ bool AELB_DisplayCow::SetHybridCategories(EELB_CowCategory PrimaryCategory, EELB
 	return true;
 }
 
+void AELB_DisplayCow::RefreshHybridSplit()
+{
+	if (!bIsHybrid)
+	{
+		return;
+	}
+
+	const FVector RightDir = GetActorRightVector();
+	const FLinearColor SplitAxisColor(RightDir.X, RightDir.Y, RightDir.Z, 0.0f);
+	TArray<UStaticMeshComponent*> Meshes = { BaseMesh };
+	for (UStaticMeshComponent* PartComp : PartComponents)
+	{
+		Meshes.Add(PartComp);
+	}
+	for (UStaticMeshComponent* MeshComp : Meshes)
+	{
+		if (UMaterialInstanceDynamic* Material = MeshComp != nullptr ? Cast<UMaterialInstanceDynamic>(MeshComp->GetMaterial(0)) : nullptr)
+		{
+			Material->SetVectorParameterValue(TEXT("SplitAxis"), SplitAxisColor);
+		}
+	}
+}
+
 // 1위 계열 소의 모양(품종 파츠·크기)을 먼저 구성한 뒤 몸통과 품종 파츠에 황금빛 머티리얼을 입힌다.
 bool AELB_DisplayCow::SetGoldenCategory(EELB_CowCategory TargetCategory)
 {

@@ -5,6 +5,7 @@
 #include "ELB_GameMode.h"
 #include "ELB_PlayerCharacter.h"
 #include "ELB_RoomObject.h"
+#include "ELB_TableViewComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
@@ -14,6 +15,7 @@
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "NavigationSystem.h"
+#include "UI/ELB_HUD.h"
 
 namespace
 {
@@ -54,6 +56,7 @@ namespace
 AELB_PlayerController::AELB_PlayerController()
 {
 	bShowMouseCursor = true;
+	TableViewComponent = CreateDefaultSubobject<UELB_TableViewComponent>(TEXT("TableViewComponent"));
 }
 
 // 커서가 클릭 중에도 사라지지 않게 입력 모드를 정하고 입력 매핑을 등록한다.
@@ -82,6 +85,8 @@ void AELB_PlayerController::BeginPlay()
 void AELB_PlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
+
+	InputComponent->BindKey(EatenListKey, IE_Pressed, this, &AELB_PlayerController::HandleToggleEatenList);
 
 	if (ClickAction == nullptr)
 	{
@@ -166,4 +171,12 @@ void AELB_PlayerController::HandleClick()
 
 	UE_LOG(LogTemp, Log, TEXT("%s: %s의 도착 지점으로 이동합니다."), *GetName(), *RoomObject->GetName());
 	UAIBlueprintHelperLibrary::SimpleMoveToLocation(this, ArrivalLocation);
+}
+
+void AELB_PlayerController::HandleToggleEatenList()
+{
+	if (AELB_HUD* Hud = GetHUD<AELB_HUD>())
+	{
+		Hud->ToggleEatenList();
+	}
 }

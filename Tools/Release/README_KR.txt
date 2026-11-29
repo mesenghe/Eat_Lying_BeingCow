@@ -14,9 +14,13 @@
 - 64비트 Windows 10 이상, DirectX 12를 지원하는 그래픽 카드
 
 [놀이 방법]
-- 마우스 왼쪽 클릭만 사용합니다.
+- 마우스로 합니다. 먹은 음식 목록은 Tab 키로도 열고 닫을 수 있습니다.
 - 식탁의 음식 4개 중 2개를 고르고, 다 먹으면 침대나 소파를 클릭해 눕습니다.
-- 빨리 누울수록 소에 가까워집니다. 3일 동안 9끼를 먹으면 결과가 나옵니다.
+- 고르는 시간은 제한이 없습니다. 먹지 않고 바로 누워도 됩니다.
+- 음식에 마우스를 올리면 어느 나라 음식인지 나옵니다. 식탁 옆 버튼을 누르면 식탁을 가까이 봅니다.
+- 먹고 빨리 누울수록 소에 가까워지고, 늦으면 사람으로 남기 쉽습니다. 3일 동안 9끼가 지나면 결과가 나옵니다.
+- 결과 화면에서는 마우스로 끌어서 돌려 볼 수 있습니다. 도감의 ???를 누르면 힌트가 나옵니다.
+- 처음에는 영어로 나옵니다. 타이틀의 Settings에서 한국어로 바꿀 수 있습니다.
 - 타이틀의 "종료"로 게임을 끕니다. 게임 중에는 Alt + F4 로 끌 수 있습니다.
 
 [저장]
@@ -27,5 +31,8 @@
 [English]
 1. Extract the whole zip, then run Eat_Lying_BeingCow.exe in the Windows folder.
 2. If Windows warns about an unknown publisher, choose "More info" > "Run anyway".
-3. Left-click only. Pick 2 of the 4 dishes, then click the bed or sofa to lie down.
-4. You can switch to English in Settings. Quit from the title screen, or press Alt + F4.
+3. Use the left mouse button. Pick 2 of the 4 dishes, then click the bed or sofa to lie down.
+   Take your time choosing, or skip the meal and lie down. After eating, lie down fast!
+   Hover over a dish to see where it's from. Press Tab to see what you've eaten.
+4. On the result screen, drag to spin around. In the Cow Dex, click ??? for a hint.
+5. You can switch to Korean in Settings. Quit from the title screen, or press Alt + F4.

@@ -17,11 +17,6 @@ bool FELB_MealOrder::TryPick(int32 SlotIndex)
 	return true;
 }
 
-void FELB_MealOrder::StopPicking()
-{
-	Limit = PickedSlots.Num();
-}
-
 // 고른 순서대로 먹으므로 먹은 개수가 곧 다음 차례다.
 int32 FELB_MealOrder::GetNextSlot() const
 {

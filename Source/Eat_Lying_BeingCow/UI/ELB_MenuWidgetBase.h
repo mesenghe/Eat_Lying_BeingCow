@@ -46,6 +46,9 @@ protected:
 	// 구석 표시 카드의 고정 너비. 0이면 내용에 맞춘다.
 	virtual float GetOverlayWidth() const { return 0.0f; }
 
+	// true면 구석 표시를 왼쪽 위 대신 오른쪽 위에 둔다.
+	virtual bool IsOverlayOnRight() const { return false; }
+
 	// 전체 화면 메뉴 카드의 가로 위치. 뒤쪽 장면을 가리면 안 되는 화면만 바꾼다.
 	virtual EHorizontalAlignment GetMenuCardAlignment() const { return HAlign_Center; }
 

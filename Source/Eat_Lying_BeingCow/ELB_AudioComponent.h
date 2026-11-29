@@ -17,7 +17,8 @@ enum class EELB_SoundEvent : uint8
 	LieDown,
 	Transform,
 	ButtonClick,
-	BackgroundMusic
+	BackgroundMusic,
+	Chew
 };
 
 // 게임 모드에 부착되어 게임 이벤트와 UI 버튼 클릭에 맞춰 소리를 낸다.
@@ -49,6 +50,7 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
+	void HandleEatingStarted();
 	void HandleFoodEaten();
 	void HandlePlayerLaidDown();
 	void HandleRunFinished();

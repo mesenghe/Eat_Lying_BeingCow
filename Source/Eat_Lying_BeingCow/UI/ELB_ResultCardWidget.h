@@ -1,4 +1,4 @@
-// 결과 카드: 9끼 판정 뒤 결과 이름, 소 순도, 도감 기록 변화(새 발견, 최고 순도), 한 줄 코멘트를 보여 주고 다시 하기 버튼을 둔다.
+// 결과 카드: 9끼 판정 뒤 결과 이름, 새 발견 여부, 한 줄 코멘트를 보여 주고 다시 하기 버튼을 둔다.
 
 #pragma once
 
@@ -19,6 +19,14 @@ public:
 protected:
 	virtual void BuildContent(UVerticalBox& Content) override;
 
+	// 카드 바깥을 왼쪽 버튼으로 끌면 변신 결과를 좌우로 돌린다.
+	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual FReply NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+	virtual FReply NativeOnMouseButtonUp(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
+
+	// 끄는 동안 마지막 커서 위치(화면 좌표).
+	FVector2D LastDragPosition = FVector2D::ZeroVector;
+
 	// 화면 오른쪽에 선 변신 결과를 가리지 않도록 카드를 왼쪽에 둔다. 카메라 구도는 ELB_TransformComponent가 맞춘다.
 	virtual EHorizontalAlignment GetMenuCardAlignment() const override { return HAlign_Left; }
 
@@ -28,9 +36,6 @@ protected:
 private:
 	UFUNCTION()
 	void HandlePlayAgain();
-
-	// 새 발견, 최고 순도 갱신, 지금까지의 최고 순도 중 하나를 붙인다. 순도가 없는 이미 만난 결과면 붙이지 않는다.
-	void AddRecordLine(UVerticalBox& InfoCard);
 
 	FELB_ResultSummary Summary;
 };

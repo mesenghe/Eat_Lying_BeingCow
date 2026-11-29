@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "ELB_CowJudge.h"
 #include "ELB_GameTypes.h"
+#include "ELB_MealHistory.h"
 #include "ELB_MealOrder.h"
 #include "ELB_ProfileCalc.h"
 #include "ELB_RunSummary.h"
@@ -78,8 +79,9 @@ public:
 	// 9끼 판정이 끝나면 불린다. HUD가 결과 카드를 띄운다.
 	FSimpleMulticastDelegate OnRunFinished;
 
-	// 음식을 골랐을 때(클릭·시간 초과 모두), 음식 하나를 다 먹었을 때, 눕기 배율이 확정됐을 때, 실제로 가구에 누웠을 때, 새 끼니가 시작될 때 불린다. 캐릭터 동작·사운드에 쓴다.
+	// 음식을 골랐을 때, 음식 하나를 먹기 시작했을 때, 다 먹었을 때, 눕기 배율이 확정됐을 때, 실제로 가구에 누웠을 때, 새 끼니가 시작될 때 불린다. 캐릭터 동작·사운드에 쓴다.
 	FSimpleMulticastDelegate OnFoodPicked;
+	FSimpleMulticastDelegate OnEatingStarted;
 	FSimpleMulticastDelegate OnFoodEaten;
 	FSimpleMulticastDelegate OnLieDownConfirmed;
 	FSimpleMulticastDelegate OnPlayerLaidDown;
@@ -110,13 +112,34 @@ public:
 	// 고른 음식 중 다음에 먹을 음식 자리. 없으면 INDEX_NONE.
 	int32 GetNextFoodSlotToEat() const;
 
+	// 캐릭터가 음식을 먹기 시작했음을 알린다. 씹는 소리에 쓴다.
+	void NotifyEatingStarted() { OnEatingStarted.Broadcast(); }
+
 	// 캐릭터가 그 자리 음식을 다 먹었음을 알린다. 차례가 아니면 무시한다.
 	void NotifyFoodEaten(int32 SlotIndex);
 
 	// 음식을 올려 둔 식탁.
-	const AELB_DiningTable* GetDiningTable() const { return DiningTable; }
+	AELB_DiningTable* GetDiningTable() const { return DiningTable; }
 
-	// 식후 타이머가 흐르는 중이면 지금 경과 시간으로 배율을 확정하고 눕는다. 누웠으면 true.
+	// 음식을 고르거나 먹는 단계인지.
+	bool IsAtTablePhase() const { return Phase == EMealPhase::Table; }
+
+	// 판이 시작됐고 아직 9끼가 끝나지 않았는지.
+	bool IsRunInProgress() const { return Phase != EMealPhase::NotStarted && Phase != EMealPhase::Finished; }
+
+	// 그 자리에 남아 있는 음식과 행 이름. 비었거나 없는 자리면 nullptr.
+	const FELB_FoodRow* GetServedFood(int32 SlotIndex, FName& OutRowName) const;
+
+	// 음식 행 이름으로 음식 데이터를 찾는다. 없으면 nullptr.
+	const FELB_FoodRow* FindFood(FName FoodRowName) const;
+
+	// 모든 음식의 행 이름을 첫 번째 계열 순서대로 돌려준다(음식 도감용).
+	TArray<FName> GetFoodRowNamesByCategory() const;
+
+	// 이번 판에서 먹은 기록.
+	const FELB_MealHistory& GetMealHistory() const { return MealHistory; }
+
+	// 먹는 중이 아니면 배율을 확정하고 눕는다. 안 먹었거나 한 개만 먹었으면 먹은 만큼만 반영한다. 누웠으면 true.
 	bool TryLieDown();
 
 	// 지금까지 돋아난 중립 소 부위 수(0~4).
@@ -164,14 +187,11 @@ private:
 	// 이번 끼니 음식을 ELB_MealPicker로 식탁 자리 수만큼 뽑는다.
 	void PickFoodsForMeal();
 
-	// 식탁 단계의 고르기 시간과, 고른 음식을 먹기까지 기다린 시간을 센다.
+	// 고른 음식을 먹기까지 기다린 시간과, 마지막으로 먹은 뒤 지난 시간을 센다.
 	void TickTable(float DeltaSeconds);
 
 	// 음식 자리를 고른 것으로 처리하고 알린다.
-	bool PickFood(int32 SlotIndex, bool bPickedAutomatically);
-
-	// 고르기 제한 시간이 끝났을 때 남은 개수만큼 무작위로 고른다.
-	void PickRemainingFoodsAtRandom();
+	bool PickFood(int32 SlotIndex);
 
 	// 식탁에 남아 있고 아직 고르지 않은 음식 자리 번호 목록.
 	TArray<int32> GetPickableSlots() const;
@@ -187,9 +207,6 @@ private:
 
 	// 지금 소력으로 소 부위 단계를 다시 계산하고, 새로 돋아난 부위마다 이벤트를 부른다.
 	void UpdateCowPartStage();
-
-	// 음식 행 이름으로 음식 데이터를 찾는다. 없으면 nullptr.
-	const FELB_FoodRow* FindFood(FName FoodRowName) const;
 
 	// 음식 행 이름으로 화면·로그용 음식 이름을 돌려준다.
 	FString GetFoodDisplayName(FName FoodRowName) const;
@@ -261,10 +278,6 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Profile", meta = (ClampMin = "0.0"))
 	float OxYearMultiplier = 1.1f;
 
-	// 음식이 놓인 뒤 2개를 고를 수 있는 최대 시간(초).
-	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "0.1"))
-	float TableTimeLimit = 8.0f;
-
 	// 고른 음식을 먹기까지(식탁 도착 포함) 기다리는 최대 시간(초). 넘으면 길이 막힌 것으로 보고 도착하지 않아도 먹는다.
 	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "1.0"))
 	float MaxWaitForEating = 5.0f;
@@ -291,11 +304,11 @@ private:
 
 	// 끝까지 눕지 않은 끼니(버팀)에 적용하는 배율.
 	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "0.0"))
-	float HoldOutMultiplier = 0.3f;
+	float HoldOutMultiplier = 0.0f;
 
 	// 이 소력 이상이면 반인반소.
 	UPROPERTY(EditDefaultsOnly, Category = "Judge", meta = (ClampMin = "0.0"))
-	float HalfCowMinPower = 100.0f;
+	float HalfCowMinPower = 140.0f;
 
 	// 이 소력 이상이면 완전한 소.
 	UPROPERTY(EditDefaultsOnly, Category = "Judge", meta = (ClampMin = "0.0"))
@@ -349,6 +362,12 @@ private:
 	FELB_MealOrder MealOrder;
 	float EatWaitSeconds = 0.0f;
 
+	// 이번 끼니에 마지막으로 음식을 다 먹은 뒤 지난 시간(초). 한 개만 먹고 누울 때 배율을 정한다.
+	float SecondsSinceEaten = 0.0f;
+
+	// 이번 판에서 끼니마다 먹은 음식.
+	FELB_MealHistory MealHistory;
+
 	// 이번 끼니에 식탁 자리마다 놓인 음식의 행 이름. 인덱스가 음식 자리 번호다.
 	TArray<FName> ServedFoodRowNames;
 
@@ -365,9 +384,8 @@ private:
 	// 이번 판의 프로필(성별을 결과 코멘트에 씀). 저장하지 않는다.
 	FELB_PlayerProfile ActiveProfile;
 
-	// 판정 결과로 바뀐 도감 기록과 그 결과의 최고 순도(%). Finished 단계에서만 의미가 있다.
+	// 판정 결과로 바뀐 도감 기록. Finished 단계에서만 의미가 있다.
 	EELB_DexRecordChange RecordChange = EELB_DexRecordChange::None;
-	float BestPurityPercent = 0.0f;
 
 	// "즉시" 구간에 누운 끼니 수. 9끼 모두면 황금소 조건 하나를 채운다.
 	int32 ImmediateMealCount = 0;

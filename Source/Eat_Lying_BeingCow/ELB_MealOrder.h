@@ -12,9 +12,6 @@ struct EAT_LYING_BEINGCOW_API FELB_MealOrder
 	// 음식 자리를 고른다. 이미 다 골랐거나 같은 자리를 다시 고르면 false.
 	bool TryPick(int32 SlotIndex);
 
-	// 더 고를 음식이 없을 때, 지금까지 고른 개수만 먹기로 한다.
-	void StopPicking();
-
 	// 다음에 먹을 음식 자리. 고른 음식을 다 먹었으면 INDEX_NONE.
 	int32 GetNextSlot() const;
 

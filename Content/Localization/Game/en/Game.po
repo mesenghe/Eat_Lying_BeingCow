@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-29 13:43\n"
-"PO-Revision-Date: 2026-11-29 13:43\n"
+"POT-Creation-Date: 2026-11-29 16:14\n"
+"PO-Revision-Date: 2026-11-29 16:14\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -619,8 +619,8 @@ msgstr "Half human, half cow. You were so close!"
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,Comment_Human"
-msgid "You're still human. Next time, lie down a little faster."
-msgstr "You're still human. Next time, lie down a little faster."
+msgid "You're still human. Next time, eat and lie down right away."
+msgstr "You're still human. Next time, eat and lie down right away."
 
 #. Key:	Comment_Hybrid
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -664,6 +664,13 @@ msgctxt "ST_UI,Dex_Golden"
 msgid "Golden cow"
 msgstr "Golden cow"
 
+#. Key:	Dex_HintGuide
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_HintGuide"
+msgid "Click ??? for a hint"
+msgstr "Click ??? for a hint"
+
 #. Key:	Dex_Hybrid
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
@@ -678,12 +685,61 @@ msgctxt "ST_UI,Dex_Title"
 msgid "Cow Dex"
 msgstr "Cow Dex"
 
+#. Key:	Dex_ToFoods
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Dex_ToFoods"
+msgid "Food Dex"
+msgstr "Food Dex"
+
 #. Key:	Dex_Unknown
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,Dex_Unknown"
 msgid "???"
 msgstr "???"
+
+#. Key:	Eaten_Day
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Eaten_Day"
+msgid "Day {0}"
+msgstr "Day {0}"
+
+#. Key:	Eaten_Empty
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Eaten_Empty"
+msgid "Nothing yet"
+msgstr "Nothing yet"
+
+#. Key:	Eaten_Skipped
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Eaten_Skipped"
+msgid "Skipped"
+msgstr "Skipped"
+
+#. Key:	Eaten_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Eaten_Title"
+msgid "Eaten so far (Tab)"
+msgstr "Eaten so far (Tab)"
+
+#. Key:	FoodDex_Title
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,FoodDex_Title"
+msgid "Food Dex"
+msgstr "Food Dex"
+
+#. Key:	FoodDex_ToCows
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,FoodDex_ToCows"
+msgid "Cow Dex"
+msgstr "Cow Dex"
 
 #. Key:	Fortune_ChineseZodiac
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -748,6 +804,125 @@ msgctxt "ST_UI,Gender_Male"
 msgid "Male"
 msgstr "Male"
 
+#. Key:	Hint_Cow_Brazil
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_Brazil"
+msgid "Black beans, a purple bowl and a carnival."
+msgstr "Black beans, a purple bowl and a carnival."
+
+#. Key:	Hint_Cow_China
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_China"
+msgid "Bamboo steamers and a soup that numbs your tongue."
+msgstr "Bamboo steamers and a soup that numbs your tongue."
+
+#. Key:	Hint_Cow_Dairy
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_Dairy"
+msgid "Milk, yogurt, ice cream... go all white."
+msgstr "Milk, yogurt, ice cream... go all white."
+
+#. Key:	Hint_Cow_France
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_France"
+msgid "A long loaf under your arm and a tower of macarons."
+msgstr "A long loaf under your arm and a tower of macarons."
+
+#. Key:	Hint_Cow_Himalaya
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_Himalaya"
+msgid "Thin air, dumplings and salty butter tea."
+msgstr "Thin air, dumplings and salty butter tea."
+
+#. Key:	Hint_Cow_India
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_India"
+msgid "Warm spices and bread from a clay oven."
+msgstr "Warm spices and bread from a clay oven."
+
+#. Key:	Hint_Cow_Italy
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_Italy"
+msgid "Twirl your fork. Mamma mia!"
+msgstr "Twirl your fork. Mamma mia!"
+
+#. Key:	Hint_Cow_Japan
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_Japan"
+msgid "Raw fish, rice balls and slurpy noodles."
+msgstr "Raw fish, rice balls and slurpy noodles."
+
+#. Key:	Hint_Cow_Korea
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_Korea"
+msgid "Mixed rice, kimchi and chewy spicy rice cakes."
+msgstr "Mixed rice, kimchi and chewy spicy rice cakes."
+
+#. Key:	Hint_Cow_Spain
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_Spain"
+msgid "Rice in a huge pan, then sticks dipped in chocolate."
+msgstr "Rice in a huge pan, then sticks dipped in chocolate."
+
+#. Key:	Hint_Cow_Switzerland
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_Switzerland"
+msgid "Cheese and chocolate below snowy peaks."
+msgstr "Cheese and chocolate below snowy peaks."
+
+#. Key:	Hint_Cow_UK
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_UK"
+msgid "Afternoon tea, and crispy fish by the sea."
+msgstr "Afternoon tea, and crispy fish by the sea."
+
+#. Key:	Hint_Cow_USA
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Cow_USA"
+msgid "Baseball snacks and fluffy stacks. Go big."
+msgstr "Baseball snacks and fluffy stacks. Go big."
+
+#. Key:	Hint_Golden
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Golden"
+msgid "Born in a certain animal year, one favorite country, and never a moment of delay."
+msgstr "Born in a certain animal year, one favorite country, and never a moment of delay."
+
+#. Key:	Hint_HalfCow
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_HalfCow"
+msgid "Lie down right away... but only some of the time."
+msgstr "Lie down right away... but only some of the time."
+
+#. Key:	Hint_Human
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Human"
+msgid "Eat and stay up, or just skip your meals."
+msgstr "Eat and stay up, or just skip your meals."
+
+#. Key:	Hint_Hybrid
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hint_Hybrid"
+msgid "Can't decide? Eat two places equally."
+msgstr "Can't decide? Eat two places equally."
+
 #. Key:	Hud_Breakfast
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
@@ -804,6 +979,13 @@ msgctxt "ST_UI,Hud_FoodPicked"
 msgid "{0}: {1} (picked)"
 msgstr "{0}: {1} (picked)"
 
+#. Key:	Hud_HoverHint
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Hud_HoverHint"
+msgid "Hover over a dish to see where it's from"
+msgstr "Hover over a dish to see where it's from"
+
 #. Key:	Hud_LieDown
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
@@ -836,8 +1018,8 @@ msgstr "none"
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,Hud_PickFoods"
-msgid "Click {1} dishes to eat ({0}/{1}) · {2}s"
-msgstr "Click {1} dishes to eat ({0}/{1}) · {2}s"
+msgid "Pick {1} dishes to eat ({0}/{1}), or just go lie down"
+msgstr "Pick {1} dishes to eat ({0}/{1}), or just go lie down"
 
 #. Key:	Language_English
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -951,12 +1133,12 @@ msgctxt "ST_UI,Profile_YearBasis"
 msgid "Your zodiac animal year starts on"
 msgstr "Your zodiac animal year starts on"
 
-#. Key:	Result_BestPurity
+#. Key:	Result_DragHint
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
-msgctxt "ST_UI,Result_BestPurity"
-msgid "Best purity: {0}%"
-msgstr "Best purity: {0}%"
+msgctxt "ST_UI,Result_DragHint"
+msgid "Drag to spin around"
+msgstr "Drag to spin around"
 
 #. Key:	Result_Golden
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -986,13 +1168,6 @@ msgctxt "ST_UI,Result_Hybrid"
 msgid "x {0} mix"
 msgstr "x {0} mix"
 
-#. Key:	Result_NewBest
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Result_NewBest"
-msgid "New best purity!"
-msgstr "New best purity!"
-
 #. Key:	Result_NewFound
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
@@ -1006,13 +1181,6 @@ msgstr "New discovery!"
 msgctxt "ST_UI,Result_PlayAgain"
 msgid "Play again"
 msgstr "Play again"
-
-#. Key:	Result_Purity
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Result_Purity"
-msgid "Cow purity: {0}%"
-msgstr "Cow purity: {0}%"
 
 #. Key:	Result_Title
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -1034,6 +1202,20 @@ msgstr "Language"
 msgctxt "ST_UI,Settings_Title"
 msgid "Settings"
 msgstr "Settings"
+
+#. Key:	Table_ZoomIn
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Table_ZoomIn"
+msgid "Look closer"
+msgstr "Look closer"
+
+#. Key:	Table_ZoomOut
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Table_ZoomOut"
+msgid "Back to room"
+msgstr "Back to room"
 
 #. Key:	Title_CowDex
 #. SourceLocation:	StringTables/ST_UI.csv

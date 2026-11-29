@@ -108,7 +108,7 @@ ST_UI,Hud_DayMeal,{0}일차 {1} ({2}/{3}끼)
 ST_UI,Hud_Breakfast,아침
 ST_UI,Hud_Lunch,점심
 ST_UI,Hud_Dinner,저녁
-ST_UI,Hud_PickFoods,음식 {1}개를 클릭해 드세요 ({0}/{1}) · {2}초
+ST_UI,Hud_PickFoods,음식 {1}개를 골라 드세요 ({0}/{1}) · 그냥 누워도 돼요
 ST_UI,Hud_Eating,식탁에서 먹는 중...
 ST_UI,Hud_LieDown,침대나 소파에 누우세요! 지금 x{0} · {1}초
 ST_UI,Hud_Lying,누워서 쉬는 중... 곧 다음 끼니
@@ -131,12 +131,9 @@ ST_Cows,Comment_WaterBuffalo,뒤로 휜 뿔이 멋진 물소가 되었어요. �
 ST_Cows,Comment_Chianina,거대한 하얀 키아니나가 되었어요. 피자 먹고 쑥쑥 컸어요.
 ST_Cows,Comment_Holstein_Male,젖 안 나오는 젖소가 되었어요. 그래도 무늬는 멋져요.
 ST_UI,Result_Title,"3일차 밤, 변신!"
-ST_UI,Result_Purity,소 순도: {0}%
 ST_UI,Result_NewFound,새로 발견!
-ST_UI,Result_NewBest,최고 순도 갱신!
-ST_UI,Result_BestPurity,최고 순도: {0}%
 ST_UI,Result_PlayAgain,다시 하기
-ST_UI,Comment_Human,아직 사람이에요. 다음엔 먹고 더 빨리 누워 보세요.
+ST_UI,Comment_Human,아직 사람이에요. 다음엔 먹고 바로 누워 보세요.
 ST_UI,Comment_HalfCow,"반은 사람, 반은 소! 조금만 더 누웠으면..."
 ST_UI,Comment_Hybrid,두 소가 섞인 잡종소가 되었어요. 너무 골고루 먹었나 봐요.
 ST_UI,Comment_Golden,전설의 황금소! 역시 소띠는 다르네요.
@@ -175,3 +172,32 @@ ST_Cows,Comment_Charolais,크림색 근육질 샤롤레가 되었어요. 바게�
 ST_Cows,Comment_ToroBravo,뿔이 날카로운 검은 투우가 되었어요. 추로스 앞에서는 순해요.
 ST_Cows,Comment_Nelore,혹과 긴 귀가 멋진 하얀 넬로레가 되었어요. 축제에 갈 준비 완료!
 ST_Cows,Comment_Yak,털이 바닥까지 닿는 야크가 되었어요. 이불이 필요 없겠네요.
+ST_UI,Dex_HintGuide,???를 누르면 힌트가 나와요
+ST_UI,Dex_ToFoods,음식 도감
+ST_UI,FoodDex_Title,음식 도감
+ST_UI,FoodDex_ToCows,소 도감
+ST_UI,Result_DragHint,마우스로 끌어서 돌려 보세요
+ST_UI,Table_ZoomIn,식탁 가까이 보기
+ST_UI,Table_ZoomOut,방 전체 보기
+ST_UI,Hud_HoverHint,음식에 마우스를 올리면 나라를 볼 수 있어요
+ST_UI,Eaten_Title,먹은 음식 (Tab)
+ST_UI,Eaten_Day,{0}일차
+ST_UI,Eaten_Skipped,굶음
+ST_UI,Eaten_Empty,아직 없음
+ST_UI,Hint_Cow_Dairy,"우유, 요거트, 아이스크림... 하얀 것만 먹어 봐요."
+ST_UI,Hint_Cow_Korea,"비빈 밥과 김치, 쫄깃하고 매운 떡."
+ST_UI,Hint_Cow_Japan,"날생선과 주먹밥, 후루룩 면."
+ST_UI,Hint_Cow_USA,야구장 간식과 폭신한 팬케이크. 뭐든 크게.
+ST_UI,Hint_Cow_UK,"오후의 차 한 잔, 바닷가의 바삭한 생선."
+ST_UI,Hint_Cow_India,따뜻한 향신료와 화덕에서 구운 빵.
+ST_UI,Hint_Cow_China,대나무 찜기와 혀가 얼얼한 국물.
+ST_UI,Hint_Cow_Italy,포크를 돌돌 말아요. 맘마미아!
+ST_UI,Hint_Cow_Switzerland,눈 덮인 봉우리 아래 치즈와 초콜릿.
+ST_UI,Hint_Cow_France,팔에 낀 긴 빵과 마카롱 탑.
+ST_UI,Hint_Cow_Spain,"커다란 팬의 쌀 요리, 초콜릿에 찍는 막대 과자."
+ST_UI,Hint_Cow_Brazil,"검은콩과 보라색 그릇, 그리고 축제."
+ST_UI,Hint_Cow_Himalaya,"옅은 공기와 만두, 짭짤한 버터차."
+ST_UI,Hint_Hybrid,못 고르겠다면 두 나라를 똑같이.
+ST_UI,Hint_Golden,"어느 띠에 태어나, 한 나라만 좋아하고, 한 번도 지체하지 않기."
+ST_UI,Hint_HalfCow,바로 눕기는 하는데... 가끔만.
+ST_UI,Hint_Human,"먹고 버티거나, 아예 굶거나."

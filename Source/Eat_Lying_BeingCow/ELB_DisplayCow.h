@@ -35,6 +35,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Cow")
 	bool SetHybridCategories(EELB_CowCategory PrimaryCategory, EELB_CowCategory SecondaryCategory);
 
+	// 잡종소를 돌린 뒤 반반 경계를 지금 방향에 맞춘다. 잡종소가 아니면 아무 일도 하지 않는다.
+	void RefreshHybridSplit();
+
 	// 지정한 계열 소의 모양(품종 파츠·크기)에 황금빛 외형을 적용한다. 적용했으면 true.
 	UFUNCTION(BlueprintCallable, Category = "Cow")
 	bool SetGoldenCategory(EELB_CowCategory TargetCategory);

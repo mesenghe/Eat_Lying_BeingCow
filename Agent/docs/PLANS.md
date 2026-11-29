@@ -40,6 +40,13 @@
 | 10-9 | [패키징 전 정리](../Tasks/10-9_package_prep.md) | 배포 맵·쿡 설정, 비밀값 제외, Development 패키지 확인 | Claude | 완료 |
 | 10-10 | [배포판 정리](../Tasks/10-10_release_cleanup.md) | 종료 버튼, 개발용 기능 제외, 게임 정보와 안내문 | Claude | 완료 |
 | 10-11 | [Windows 패키징과 배포 압축](../Tasks/10-11_windows_package.md) | Shipping 패키지와 zip, 배포본 확인 | Claude | 완료 |
+| 10-12 | [기본 영어와 순도 숨기기](../Tasks/10-12_default_english_hide_purity.md) | 기본 영어, 결과 카드·도감에서 순도 숨김 | Claude | 확인대기 |
+| 10-13 | [식사 시간제한 없애기, 안 먹고 자기, 씹는 소리](../Tasks/10-13_meal_pace_skip_chew.md) | 고르기 시간제한 제거, 안 먹고 자기, 씹는 소리 | Claude | 확인대기 |
+| 10-14 | [식탁 가까이 보기와 음식 정보](../Tasks/10-14_table_view_food_info.md) | 식탁 가까이 보기, 음식에 올리면 나라와 국기 | Claude | 확인대기 |
+| 10-15 | [도감 힌트와 음식 도감](../Tasks/10-15_dex_hints_food_dex.md) | ??? 클릭 힌트, 음식 42종 도감 | Claude | 확인대기 |
+| 10-16 | [결과 소 돌려 보기](../Tasks/10-16_rotate_result_cow.md) | 결과 소 드래그 회전 | Claude | 확인대기 |
+| 10-17 | [먹은 음식 목록](../Tasks/10-17_eaten_food_list.md) | 플레이 중 이번 판에서 먹은 음식 보기 | Claude | 확인대기 |
+| 10-18 | [의견 반영판 재배포](../Tasks/10-18_update_release.md) | 새 배포본과 공개 사본 갱신 | Claude | 확인대기 |
 
 ## 상태 범례
 
@@ -60,3 +67,6 @@
 - 2026-11-29 [Claude]: 일괄 진행으로 10-9~10-11 구현. (참고) Development 패키지 2회 실패(에디터 전용 함수, 쿡 오류 8건) 뒤 성공, Shipping 패키지와 zip 생성·새 폴더 실행 확인. 비밀값 제외 확인. 사용자 확인 대기. 맥 task 10-12·10-13 작성.
 - 2026-11-29 [Claude]: 사용자가 배포본 작동을 확인해 10-9·10-10·10-11 완료. 맥 지원은 사용자 결정으로 하지 않기로 해 시작 전이던 10-12·10-13을 작업리스트에서 빼고 문서를 지움(대상 플랫폼 Windows 유지).
 - 2026-11-29 [Claude]: 사용자 승인으로 10-9~10-11을 커밋하고 `feature/07-2-to-10-4`를 `main`에 합침. 이전 패키지 4개를 지우고 최종 Shipping 패키지만 남김.
+- 2026-11-30 [Claude]: 플레이 테스터 의견 10개로 10-12~10-18 task 작성, 승인 요청(코드·에셋 변경 없음). 공개용 사본(`Eat_Lying_BeingCow_Public`)을 만들어 사용자가 GitHub에 공개함.
+- 2026-11-30 [Claude]: 일괄 진행으로 10-12~10-17 구현(식탁 확대는 옆 버튼, 버팀 ×0·5~10초 ×0.5·사람 140 미만). (참고) 정식 빌드·자동 테스트 24개·한영 캡처 확인. 승인 목록에 없던 `ELB_TableViewButtonWidget`, `setup_sounds.py --new-only`를 추가하고, `ELB_CowTurntableComponent` 대신 `RotateResult`로 구현. 10-18 시작.
+- 2026-11-30 [Claude]: 10-18 구현(버전 1.1.0 Shipping 패키지와 zip, 안내문, 공개 사본 커밋). (참고) 자동 테스트 24개, 새 폴더 실행, 비밀값·확인용 명령 없음 확인. 10-12~10-18 사용자 확인 대기.

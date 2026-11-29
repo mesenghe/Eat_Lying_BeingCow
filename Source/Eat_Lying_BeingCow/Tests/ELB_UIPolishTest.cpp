@@ -92,8 +92,8 @@ bool FELB_UIPolishIconsAndTextTest::RunTest(const FString& Parameters)
 				HybridLines[1].Contains(ELB_RunSummary::GetCowDisplayText(CowRows, HybridResult.SecondCategory).ToString()));
 			TestFalse(TEXT("잡종소 이름에 역슬래시 없음"), HybridLines[0].Contains(TEXT("\\")) || HybridLines[1].Contains(TEXT("\\")));
 		}
-		TestEqual(TEXT("잡종소만 두 줄 이름"), ELB_RunSummary::MakeResultSummary(CowRows, HybridResult, EELB_Gender::Female, EELB_DexRecordChange::None, 0.0f).bTwoLineName, true);
-		TestEqual(TEXT("황금소는 한 줄 이름"), ELB_RunSummary::MakeResultSummary(CowRows, GoldenResult, EELB_Gender::Female, EELB_DexRecordChange::None, 0.0f).bTwoLineName, false);
+		TestEqual(TEXT("잡종소만 두 줄 이름"), ELB_RunSummary::MakeResultSummary(CowRows, HybridResult, EELB_Gender::Female, EELB_DexRecordChange::None).bTwoLineName, true);
+		TestEqual(TEXT("황금소는 한 줄 이름"), ELB_RunSummary::MakeResultSummary(CowRows, GoldenResult, EELB_Gender::Female, EELB_DexRecordChange::None).bTwoLineName, false);
 	}
 
 	return true;

@@ -41,7 +41,7 @@ Hud_DayMeal,Day {0} · {1} ({2}/{3})
 Hud_Breakfast,Breakfast
 Hud_Lunch,Lunch
 Hud_Dinner,Dinner
-Hud_PickFoods,Click {1} dishes to eat ({0}/{1}) · {2}s
+Hud_PickFoods,"Pick {1} dishes to eat ({0}/{1}), or just go lie down"
 Hud_Eating,Eating at the table...
 Hud_LieDown,Lie down on the bed or sofa! Now x{0} · {1}s
 Hud_Lying,Resting... the next meal is coming
@@ -55,12 +55,9 @@ Part_Tail,Tail
 Part_Horns,Horns
 Part_Nose,Nose
 Result_Title,Night of Day 3 - the transformation!
-Result_Purity,Cow purity: {0}%
 Result_NewFound,New discovery!
-Result_NewBest,New best purity!
-Result_BestPurity,Best purity: {0}%
 Result_PlayAgain,Play again
-Comment_Human,"You're still human. Next time, lie down a little faster."
+Comment_Human,"You're still human. Next time, eat and lie down right away."
 Comment_HalfCow,"Half human, half cow. You were so close!"
 Comment_Hybrid,Two cows in one. Maybe your diet was a bit too balanced.
 Comment_Golden,A legendary golden cow! The Year of the Ox really pays off.
@@ -69,3 +66,32 @@ Dex_Count,Found {0} / {1}
 Dex_Unknown,???
 Dex_Hybrid,Hybrid cow
 Dex_Golden,Golden cow
+Dex_HintGuide,Click ??? for a hint
+Dex_ToFoods,Food Dex
+FoodDex_Title,Food Dex
+FoodDex_ToCows,Cow Dex
+Result_DragHint,Drag to spin around
+Table_ZoomIn,Look closer
+Table_ZoomOut,Back to room
+Hud_HoverHint,Hover over a dish to see where it's from
+Eaten_Title,Eaten so far (Tab)
+Eaten_Day,Day {0}
+Eaten_Skipped,Skipped
+Eaten_Empty,Nothing yet
+Hint_Cow_Dairy,"Milk, yogurt, ice cream... go all white."
+Hint_Cow_Korea,"Mixed rice, kimchi and chewy spicy rice cakes."
+Hint_Cow_Japan,"Raw fish, rice balls and slurpy noodles."
+Hint_Cow_USA,Baseball snacks and fluffy stacks. Go big.
+Hint_Cow_UK,"Afternoon tea, and crispy fish by the sea."
+Hint_Cow_India,Warm spices and bread from a clay oven.
+Hint_Cow_China,Bamboo steamers and a soup that numbs your tongue.
+Hint_Cow_Italy,Twirl your fork. Mamma mia!
+Hint_Cow_Switzerland,Cheese and chocolate below snowy peaks.
+Hint_Cow_France,A long loaf under your arm and a tower of macarons.
+Hint_Cow_Spain,"Rice in a huge pan, then sticks dipped in chocolate."
+Hint_Cow_Brazil,"Black beans, a purple bowl and a carnival."
+Hint_Cow_Himalaya,"Thin air, dumplings and salty butter tea."
+Hint_Hybrid,Can't decide? Eat two places equally.
+Hint_Golden,"Born in a certain animal year, one favorite country, and never a moment of delay."
+Hint_HalfCow,Lie down right away... but only some of the time.
+Hint_Human,"Eat and stay up, or just skip your meals."

@@ -107,19 +107,15 @@ namespace ELB_RunSummary
 		return FText::GetEmpty();
 	}
 
-	// 결과 카드가 필요로 하는 이름·코멘트·순도·도감 기록 변화를 한 구조체로 묶는다.
+	// 결과 카드가 필요로 하는 이름·코멘트·도감 기록 변화를 한 구조체로 묶는다.
 	FELB_ResultSummary MakeResultSummary(const TArray<FELB_CowRow>& CowRows, const FELB_JudgeResult& FinalResult,
-		EELB_Gender Gender, EELB_DexRecordChange RecordChange, float BestPurityPercent)
+		EELB_Gender Gender, EELB_DexRecordChange RecordChange)
 	{
 		FELB_ResultSummary Summary;
 		Summary.ResultName = GetResultDisplayText(CowRows, FinalResult);
 		Summary.bTwoLineName = FinalResult.Outcome == EELB_JudgeOutcome::Hybrid;
 		Summary.Comment = GetResultComment(CowRows, FinalResult, Gender);
-		Summary.bShowPurity = FinalResult.Outcome == EELB_JudgeOutcome::Cow || FinalResult.Outcome == EELB_JudgeOutcome::Hybrid
-			|| FinalResult.Outcome == EELB_JudgeOutcome::Golden;
-		Summary.PurityPercent = FinalResult.PurityPercent;
 		Summary.RecordChange = RecordChange;
-		Summary.BestPurityPercent = BestPurityPercent;
 		return Summary;
 	}
 

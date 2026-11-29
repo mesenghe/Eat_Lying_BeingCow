@@ -17,7 +17,7 @@ namespace
 	const TCHAR* const MealNameKeys[] = { TEXT("Hud_Breakfast"), TEXT("Hud_Lunch"), TEXT("Hud_Dinner") };
 	const TCHAR* const PartKeys[] = { TEXT("Part_Ears"), TEXT("Part_Tail"), TEXT("Part_Horns"), TEXT("Part_Nose") };
 
-	// 지금 배율 구간을 색으로 보여 준다: 즉시 초록, 1.5 노랑, 1.0 주황, 버팀 빨강.
+	// 지금 배율 구간을 색으로 보여 준다: 즉시 초록, 1.5 노랑, 0.5 주황, 버팀 빨강.
 	FLinearColor GetGaugeColor(float Multiplier)
 	{
 		if (Multiplier >= 2.0f)
@@ -28,7 +28,7 @@ namespace
 		{
 			return FLinearColor(1.0f, 0.84f, 0.22f);
 		}
-		if (Multiplier >= 1.0f)
+		if (Multiplier > 0.0f)
 		{
 			return FLinearColor(1.0f, 0.52f, 0.18f);
 		}
@@ -69,6 +69,9 @@ void UELB_MealHudWidget::BuildContent(UVerticalBox& Content)
 
 	PartsText = AddText(Content, FText::GetEmpty(), 18, true);
 	PartsText->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetOverlayAccentColor()));
+
+	HoverHintText = AddText(Content, UIText(TEXT("Hud_HoverHint")), ELB_UITheme::CaptionSize);
+	HoverHintText->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetOverlayMutedColor()));
 }
 
 void UELB_MealHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -101,7 +104,7 @@ void UELB_MealHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
 	switch (State.Phase)
 	{
 	case EPhase::Table:
-		StatusText->SetText(FText::Format(UIText(TEXT("Hud_PickFoods")), FText::AsNumber(State.PickedCount), FText::AsNumber(State.FoodsPerMeal), SecondsLeft));
+		StatusText->SetText(FText::Format(UIText(TEXT("Hud_PickFoods")), FText::AsNumber(State.PickedCount), FText::AsNumber(State.FoodsPerMeal)));
 		break;
 	case EPhase::Eating:
 		StatusText->SetText(UIText(TEXT("Hud_Eating")));
@@ -140,6 +143,8 @@ void UELB_MealHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
 			FoodTexts[Index]->SetColorAndOpacity(FSlateColor(FoodColor));
 		}
 	}
+
+	HoverHintText->SetVisibility(State.Phase == EPhase::Table ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 
 	TArray<FText> PartNames;
 	for (int32 PartIndex = 0; PartIndex < FMath::Min(State.CowPartStage, static_cast<int32>(UE_ARRAY_COUNT(PartKeys))); ++PartIndex)

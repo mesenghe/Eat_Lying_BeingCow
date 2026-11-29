@@ -4,6 +4,8 @@
 #include "../ELB_SaveSubsystem.h"
 #include "../ELB_TransformComponent.h"
 #include "ELB_CowDexWidget.h"
+#include "ELB_EatenListWidget.h"
+#include "ELB_FoodDexWidget.h"
 #include "ELB_FortuneWidget.h"
 #include "ELB_MealHudWidget.h"
 #include "ELB_PreviewBannerWidget.h"
@@ -46,7 +48,7 @@ void AELB_HUD::BeginPlay()
 		TEXT("화면을 건너뛰고 게임 모드의 Temporary Profile로 바로 판을 시작한다(확인용)."),
 		FConsoleCommandDelegate::CreateUObject(this, &AELB_HUD::QuickStart));
 	ScreenCommand = IConsoleManager::Get().RegisterConsoleCommand(TEXT("ELB.Screen"),
-		TEXT("확인용으로 화면을 바로 연다. 예: ELB.Screen Profile (Title, Settings, Profile, Fortune, Dex)"),
+		TEXT("확인용으로 화면을 바로 연다. 예: ELB.Screen Profile (Title, Settings, Profile, Fortune, Dex, FoodDex)"),
 		FConsoleCommandWithArgsDelegate::CreateUObject(this, &AELB_HUD::HandleScreenCommand));
 #endif
 }
@@ -87,9 +89,13 @@ void AELB_HUD::HandleScreenCommand(const TArray<FString>& Args)
 	{
 		ShowCowDex();
 	}
+	else if (Screen == TEXT("FoodDex"))
+	{
+		ShowFoodDex();
+	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ELB_HUD: 사용법: ELB.Screen Title|Settings|Profile|Fortune|Dex"));
+		UE_LOG(LogTemp, Warning, TEXT("ELB_HUD: 사용법: ELB.Screen Title|Settings|Profile|Fortune|Dex|FoodDex"));
 	}
 }
 
@@ -162,11 +168,30 @@ void AELB_HUD::StartRun(const FELB_PlayerProfile& Profile)
 		MealHudWidget = UELB_MenuWidgetBase::Create<UELB_MealHudWidget>(*this);
 		MealHudWidget->AddToViewport();
 	}
+	if (EatenListWidget == nullptr)
+	{
+		EatenListWidget = UELB_MenuWidgetBase::Create<UELB_EatenListWidget>(*this);
+		EatenListWidget->AddToViewport();
+	}
 }
 
 void AELB_HUD::ShowCowDex()
 {
 	ReplaceScreen(EScreen::CowDex, UELB_MenuWidgetBase::Create<UELB_CowDexWidget>(*this));
+}
+
+void AELB_HUD::ShowFoodDex()
+{
+	ReplaceScreen(EScreen::FoodDex, UELB_MenuWidgetBase::Create<UELB_FoodDexWidget>(*this));
+}
+
+void AELB_HUD::ToggleEatenList()
+{
+	const AELB_GameMode* GameMode = GetGameMode();
+	if (EatenListWidget != nullptr && GameMode != nullptr && GameMode->IsRunInProgress())
+	{
+		EatenListWidget->ToggleList();
+	}
 }
 
 void AELB_HUD::ShowResult()
@@ -225,6 +250,9 @@ void AELB_HUD::ChangeLanguage(EELB_Language NewLanguage)
 		break;
 	case EScreen::CowDex:
 		ShowCowDex();
+		break;
+	case EScreen::FoodDex:
+		ShowFoodDex();
 		break;
 	case EScreen::Result:
 		ShowResult();
@@ -289,7 +317,7 @@ void AELB_HUD::ReplaceScreen(EScreen NewScreen, UELB_MenuWidgetBase* NewWidget)
 		CurrentWidget->RemoveFromParent();
 	}
 
-	static const TCHAR* const ScreenNames[] = { TEXT("없음(플레이)"), TEXT("타이틀"), TEXT("설정"), TEXT("프로필"), TEXT("운세"), TEXT("도감"), TEXT("결과") };
+	static const TCHAR* const ScreenNames[] = { TEXT("없음(플레이)"), TEXT("타이틀"), TEXT("설정"), TEXT("프로필"), TEXT("운세"), TEXT("도감"), TEXT("음식 도감"), TEXT("결과") };
 	UE_LOG(LogTemp, Log, TEXT("ELB_HUD: 화면 전환: %s"), ScreenNames[static_cast<int32>(NewScreen)]);
 
 	CurrentScreen = NewScreen;

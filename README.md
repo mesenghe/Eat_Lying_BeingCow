@@ -8,11 +8,12 @@ Made for **Game Off 2026** with Unreal Engine 5.8 (C++).
 
 ## How to play
 
-- **Left-click only.** A run takes under 5 minutes.
-- **Pick** 2 of the 4 dishes on the table. Your character walks over and eats them.
-- **Lie down** on the bed or sofa as soon as you finish. The sooner you lie down, the more cow you become.
-- After nine meals, see what you turned into. There are 17 possible results to collect in the Cow Dex.
-- Korean and English are supported (Settings on the title screen).
+- **Left-click to play.** A run takes about 5 minutes.
+- **Pick** up to 2 of the 4 dishes on the table, with no time limit. Hover over a dish to see where it's from, or click the button by the table to look closer. You can also skip the meal.
+- **Lie down** on the bed or sofa as soon as you finish. The sooner you lie down, the more cow you become. Stay up and you'll probably stay human.
+- Press **Tab** to see what you've eaten so far.
+- After nine meals, see what you turned into and drag to spin it around. There are 17 possible results to collect in the Cow Dex; click ??? for a hint. The Food Dex lists all 42 dishes.
+- Starts in English. Korean is available in Settings on the title screen.
 
 Your birth date and gender are used only for the current run and are never saved.
 
@@ -55,11 +56,12 @@ This game was made with extensive use of generative AI (Claude, GPT, Gemini). A 
 
 ## 놀이 방법
 
-- **마우스 왼쪽 클릭만** 사용하고, 한 판은 5분 이내입니다.
-- 식탁의 음식 4개 중 2개를 **고르면** 식탁으로 걸어가 먹습니다.
-- 다 먹으면 침대나 소파에 **누우세요.** 빨리 누울수록 소에 가까워집니다.
-- 9끼를 먹으면 결과가 나옵니다. 17가지 결과를 도감에 모을 수 있습니다.
-- 한국어와 영어를 지원합니다.
+- **마우스 왼쪽 클릭**으로 하고, 한 판은 5분 안팎입니다.
+- 식탁의 음식 4개 중 2개까지 시간제한 없이 **고르면** 식탁으로 걸어가 먹습니다. 음식에 마우스를 올리면 나라가 나오고, 식탁 옆 버튼으로 가까이 볼 수 있습니다. 안 먹고 잘 수도 있습니다.
+- 다 먹으면 침대나 소파에 **누우세요.** 빨리 누울수록 소에 가까워지고, 늦으면 사람으로 남기 쉽습니다.
+- **Tab** 키로 지금까지 먹은 음식을 볼 수 있습니다.
+- 9끼가 지나면 결과가 나오고, 마우스로 끌어 돌려 볼 수 있습니다. 17가지 결과를 도감에 모으고, ???를 누르면 힌트가 나옵니다. 음식 도감에는 42종이 모두 있습니다.
+- 처음에는 영어로 나오며 설정에서 한국어로 바꿀 수 있습니다.
 
 생년월일과 성별은 그 판에서만 쓰고 저장하지 않습니다.
 

@@ -27,8 +27,8 @@ void UELB_SaveSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	if (SaveGame == nullptr)
 	{
 		SaveGame = Cast<UELB_SaveGame>(UGameplayStatics::CreateSaveGameObject(UELB_SaveGame::StaticClass()));
-		const FString SystemLanguage = FInternationalization::Get().GetCurrentCulture()->GetTwoLetterISOLanguageName();
-		SaveGame->Language = SystemLanguage == TEXT("ko") ? EELB_Language::Korean : EELB_Language::English;
+		// 저장 파일의 기본값(한국어)은 이전 저장 파일을 읽는 기준이라 바꾸지 않고, 첫 실행에만 영어로 정한다.
+		SaveGame->Language = EELB_Language::English;
 		UE_LOG(LogTemp, Log, TEXT("ELB_SaveSubsystem: 저장 파일이 없어 새로 만듭니다. 시작 언어: %s"),
 			*StaticEnum<EELB_Language>()->GetNameStringByValue(static_cast<int64>(SaveGame->Language)));
 	}

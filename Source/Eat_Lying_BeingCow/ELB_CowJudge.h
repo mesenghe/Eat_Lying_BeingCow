@@ -19,7 +19,7 @@ enum class EELB_JudgeOutcome : uint8
 struct FELB_JudgeThresholds
 {
 	// 이 값 이상이면 반인반소.
-	float HalfCowMinPower = 100.0f;
+	float HalfCowMinPower = 140.0f;
 
 	// 이 값 이상이면 완전한 소.
 	float CowMinPower = 200.0f;

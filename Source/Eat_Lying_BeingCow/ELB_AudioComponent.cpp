@@ -22,6 +22,7 @@ void UELB_AudioComponent::BeginPlay()
 
 	if (AELB_GameMode* GameMode = Cast<AELB_GameMode>(GetOwner()))
 	{
+		GameMode->OnEatingStarted.AddUObject(this, &UELB_AudioComponent::HandleEatingStarted);
 		GameMode->OnFoodEaten.AddUObject(this, &UELB_AudioComponent::HandleFoodEaten);
 		GameMode->OnPlayerLaidDown.AddUObject(this, &UELB_AudioComponent::HandlePlayerLaidDown);
 		GameMode->OnRunFinished.AddUObject(this, &UELB_AudioComponent::HandleRunFinished);
@@ -45,6 +46,7 @@ void UELB_AudioComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 	if (AELB_GameMode* GameMode = Cast<AELB_GameMode>(GetOwner()))
 	{
+		GameMode->OnEatingStarted.RemoveAll(this);
 		GameMode->OnFoodEaten.RemoveAll(this);
 		GameMode->OnPlayerLaidDown.RemoveAll(this);
 		GameMode->OnRunFinished.RemoveAll(this);
@@ -88,6 +90,10 @@ void UELB_AudioComponent::PlaySoundEvent(EELB_SoundEvent Event)
 	case EELB_SoundEvent::Eat:
 		Sound = Config->EatSound;
 		Volume = Config->EatVolume;
+		break;
+	case EELB_SoundEvent::Chew:
+		Sound = Config->ChewSound;
+		Volume = Config->ChewVolume;
 		break;
 	case EELB_SoundEvent::LieDown:
 		Sound = Config->LieDownSound;
@@ -143,6 +149,11 @@ int32 UELB_AudioComponent::GetPlayedCount(EELB_SoundEvent Event) const
 	return PlayedCounts.FindRef(Event);
 }
 
+void UELB_AudioComponent::HandleEatingStarted()
+{
+	PlaySoundEvent(EELB_SoundEvent::Chew);
+}
+
 void UELB_AudioComponent::HandleFoodEaten()
 {
 	PlaySoundEvent(EELB_SoundEvent::Eat);
@@ -180,7 +191,7 @@ namespace
 	// 확인용 콘솔 명령: 먹기·눕기·변신·버튼·배경음악 소리를 즉시 시험 재생한다.
 	FAutoConsoleCommandWithWorldAndArgs GTestSoundCommand(
 		TEXT("ELB.TestSound"),
-		TEXT("확인용 사운드 시험 재생. 예: ELB.TestSound Eat | Lie | Transform | Button | Bgm"),
+		TEXT("확인용 사운드 시험 재생. 예: ELB.TestSound Eat | Chew | Lie | Transform | Button | Bgm"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic([](const TArray<FString>& Args, UWorld* World)
 		{
 			if (World == nullptr)
@@ -202,6 +213,10 @@ namespace
 			else if (Kind.Equals(TEXT("Transform"), ESearchCase::IgnoreCase) || Kind.Equals(TEXT("Moo"), ESearchCase::IgnoreCase))
 			{
 				AudioComp->PlaySoundEvent(EELB_SoundEvent::Transform);
+			}
+			else if (Kind.Equals(TEXT("Chew"), ESearchCase::IgnoreCase))
+			{
+				AudioComp->PlaySoundEvent(EELB_SoundEvent::Chew);
 			}
 			else if (Kind.Equals(TEXT("Button"), ESearchCase::IgnoreCase))
 			{

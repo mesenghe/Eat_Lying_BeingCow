@@ -10,6 +10,7 @@
 
 class AELB_GameMode;
 class IConsoleObject;
+class UELB_EatenListWidget;
 class UELB_MenuWidgetBase;
 struct FCompositeFont;
 
@@ -36,6 +37,12 @@ public:
 
 	// 도감 화면을 보여 준다.
 	void ShowCowDex();
+
+	// 음식 도감 화면을 보여 준다.
+	void ShowFoodDex();
+
+	// 플레이 중 먹은 음식 목록을 펼치거나 접는다.
+	void ToggleEatenList();
 
 	// 9끼 판정 결과 카드를 보여 준다. 게임 모드가 판을 끝내면 불린다.
 	void ShowResult();
@@ -76,6 +83,7 @@ private:
 		Profile,
 		Fortune,
 		CowDex,
+		FoodDex,
 		Result
 	};
 
@@ -96,6 +104,10 @@ private:
 	// 플레이 중 왼쪽 위 HUD. 판을 시작할 때 만든다.
 	UPROPERTY(Transient)
 	TObjectPtr<UELB_MenuWidgetBase> MealHudWidget;
+
+	// 플레이 중 오른쪽 위 먹은 음식 목록. 판을 시작할 때 만든다.
+	UPROPERTY(Transient)
+	TObjectPtr<UELB_EatenListWidget> EatenListWidget;
 
 	// 확인용 미리보기에서 왼쪽 위에 띄우는 안내 위젯.
 	UPROPERTY(Transient)

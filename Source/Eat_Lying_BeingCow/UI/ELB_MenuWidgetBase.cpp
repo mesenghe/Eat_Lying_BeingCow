@@ -78,6 +78,12 @@ void UELB_MenuWidgetBase::BuildRoot()
 		{
 			CanvasSlot->SetAutoSize(true);
 			CanvasSlot->SetPosition(FVector2D(24.0f, 24.0f));
+			if (IsOverlayOnRight())
+			{
+				CanvasSlot->SetAnchors(FAnchors(1.0f, 0.0f));
+				CanvasSlot->SetAlignment(FVector2D(1.0f, 0.0f));
+				CanvasSlot->SetPosition(FVector2D(-24.0f, 24.0f));
+			}
 		}
 		WidgetTree->RootWidget = Canvas;
 		SetVisibility(ESlateVisibility::HitTestInvisible);

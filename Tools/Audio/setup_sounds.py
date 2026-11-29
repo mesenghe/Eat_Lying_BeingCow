@@ -15,6 +15,7 @@ import unreal as ue
 
 APPLY = "--apply" in sys.argv[1:] or "--apply" in " ".join(sys.argv)
 REBUILD = "--rebuild" in sys.argv[1:] or "--rebuild" in " ".join(sys.argv)
+NEW_ONLY = "--new-only" in sys.argv[1:] or "--new-only" in " ".join(sys.argv)
 QUIT = "--quit" in sys.argv[1:] or "--quit" in " ".join(sys.argv)
 
 SAMPLE_RATE = 44100
@@ -95,6 +96,28 @@ def synth_eat():
                 pop = math.sin(2.0 * math.pi * freq * dt) + 0.35 * math.sin(4.0 * math.pi * freq * dt)
                 val += env * (0.48 * pop + 0.65 * crunch[i])
         samples[i] = val * 0.72
+    return samples
+
+
+def synth_chew():
+    # 우물우물 씹는 소리: 낮은 입안 울림과 짧은 바삭임을 세 번 반복한다 (~0.76s, 먹는 동작 0.8초 안에 끝남)
+    dur = 0.76
+    n = int(dur * SAMPLE_RATE)
+    rng = random.Random(101301)
+    noise = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    crisp = biquad_bandpass(noise, 2100.0, 1.4)
+    mouth = biquad_bandpass(noise, 520.0, 2.6)
+    samples = [0.0] * n
+    for k, start in enumerate((0.02, 0.26, 0.50)):
+        for i in range(int(0.22 * SAMPLE_RATE)):
+            idx = int(start * SAMPLE_RATE) + i
+            if idx >= n:
+                break
+            dt = i / float(SAMPLE_RATE)
+            close = math.exp(-((dt - 0.035) / 0.022) ** 2)
+            squish = math.exp(-((dt - 0.115) / 0.045) ** 2)
+            hum = math.sin(2.0 * math.pi * (150.0 - 12.0 * k) * dt) * math.exp(-dt * 13.0)
+            samples[idx] += (0.95 - 0.12 * k) * (0.62 * close * crisp[idx] + 1.25 * squish * mouth[idx] + 0.16 * hum)
     return samples
 
 
@@ -299,6 +322,7 @@ def synth_bgm_lazy_room():
 
 SOUNDS = [
     ("SFX_Eat.wav", "SW_ELB_Eat", "eat_sound", False, synth_eat),
+    ("SFX_Chew.wav", "SW_ELB_Chew", "chew_sound", False, synth_chew),
     ("SFX_LieDown.wav", "SW_ELB_LieDown", "lie_down_sound", False, synth_lie_down),
     ("SFX_TransformMoo.wav", "SW_ELB_TransformMoo", "transform_sound", False, synth_transform_moo),
     ("SFX_ButtonClick.wav", "SW_ELB_ButtonClick", "button_click_sound", False, synth_button_click),
@@ -315,6 +339,9 @@ def ensure_wav_and_sound_wave(wav_name, asset_name, is_looping, synth_fn):
 
     if not APPLY:
         return None
+    # --new-only: 이미 있는 소리와 게임 모드 Blueprint는 건드리지 않고 새 소리와 사운드 데이터 에셋만 갱신한다.
+    if NEW_ONLY and wav_exists and asset_exists:
+        return ue.load_asset(asset_path)
 
     if REBUILD or not wav_exists:
         write_wav(wav_path, synth_fn())
@@ -387,7 +414,8 @@ def main():
         for wav_name, asset_name, _, is_looping, synth_fn in SOUNDS:
             imported[asset_name] = ensure_wav_and_sound_wave(wav_name, asset_name, is_looping, synth_fn)
         config = ensure_sound_config_data_asset(imported)
-        assign_to_game_mode(config)
+        if not NEW_ONLY:
+            assign_to_game_mode(config)
         log("완료")
     finally:
         if QUIT:
