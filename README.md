@@ -1,44 +1,76 @@
-# Unreal Agent Template
+# Eat, Lying, Being Cow (먹고 눕고 소되라)
 
-Unreal Engine 1인 개발 프로젝트에서 여러 AI 에이전트(GPT/Codex, Claude, Gemini)를 함께 운영하기 위한 에이전트 문서(하네스) 템플릿입니다.
-CodexYahoo 프로젝트(UE 5.8, 2026-08~11)의 운영 문서를 회고해 만들었습니다.
+> "Lie down right after eating, and you'll turn into a cow!"
 
-## 구성
+A short, comedic low-poly simulation based on an old Korean saying. Spend three days in a tiny studio apartment, eat food from around the world, and flop onto the bed or sofa. What you eat and how fast you lie down decide what you become on the third night.
 
-```
-AgentTemplate/
-├─ README.md          이 문서 (템플릿 사용·관리 방법)
-├─ BOOTSTRAP.md       새 프로젝트에 적용하는 순서
-├─ CHANGELOG.md       템플릿 버전별 변경 기록
-├─ TEMPLATE_VERSION   현재 템플릿 버전
-└─ template/          ← 이 폴더의 내용을 새 UE 프로젝트 루트에 그대로 복사
-   ├─ AGENTS.md       모든 에이전트의 진입점 (규칙 원본)
-   ├─ CLAUDE.md       AGENTS.md를 가리키는 포인터 (Claude)
-   ├─ GEMINI.md       AGENTS.md를 가리키는 포인터 (Gemini)
-   ├─ Agent/
-   │  ├─ AGENTS.md    문서 맵과 읽기 트리거
-   │  ├─ PROJECT.md   프로젝트 기본 사실 (새 프로젝트마다 작성)
-   │  ├─ docs/        규칙 문서 + 기록 문서(빈 양식)
-   │  ├─ Tasks/       task 양식, 요청 양식
-   │  └─ Design/      GDD 양식, 에디터 작업 참고 가이드
-   └─ Tools/          패키징·배포 압축·문서 검사 스크립트
-```
+Made for **Game Off 2026** with Unreal Engine 5.8 (C++).
 
-## 문서 종류
+## How to play
 
-| 종류 | 문서 | 새 프로젝트에서 |
-| --- | --- | --- |
-| 규칙 | HARNESS, WORKFLOW, AGENT_COORDINATION, TESTING, STYLEGUIDE, TASK_WRITING, NETWORK_CHECKLIST, RELEASE_CHECKLIST | 그대로 사용 |
-| 장부 | RULE_ORIGINS, AUDIT_LOG | 그대로 가져감 (규칙의 출처 이력이므로 비우지 않음) |
-| 양식 | PROJECT, ARCHITECTURE 구조 섹션, Design/GDD_TEMPLATE | 채워서 사용 |
-| 기록 | PLANS, LOGS, PENDING_ISSUES | 빈 상태로 시작 |
+- **Left-click only.** A run takes under 5 minutes.
+- **Pick** 2 of the 4 dishes on the table. Your character walks over and eats them.
+- **Lie down** on the bed or sofa as soon as you finish. The sooner you lie down, the more cow you become.
+- After nine meals, see what you turned into. There are 17 possible results to collect in the Cow Dex.
+- Korean and English are supported (Settings on the title screen).
 
-## 템플릿 관리 원칙
+Your birth date and gender are used only for the current run and are never saved.
 
-- 프로젝트 진행 중 바뀐 규칙은 그 프로젝트의 `Agent/`에 먼저 반영합니다. 다음 프로젝트에도 필요한 변경만 프로젝트 종료 회고(`docs/HARNESS.md`) 때 이 템플릿으로 옮깁니다.
-- 템플릿을 고치면 `CHANGELOG.md`에 기록하고 `TEMPLATE_VERSION`을 올립니다.
-  - 주 버전(2.0.0): 작업 흐름·승인 양식처럼 절차가 바뀜
-  - 부 버전(1.1.0): 규칙·문서 추가
-  - 수 버전(1.0.1): 문구·오타·예시 수정
-- 규칙을 추가·변경할 때는 `template/Agent/docs/RULE_ORIGINS.md`에 출처를 함께 남깁니다.
-- 이 폴더는 형상관리(git)를 사용하지 않습니다. 큰 변경 전에는 폴더를 날짜 이름으로 복사해 두는 것을 권장합니다.
+## Build from source
+
+Requirements: Windows 10 or later (64-bit), Unreal Engine 5.8, Visual Studio with the C++ game development workload, and Git LFS.
+
+1. Install Git LFS and run `git lfs install` **before** cloning. All game assets are stored in LFS.
+2. Clone the repository.
+3. Right-click `Eat_Lying_BeingCow.uproject`, choose **Generate Visual Studio project files**, then build the `Development Editor` configuration.
+4. Open the project and play `Content/Maps/L_Room`.
+
+Automated tests are under `EatLyingBeingCow` in Session Frontend > Automation. `Tools/package_windows.ps1` makes a Windows package.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `Source/` | Game code (C++) and automated tests |
+| `Content/` | Map, Blueprints, meshes, materials, sounds, localization |
+| `Data/` | Source data: food, cow and zodiac tables, Korean translation, fonts, audio |
+| `Tools/` | Editor Python scripts that generate assets, localization and packaging scripts |
+| `Agent/` | Design document, task documents and working rules for the AI agents (Korean) |
+
+## AI usage
+
+This game was made with extensive use of generative AI (Claude, GPT, Gemini). A human directed the idea and design, made the decisions, and play-tested the game. AI wrote most of the code and text, and wrote the scripts that generate the meshes, icons and sounds. The task history is in `Agent/`.
+
+## Credits
+
+- Font: Noto Sans KR, SIL Open Font License 1.1 (`Data/Fonts/OFL.txt`)
+- Sounds and music: synthesized with a script in this repository (`Tools/Audio/setup_sounds.py`)
+- Engine: Unreal Engine
+
+---
+
+# 먹고 눕고 소되라
+
+"먹고 바로 누우면 소 된다"는 말에서 출발한 짧은 코믹 로우폴리 시뮬레이션입니다. 작은 원룸에서 3일 동안 세계 음식을 먹고 침대나 소파에 누우면, 3일째 밤에 무엇이 되었는지 알 수 있습니다. **Game Off 2026** 출품작이며 Unreal Engine 5.8(C++)로 만들었습니다.
+
+## 놀이 방법
+
+- **마우스 왼쪽 클릭만** 사용하고, 한 판은 5분 이내입니다.
+- 식탁의 음식 4개 중 2개를 **고르면** 식탁으로 걸어가 먹습니다.
+- 다 먹으면 침대나 소파에 **누우세요.** 빨리 누울수록 소에 가까워집니다.
+- 9끼를 먹으면 결과가 나옵니다. 17가지 결과를 도감에 모을 수 있습니다.
+- 한국어와 영어를 지원합니다.
+
+생년월일과 성별은 그 판에서만 쓰고 저장하지 않습니다.
+
+## 빌드 방법
+
+64비트 Windows 10 이상, Unreal Engine 5.8, Visual Studio(C++ 게임 개발), Git LFS가 필요합니다.
+
+1. Git LFS를 설치하고 `git lfs install`을 실행한 **뒤에** 저장소를 복제합니다. 게임 에셋은 모두 LFS에 있습니다.
+2. `Eat_Lying_BeingCow.uproject`를 우클릭해 **Generate Visual Studio project files**를 누르고 `Development Editor`로 빌드합니다.
+3. 프로젝트를 열고 `Content/Maps/L_Room`을 실행합니다.
+
+## AI 사용
+
+이 게임은 생성형 AI(Claude, GPT, Gemini)를 많이 사용해 만들었습니다. 구상과 설계 방향, 결정, 플레이 확인은 사람이 했고, 코드와 문구는 대부분 AI가 작성했습니다. 모델, 아이콘, 소리는 AI가 쓴 스크립트로 만들었습니다. 작업 기록은 `Agent/`에 있습니다.
