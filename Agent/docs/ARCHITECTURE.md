@@ -33,22 +33,26 @@
 - C++ 파일 하나하나의 설명은 적지 않는다. 클래스 책임은 각 헤더 상단 주석(docs/STYLEGUIDE.md)에 둔다.
 -->
 
-- `Source/Eat_Lying_BeingCow/`: 게임 모듈 C++. 플레이어 조작·캐릭터, 끼니 진행, 원룸 오브젝트의 공통 동작, 데이터 형식, 판정·프로필·출제 계산, 저장 (예: `ELB_PlayerController`, `ELB_PlayerCharacter`, `ELB_GameMode`, `ELB_RoomObject`, `ELB_DiningTable`, `ELB_GameTypes`, `ELB_CowJudge`, `ELB_ProfileCalc`, `ELB_MealPicker`, `ELB_SaveSubsystem`)
+- `Source/Eat_Lying_BeingCow/`: 게임 모듈 C++. 플레이어 조작·캐릭터, 결과 소 외형 표시, 시간대 조명과 3일차 밤 변신 연출, 사운드 데이터 에셋·재생, 끼니 진행과 HUD·결과 요약 조립, 원룸 오브젝트의 공통 동작, 데이터 형식, 판정·프로필·출제 계산, 저장 (예: `ELB_PlayerController`, `ELB_PlayerCharacter`, `ELB_DisplayCow`, `ELB_RoomLightingComponent`, `ELB_TransformComponent`, `ELB_AudioComponent`, `ELB_SoundConfigDataAsset`, `ELB_GameMode`, `ELB_RunSummary`, `ELB_RoomObject`, `ELB_DiningTable`, `ELB_GameTypes`, `ELB_CowJudge`, `ELB_ProfileCalc`, `ELB_MealPicker`, `ELB_SaveSubsystem`)
 - `Source/Eat_Lying_BeingCow/UI/`: 화면 흐름을 맡는 HUD와 위젯 에셋 없이 C++로 만드는 화면 위젯 (예: `ELB_HUD`, `ELB_MenuWidgetBase`, `ELB_TitleWidget`)
 - `Source/Eat_Lying_BeingCow/Tests/`: 에디터 Session Frontend에서 실행하는 자동 테스트 (예: `ELB_CowJudgeTest`, `ELB_ProfileCalcTest`)
 - `Data/`: 데이터 테이블의 CSV 원본. 에디터에서 Content의 Data 폴더로 가져와 데이터 테이블 에셋을 만든다 (예: `ELB_Foods.csv`, `ELB_Cows.csv`)
 - `Content/Maps/`: 레벨 (예: `L_Room`)
 - `Content/Blueprints/`: C++ 클래스를 상속한 Blueprint와 게임 모드, 캐릭터 (예: `BP_ELB_GameMode`, `BP_Table`)
 - `Content/Input/`: Enhanced Input 액션과 매핑 컨텍스트 (예: `IA_Click`, `IMC_Default`)
-- `Content/Materials/`: 프로젝트 공용 머티리얼 (예: `M_ELB_SolidColor`)
+- `Content/Materials/`: 프로젝트 공용 머티리얼과 결과 소 털·무늬 머티리얼 (예: `M_ELB_SolidColor`, `M_ELB_CowCoat`, `M_ELB_CowPartColors`)
+- `Content/Meshes/`: 게임에서 사용하는 제작 메시 (예: 플레이어의 중립 소 부위, 결과 소 기본 메시와 품종 파츠, 식탁 접시와 1차 음식 27종 3D 메시, 원룸 가구·창문 소품)
 - `Content/Data/`: `Data/`의 CSV에서 가져온 데이터 테이블 (예: `DT_Foods`, `DT_Cows`)
 - `Content/StringTables/`: 화면 문구 원문 테이블 CSV. 게임 모듈이 시작할 때 등록한다 (예: `ST_Foods.csv`, `ST_UI.csv`)
 - `Content/Localization/`: 현지화 수집·번역·컴파일 결과(언어별 Game.po, Game.locres). `Tools/Localization/run_localization.ps1`이 만든다
 - `Content/Fonts/`: 글꼴 면 에셋 (예: `FF_NotoSansKR_Regular`)
+- `Content/Audio/`: 효과음·배경음악 `SoundWave` 에셋과 사운드 설정 데이터 에셋 (예: `DA_ELB_SoundConfig`, `SW_ELB_Eat`, `SW_ELB_BgmLazyRoom`)
 - `Data/Localization/`: 한국어 번역 원본 CSV (예: `ELB_Korean.csv`)
 - `Data/Fonts/`: 글꼴 원본 파일과 라이선스 원문 (예: `NotoSansKR-Regular.otf`, `OFL.txt`)
+- `Data/Audio/`: 직접 합성한 효과음·배경음악 WAV 원본 (예: `SFX_Eat.wav`, `BGM_LazyRoom.wav`)
 - `Tools/Localization/`: 현지화 실행과 번역 채우기 스크립트 (예: `run_localization.ps1`, `apply_korean_po.py`)
 - `Tools/Data/`: 데이터 테이블 가져오기와 Blueprint 기본값 지정용 에디터 Python 스크립트, 데이터 CSV 생성 스크립트, 글꼴 가져오기 (예: `import_data_tables.py`, `make_lunar_new_year_csv.py`, `import_fonts.py`)
+- `Tools/Audio/`: WAV 음원 합성·임포트와 사운드 데이터 에셋 연결용 에디터 Python 스크립트 (예: `setup_sounds.py`)
 
 
 ## 권장 파일 배치

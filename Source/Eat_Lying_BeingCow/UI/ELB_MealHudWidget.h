@@ -18,14 +18,13 @@ class EAT_LYING_BEINGCOW_API UELB_MealHudWidget : public UELB_MenuWidgetBase
 protected:
 	virtual void BuildContent(UVerticalBox& Content) override;
 	virtual bool IsCornerOverlay() const override { return true; }
+	// 가장 긴 안내 문구(영어 눕기 안내)가 한 줄에 들어가는 너비.
+	virtual float GetOverlayWidth() const override { return 576.0f; }
 
 	// 매 프레임 게임 모드의 끼니 상태를 읽어 글자와 게이지를 바꾼다.
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
 private:
-	// 음식 메시가 생기기 전까지 자리를 구분하는 모양 이름(Sphere 등)을 지금 언어로 바꾼다. 문구가 없으면 그대로 쓴다.
-	static FText GetShapeText(const FString& ShapeName);
-
 	UPROPERTY(Transient)
 	TObjectPtr<UTextBlock> MealText;
 

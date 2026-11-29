@@ -1,4 +1,4 @@
-// 3일 × 3끼의 진행 순서와 끼니 안의 단계(식탁, 식후, 누움)를 관리하고, 끼니 음식 출제 호출과 점수 누적, 9끼 뒤 판정 호출을 맡는다. 판 시작에 프로필 보정과 목표 소를 정한다. 계산 자체는 ELB_CowJudge·ELB_ProfileCalc·ELB_MealPicker가 한다.
+// 3일 × 3끼의 진행 순서와 끼니 안의 단계(식탁, 식후, 누움)를 관리하고, 끼니 음식 출제 호출과 점수 누적, 9끼 뒤 판정 호출을 맡는다. 판 시작에 프로필 보정을 정한다. 계산은 ELB_CowJudge·ELB_ProfileCalc·ELB_MealPicker가, HUD·결과 요약 조립은 ELB_RunSummary가 한다.
 
 #pragma once
 
@@ -6,67 +6,19 @@
 #include "ELB_CowJudge.h"
 #include "ELB_GameTypes.h"
 #include "ELB_ProfileCalc.h"
+#include "ELB_RunSummary.h"
 #include "GameFramework/GameModeBase.h"
 #include "ELB_GameMode.generated.h"
 
 class AELB_DiningTable;
+class AELB_DisplayCow;
 class IConsoleObject;
 class UDataTable;
+class UELB_AudioComponent;
+class UELB_RoomLightingComponent;
+class UELB_SoundConfigDataAsset;
+class UELB_TransformComponent;
 class UFontFace;
-
-// 플레이 HUD가 읽는 지금 끼니 상태. 계열·점수·소력처럼 결과를 드러내는 값은 넣지 않는다(GDD 6번 진행 피드백 규칙).
-struct FELB_MealHudState
-{
-	enum class EPhase : uint8
-	{
-		NotStarted,
-		Table,
-		AfterMeal,
-		Lying,
-		Finished
-	};
-
-	struct FFood
-	{
-		FText Name;
-
-		// 음식 메시가 생기기 전까지 자리를 구분하는 모양 이름(Sphere 등).
-		FString ShapeName;
-
-		bool bEaten = false;
-	};
-
-	EPhase Phase = EPhase::NotStarted;
-	int32 MealIndex = 0;
-	int32 MealCount = 9;
-	int32 MealsPerDay = 3;
-	int32 EatenCount = 0;
-	int32 FoodsPerMeal = 2;
-
-	// 지금 단계의 남은 시간(초)과 남은 시간 비율(1 → 0).
-	float SecondsLeft = 0.0f;
-	float TimeFraction = 0.0f;
-
-	// 식후 단계에서 지금 누우면 받는 배율. 버팀 구간이면 버팀 배율.
-	float CurrentMultiplier = 1.0f;
-
-	TArray<FFood> Foods;
-	int32 CowPartStage = 0;
-};
-
-// 결과 카드에 보여 줄 판정 결과. 모든 문구는 지금 언어다.
-struct FELB_ResultSummary
-{
-	FText ResultName;
-	FText Comment;
-
-	// 소가 된 결과(소, 잡종소, 황금소)만 순도를 보여 준다.
-	bool bShowPurity = false;
-	float PurityPercent = 0.0f;
-
-	FText TargetName;
-	bool bTargetAchieved = false;
-};
 
 // 중립 소 부위가 하나 돋아날 때 불린다. Part는 새로 돋아난 부위, Stage는 지금까지 돋아난 부위 수다.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FELB_OnCowPartGrown, EELB_CowPart, Part, int32, Stage);
@@ -81,11 +33,37 @@ public:
 	// 매 프레임 끼니 타이머를 진행하도록 Tick을 켜고 GDD 시작값으로 배율 구간을 채운다. 화면 흐름은 AELB_HUD가 맡는다.
 	AELB_GameMode();
 
-	// 프로필과 목표 소의 계열을 받아 한 판(9끼)을 시작한다. 이미 시작했거나 준비가 안 됐으면 false.
-	bool StartRun(const FELB_PlayerProfile& Profile, EELB_CowCategory InTargetCategory);
+	// 프로필을 받아 한 판(9끼)을 시작한다. 이미 시작했거나 준비가 안 됐으면 false.
+	bool StartRun(const FELB_PlayerProfile& Profile);
 
-	// 목표 소 선택 화면에 보여 줄 소 데이터. 계열 순서대로 돌려준다.
+	// 도감에 보여 줄 소 데이터. 계열 순서대로 돌려준다.
 	TArray<FELB_CowRow> GetCowRows() const;
+
+	// 결과 소 외형을 보여 줄 때 스폰하는 표시용 소 Blueprint 클래스.
+	TSubclassOf<AELB_DisplayCow> GetDisplayCowClass() const { return DisplayCowClass; }
+
+	// 9끼 판정 결과를 돌려준다(변신 연출용).
+	const FELB_JudgeResult& GetFinalJudgeResult() const { return FinalResult; }
+
+	// 3일차 밤 변신 연출 컴포넌트를 돌려준다.
+	UELB_TransformComponent* GetTransformComponent() const { return TransformComponent; }
+
+	// 시간대 조명 전환 컴포넌트를 돌려준다.
+	UELB_RoomLightingComponent* GetRoomLightingComponent() const { return RoomLightingComponent; }
+
+	// 배경음악·효과음 재생 컴포넌트를 돌려준다.
+	UELB_AudioComponent* GetAudioComponent() const { return AudioComponent; }
+
+	// 에디터에서 지정한 사운드 데이터 에셋을 돌려준다.
+	const UELB_SoundConfigDataAsset* GetSoundConfig() const { return SoundConfig; }
+
+	// 현재 끼니 번호(0~8)를 돌려준다.
+	int32 GetMealIndex() const { return MealIndex; }
+
+#if !UE_BUILD_SHIPPING
+	// 확인용 엔딩 연출 명령(ELB.TestTransform)에서 결과 카드 요약을 맞출 때 쓴다.
+	void ApplyJudgeResultForTest(const FELB_JudgeResult& TestResult);
+#endif
 
 	// 플레이 HUD가 매 프레임 읽는 지금 끼니 상태.
 	FELB_MealHudState GetMealHudState() const;
@@ -99,16 +77,14 @@ public:
 	// 9끼 판정이 끝나면 불린다. HUD가 결과 카드를 띄운다.
 	FSimpleMulticastDelegate OnRunFinished;
 
-	// 음식 하나를 먹었을 때(클릭·시간 초과 모두), 눕기 배율이 확정됐을 때, 새 끼니가 시작될 때 불린다. 캐릭터 동작에 쓴다.
+	// 음식 하나를 먹었을 때(클릭·시간 초과 모두), 눕기 배율이 확정됐을 때, 실제로 가구에 누웠을 때, 새 끼니가 시작될 때 불린다. 캐릭터 동작·사운드에 쓴다.
 	FSimpleMulticastDelegate OnFoodEaten;
 	FSimpleMulticastDelegate OnLieDownConfirmed;
+	FSimpleMulticastDelegate OnPlayerLaidDown;
 	FSimpleMulticastDelegate OnMealStarted;
 
 	// 캐릭터가 가구 위에 실제로 누웠음을 알린다. 이때부터 다음 끼니까지 빨리감기 시간이 흐른다.
 	void NotifyPlayerLaidDown();
-
-	// 빠른 확인용 임시 목표 소의 계열(콘솔 명령 ELB.QuickStart가 씀).
-	EELB_CowCategory GetTemporaryTargetCategory() const { return TemporaryTargetCategory; }
 
 	// 판을 시작하지 않고 프로필 계산 결과만 돌려준다(운세 화면용). 날짜가 맞지 않거나 데이터가 없으면 false.
 	bool EvaluateProfile(const FELB_PlayerProfile& Profile, FELB_ProfileResult& OutResult) const;
@@ -171,17 +147,11 @@ private:
 	// 해당 번호의 끼니를 시작하고 음식을 뽑는다. 마지막 끼니를 넘으면 판정한다.
 	void StartMeal(int32 NewMealIndex);
 
-	// 음식 목록과 태그를 모아 두고, 목표 계열 음식을 보장할 끼니를 정한다.
+	// 음식 목록과 태그를 모아 두고, 판마다 다른 출제가 나오게 난수를 준비한다.
 	void PrepareFoodPicking();
 
-	// 이번 끼니 음식을 ELB_MealPicker로 식탁 자리 수만큼 뽑는다. 보장 끼니면 목표 계열 음식이 최소 1개 들어간다.
+	// 이번 끼니 음식을 ELB_MealPicker로 식탁 자리 수만큼 뽑는다.
 	void PickFoodsForMeal();
-
-	// 로그용 소 이름과 나라(GetCowDisplayText의 문자열).
-	FString GetCowDisplayName(EELB_CowCategory Category) const { return GetCowDisplayText(Category).ToString(); }
-
-	// 판정 결과의 코멘트. 소 결과는 소 데이터의 코멘트(남성이면 남성용이 있을 때 그것), 특수 결과는 ST_UI 코멘트.
-	FText GetResultComment() const;
 
 	// 음식 하나를 먹은 것으로 처리하고, 2개째면 식후 타이머를 시작한다.
 	void EatFood(int32 SlotIndex, bool bEatenAutomatically);
@@ -204,20 +174,8 @@ private:
 	// 음식 행 이름으로 화면·로그용 음식 이름을 돌려준다.
 	FString GetFoodDisplayName(FName FoodRowName) const;
 
-	// 판정 결과의 이름(사람 그대로, 반인반소, 잡종소, 황금소, 소 이름과 나라)을 지금 언어로 돌려준다.
-	FText GetResultDisplayText() const;
-
-	// 로그용 결과 이름.
-	FString GetResultDisplayName() const { return GetResultDisplayText().ToString(); }
-
-	// 계열별 점수를 "Korea 15.0, China 5.0" 형태로 만든다. 점수가 0인 계열은 includeZero가 false면 뺀다.
-	static FString FormatCategoryScores(const FELB_CategoryScores& Scores, bool bIncludeZero);
-
 	// 로그용 끼니 이름(예: "1일차 아침")을 돌려준다.
 	FString GetMealLabel() const;
-
-	// 음식 행 이름으로 화면용 음식 이름(지금 언어)을 돌려준다.
-	FText GetFoodDisplayText(FName FoodRowName) const;
 
 	// 음식 데이터 테이블. 행 구조는 ELB_FoodRow.
 	UPROPERTY(EditDefaultsOnly, Category = "Data")
@@ -226,6 +184,26 @@ private:
 	// 소 데이터 테이블. 행 구조는 ELB_CowRow.
 	UPROPERTY(EditDefaultsOnly, Category = "Data")
 	TObjectPtr<UDataTable> CowTable;
+
+	// 결과 소 외형을 보여 줄 표시용 소 Blueprint 클래스.
+	UPROPERTY(EditDefaultsOnly, Category = "Data")
+	TSubclassOf<AELB_DisplayCow> DisplayCowClass;
+
+	// 9끼 종료 후 3일차 밤 변신 연출을 맡는 컴포넌트.
+	UPROPERTY(VisibleAnywhere, Category = "Transform")
+	TObjectPtr<UELB_TransformComponent> TransformComponent;
+
+	// 끼니별 아침·점심·저녁 및 3일차 밤 조명을 맡는 컴포넌트.
+	UPROPERTY(VisibleAnywhere, Category = "Lighting")
+	TObjectPtr<UELB_RoomLightingComponent> RoomLightingComponent;
+
+	// 배경음악과 효과음 재생을 맡는 컴포넌트.
+	UPROPERTY(VisibleAnywhere, Category = "Sound")
+	TObjectPtr<UELB_AudioComponent> AudioComponent;
+
+	// 먹기·눕기·변신·버튼 효과음과 배경음악 에셋을 담는 사운드 데이터 에셋.
+	UPROPERTY(EditDefaultsOnly, Category = "Sound")
+	TObjectPtr<UELB_SoundConfigDataAsset> SoundConfig;
 
 	// 별자리 데이터 테이블. 행 구조는 ELB_ZodiacRow.
 	UPROPERTY(EditDefaultsOnly, Category = "Data")
@@ -263,14 +241,6 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Profile", meta = (ClampMin = "0.0"))
 	float OxYearMultiplier = 1.1f;
 
-	// 콘솔 명령 ELB.QuickStart로 바로 시작할 때 쓰는 임시 목표 소의 계열.
-	UPROPERTY(EditDefaultsOnly, Category = "Target")
-	EELB_CowCategory TemporaryTargetCategory = EELB_CowCategory::Korea;
-
-	// 9끼 중 식탁에 목표 계열 음식을 최소 1개 보장하는 끼니 수.
-	UPROPERTY(EditDefaultsOnly, Category = "Target", meta = (ClampMin = "0", ClampMax = "9"))
-	int32 GuaranteedMealCount = 7;
-
 	// 음식이 놓인 뒤 2개를 고를 수 있는 최대 시간(초).
 	UPROPERTY(EditDefaultsOnly, Category = "Meal", meta = (ClampMin = "0.1"))
 	float TableTimeLimit = 8.0f;
@@ -307,9 +277,17 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Cow Parts")
 	TArray<float> CowPartThresholds;
 
+	// 가구에 실제로 누운 뒤 소 부위가 돋아나기까지 기다리는 시간(초). 눕는 자세가 먼저 보인 뒤 변화가 나타나게 한다.
+	UPROPERTY(EditDefaultsOnly, Category = "Cow Parts", meta = (ClampMin = "0.0"))
+	float CowPartGrowDelayAfterLying = 0.3f;
+
 	// (1위 − 2위)가 1위 점수의 이 비율보다 작으면 잡종소.
 	UPROPERTY(EditDefaultsOnly, Category = "Judge", meta = (ClampMin = "0.0", ClampMax = "1.0"))
-	float HybridGapRatio = 0.15f;
+	float HybridGapRatio = 0.10f;
+
+	// 황금소가 되는 데 필요한 최소 순도(%).
+	UPROPERTY(EditDefaultsOnly, Category = "Judge", meta = (ClampMin = "0.0", ClampMax = "100.0"))
+	float GoldenMinPurity = 35.0f;
 
 	// 음식을 올려 둘 맵의 식탁.
 	UPROPERTY(Transient)
@@ -334,8 +312,9 @@ private:
 	// 현재 단계가 시작된 뒤 흐른 시간(초).
 	float PhaseElapsedSeconds = 0.0f;
 
-	// 누움 단계에서 캐릭터가 실제로 누웠는지와, 눕기를 기다린 시간(초).
+	// 누움 단계에서 캐릭터가 실제로 누웠는지, 이번 누움에서 소 부위 단계 갱신을 마쳤는지, 눕기를 기다린 시간(초).
 	bool bPlayerLaidDown = false;
+	bool bCowPartUpdatedThisLying = false;
 	float LyingWaitSeconds = 0.0f;
 
 	// 이번 끼니에 식탁 자리마다 놓인 음식의 행 이름. 인덱스가 음식 자리 번호다.
@@ -348,20 +327,15 @@ private:
 	TArray<FName> AllFoodRowNames;
 	TArray<TArray<EELB_CowCategory>> AllFoodTags;
 
-	// 끼니 번호별 목표 계열 보장 여부.
-	TArray<bool> GuaranteedMeals;
-
 	// 출제에 쓰는 난수. 판 시작에 새 씨앗으로 초기화한다.
 	FRandomStream FoodRandom;
-
-	// 이번 판의 목표 소 계열. StartRun에서 정한다.
-	EELB_CowCategory TargetCategory = EELB_CowCategory::Korea;
 
 	// 이번 판의 프로필(성별을 결과 코멘트에 씀). 저장하지 않는다.
 	FELB_PlayerProfile ActiveProfile;
 
-	// 판정 결과가 목표 소와 같은지. Finished 단계에서만 의미가 있다.
-	bool bTargetAchieved = false;
+	// 판정 결과로 바뀐 도감 기록과 그 결과의 최고 순도(%). Finished 단계에서만 의미가 있다.
+	EELB_DexRecordChange RecordChange = EELB_DexRecordChange::None;
+	float BestPurityPercent = 0.0f;
 
 	// "즉시" 구간에 누운 끼니 수. 9끼 모두면 황금소 조건 하나를 채운다.
 	int32 ImmediateMealCount = 0;

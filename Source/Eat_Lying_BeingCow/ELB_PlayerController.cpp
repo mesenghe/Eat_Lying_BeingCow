@@ -98,6 +98,12 @@ void AELB_PlayerController::SetupInputComponent()
 // 커서 아래 액터가 가구일 때만 먹기·눕기를 게임 모드에 알리고 이동 명령을 내린다. 이동 중 새 명령은 이전 목적지를 대체한다.
 void AELB_PlayerController::HandleClick()
 {
+	const AELB_PlayerCharacter* PlayerCharacter = GetPawn<AELB_PlayerCharacter>();
+	if (PlayerCharacter != nullptr && !PlayerCharacter->CanAcceptRoomClick())
+	{
+		return;
+	}
+
 	FHitResult HitResult;
 	if (!GetHitResultUnderCursor(ECC_Visibility, false, HitResult))
 	{

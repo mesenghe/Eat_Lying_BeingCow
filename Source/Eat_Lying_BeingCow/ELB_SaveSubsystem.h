@@ -9,6 +9,7 @@
 
 class IConsoleObject;
 class UELB_SaveGame;
+enum class EELB_DexRecordChange : uint8;
 struct FELB_JudgeResult;
 
 UCLASS()
@@ -23,8 +24,11 @@ public:
 	// 임시 콘솔 명령을 지우고, 에디터에서는 게임 언어 미리 보기를 끈다.
 	virtual void Deinitialize() override;
 
-	// 판정 결과를 도감에 기록하고 저장한다. 새로 발견했거나 최고 순도가 올랐으면 true.
-	bool RecordJudgeResult(const FELB_JudgeResult& Result);
+	// 저장하지 않고, 이 결과를 기록하면 도감이 어떻게 바뀌는지만 돌려준다.
+	EELB_DexRecordChange PreviewRecordChange(const FELB_JudgeResult& Result) const;
+
+	// 판정 결과를 도감에 기록하고 저장한다. 기록이 어떻게 바뀌었는지 돌려준다.
+	EELB_DexRecordChange RecordJudgeResult(const FELB_JudgeResult& Result);
 
 	// 이 키(ELB_CowDex 키)의 결과를 발견했는지.
 	UFUNCTION(BlueprintPure, Category = "Save")

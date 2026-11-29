@@ -12,7 +12,7 @@ enum class EELB_JudgeOutcome : uint8
 	HalfCow,	// 소력 중간 구간, 반인반소
 	Cow,		// 소력 충분, 1위 계열의 소
 	Hybrid,		// 소력 충분하지만 1위와 2위가 비슷함, 두 소의 잡종소
-	Golden		// 소띠 + 목표 소 달성 + 9끼 모두 즉시 누움, 황금소(최우선)
+	Golden		// 소띠 + 9끼 모두 즉시 누움 + 순도 기준 이상, 황금소(최우선)
 };
 
 // 판정 구간의 기준값.
@@ -25,7 +25,10 @@ struct FELB_JudgeThresholds
 	float CowMinPower = 200.0f;
 
 	// (1위 − 2위)가 1위 점수의 이 비율보다 작으면 잡종소.
-	float HybridGapRatio = 0.15f;
+	float HybridGapRatio = 0.10f;
+
+	// 황금소가 되려면 순도(%)가 이 값 이상이어야 한다. 여러 판 계산(EatLyingBeingCow.RunBalance)을 보고 정했다.
+	float GoldenMinPurity = 35.0f;
 };
 
 // 황금소 조건을 판단하는 데 필요한 판 정보.
@@ -33,9 +36,6 @@ struct FELB_GoldenCheck
 {
 	// 플레이어가 소띠인지.
 	bool bOxYear = false;
-
-	// 목표 소의 계열. 비어 있으면 황금소가 될 수 없다.
-	TOptional<EELB_CowCategory> TargetCategory;
 
 	// 9끼 모두 "즉시" 구간에 누웠는지.
 	bool bAllMealsImmediate = false;
@@ -93,7 +93,4 @@ namespace ELB_CowJudge
 
 	// 진행 중 소력으로 중립 소 부위가 몇 개 돋아났는지. 기준값 중 소력 이하인 것의 개수다.
 	EAT_LYING_BEINGCOW_API int32 GetCowPartStage(const TArray<float>& PartThresholds, float CowPower);
-
-	// 판정 결과가 목표 소를 달성했는지. 목표 계열의 소이거나 황금소면 달성이다. 잡종소는 다른 결과로 본다.
-	EAT_LYING_BEINGCOW_API bool IsTargetAchieved(const FELB_JudgeResult& Result, EELB_CowCategory TargetCategory);
 }

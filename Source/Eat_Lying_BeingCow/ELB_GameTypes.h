@@ -5,7 +5,11 @@
 #include "CoreMinimal.h"
 #include "Engine/DataTable.h"
 #include "Misc/EnumRange.h"
+#include "UObject/SoftObjectPtr.h"
 #include "ELB_GameTypes.generated.h"
+
+class UMaterialInterface;
+class UStaticMesh;
 
 // 음식 태그이자 결과 소를 정하는 계열. GDD 8번 `소 도감`의 1차 계열 8개다.
 // CSV에서는 이 이름(Dairy, Korea 등)으로 적는다.
@@ -43,6 +47,10 @@ struct FELB_FoodRow : public FTableRowBase
 	// 태그 전체에 나눠 줄 기본점수. 태그가 2개면 반씩 받는다.
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Food", meta = (ClampMin = "0.0"))
 	float BaseScore = 10.0f;
+
+	// 식탁 자리에 올려 둘 로우폴리 3D 음식 정적 메시. 국기나 계열 표시는 넣지 않는다(GDD 6번).
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	TSoftObjectPtr<UStaticMesh> FoodMesh;
 };
 
 // 소 데이터 테이블(DT_Cows)의 한 행. 계열마다 한 행을 둔다.
@@ -70,6 +78,18 @@ struct FELB_CowRow : public FTableRowBase
 	// 남성일 때 대신 쓰는 코멘트. 비어 있으면 Comment를 쓴다(GDD 7번 예: 젖 안 나오는 젖소).
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Cow")
 	FText MaleComment;
+
+	// 기본 소 메시의 털·가죽 슬롯에 입히는 색·무늬 머티리얼.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	TSoftObjectPtr<UMaterialInterface> CoatMaterial;
+
+	// 기본 소 메시에 추가로 붙이는 품종 파츠(귀, 뿔, 혹, 긴 털 등) 정적 메시 목록.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look")
+	TArray<TSoftObjectPtr<UStaticMesh>> PartMeshes;
+
+	// 소 전체 크기 배율(예: 거대한 품종은 1보다 크게).
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = "0.5", ClampMax = "2.5"))
+	float BodyScale = 1.0f;
 };
 
 // 식후 경과 시간이 MaxSecondsAfterMeal 미만일 때 적용하는 눕기 배율 한 구간.

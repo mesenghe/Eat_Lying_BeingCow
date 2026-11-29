@@ -1,37 +1,196 @@
 #include "ELB_DiningTable.h"
 
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/WidgetComponent.h"
 #include "Engine/CollisionProfile.h"
+#include "Engine/DataTable.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+#include "Materials/MaterialInterface.h"
+#include "UI/ELB_FoodLabelWidget.h"
+#include "UI/ELB_HUD.h"
 
-// 음식 자리 4개를 식탁 기준 컴포넌트 아래에 만든다.
+namespace
+{
+	// 원룸 고정 카메라(-750, -750, 800)를 정면으로 향하도록 음식 자리 기본 방향을 맞춘다.
+	const FRotator DefaultSlotRotation(0.0f, -135.0f, 0.0f);
+	const FVector UpperRowLabelOffset(0.0f, 0.0f, 22.0f);
+	const FVector LowerRowLabelOffset(0.0f, 0.0f, -2.5f);
+}
+
 AELB_DiningTable::AELB_DiningTable()
 {
 	FoodSlot1 = CreateFoodSlot(TEXT("FoodSlot1"));
 	FoodSlot2 = CreateFoodSlot(TEXT("FoodSlot2"));
 	FoodSlot3 = CreateFoodSlot(TEXT("FoodSlot3"));
 	FoodSlot4 = CreateFoodSlot(TEXT("FoodSlot4"));
+
+	FoodLabel1 = CreateFoodLabel(TEXT("FoodLabel1"), FoodSlot1, true);
+	FoodLabel2 = CreateFoodLabel(TEXT("FoodLabel2"), FoodSlot2, true);
+	FoodLabel3 = CreateFoodLabel(TEXT("FoodLabel3"), FoodSlot3, false);
+	FoodLabel4 = CreateFoodLabel(TEXT("FoodLabel4"), FoodSlot4, false);
+
+	AppliedMeshes.SetNum(4);
+	AppliedLabels.SetNum(4);
 }
 
-// 음식은 커서 클릭에는 맞아야 하지만, 식탁 위에 있으므로 길찾기 영역에는 영향을 주지 않게 한다.
 UStaticMeshComponent* AELB_DiningTable::CreateFoodSlot(FName SlotName)
 {
 	UStaticMeshComponent* FoodSlot = CreateDefaultSubobject<UStaticMeshComponent>(SlotName);
 	FoodSlot->SetupAttachment(GetRootComponent());
-	// 끼니마다 보이기·숨기기가 바뀌므로 움직일 수 있는 컴포넌트로 둔다.
 	FoodSlot->SetMobility(EComponentMobility::Movable);
+	FoodSlot->SetRelativeRotation(DefaultSlotRotation);
 	FoodSlot->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);
 	FoodSlot->SetCanEverAffectNavigation(false);
+	FoodSlot->SetCastShadow(true);
 	return FoodSlot;
 }
 
-// 음식 자리 4개를 번호 순서대로 모은다.
+UWidgetComponent* AELB_DiningTable::CreateFoodLabel(FName LabelName, UStaticMeshComponent* ParentSlot, bool bAboveFood)
+{
+	UWidgetComponent* FoodLabel = CreateDefaultSubobject<UWidgetComponent>(LabelName);
+	FoodLabel->SetupAttachment(ParentSlot);
+	FoodLabel->SetMobility(EComponentMobility::Movable);
+	FoodLabel->SetRelativeLocation(bAboveFood ? UpperRowLabelOffset : LowerRowLabelOffset);
+	FoodLabel->SetWidgetSpace(EWidgetSpace::Screen);
+	FoodLabel->SetDrawAtDesiredSize(true);
+	FoodLabel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	FoodLabel->SetCanEverAffectNavigation(false);
+	FoodLabel->SetVisibility(false);
+	return FoodLabel;
+}
+
+void AELB_DiningTable::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+	ApplyAppearanceDefaults();
+}
+
+void AELB_DiningTable::BeginPlay()
+{
+	Super::BeginPlay();
+	ApplyAppearanceDefaults();
+	ClearAllFoods();
+
+#if !UE_BUILD_SHIPPING
+	PreviewFoodsCommand = IConsoleManager::Get().RegisterConsoleCommand(
+		TEXT("ELB.PreviewFoods"),
+		TEXT("확인용 1차 음식 27종 3D 미리보기. ELB.PreviewFoods 1|2|3 (9개씩 3D 전시장 표시) / ELB.PreviewFoods Table [시작번호] (식탁에 4개 배치) / ELB.PreviewFoods Off"),
+		FConsoleCommandWithArgsDelegate::CreateUObject(this, &AELB_DiningTable::HandlePreviewFoodsCommand));
+#endif
+}
+
+void AELB_DiningTable::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+#if !UE_BUILD_SHIPPING
+	if (PreviewFoodsCommand != nullptr)
+	{
+		IConsoleManager::Get().UnregisterConsoleObject(PreviewFoodsCommand);
+		PreviewFoodsCommand = nullptr;
+	}
+	ClearPreviewStage();
+#endif
+	Super::EndPlay(EndPlayReason);
+}
+
 TArray<UStaticMeshComponent*, TInlineAllocator<4>> AELB_DiningTable::GetFoodSlots() const
 {
 	return { FoodSlot1, FoodSlot2, FoodSlot3, FoodSlot4 };
 }
 
-// 끼니가 시작될 때 음식 4개를 모두 다시 올린다.
+TArray<UWidgetComponent*, TInlineAllocator<4>> AELB_DiningTable::GetFoodLabels() const
+{
+	return { FoodLabel1, FoodLabel2, FoodLabel3, FoodLabel4 };
+}
+
+void AELB_DiningTable::ApplyAppearanceDefaults()
+{
+	if (DefaultPlateMesh == nullptr)
+	{
+		return;
+	}
+
+	const TArray<UStaticMeshComponent*, TInlineAllocator<4>> Slots = GetFoodSlots();
+	for (int32 Index = 0; Index < Slots.Num(); ++Index)
+	{
+		if (Slots[Index] != nullptr && (!AppliedMeshes.IsValidIndex(Index) || AppliedMeshes[Index] == nullptr))
+		{
+			Slots[Index]->SetStaticMesh(DefaultPlateMesh);
+		}
+	}
+}
+
+void AELB_DiningTable::ServeFoods(const TArray<const FELB_FoodRow*>& Foods)
+{
+	const int32 SlotCount = GetFoodSlots().Num();
+	if (AppliedMeshes.Num() < SlotCount)
+	{
+		AppliedMeshes.SetNum(SlotCount);
+	}
+	if (AppliedLabels.Num() < SlotCount)
+	{
+		AppliedLabels.SetNum(SlotCount);
+	}
+
+	for (int32 SlotIndex = 0; SlotIndex < SlotCount; ++SlotIndex)
+	{
+		const FELB_FoodRow* Food = Foods.IsValidIndex(SlotIndex) ? Foods[SlotIndex] : nullptr;
+		if (Food != nullptr)
+		{
+			ApplySlotFoodVisual(SlotIndex, Food);
+			SetFoodServed(SlotIndex, true);
+		}
+		else
+		{
+			SetFoodServed(SlotIndex, false);
+		}
+	}
+}
+
+void AELB_DiningTable::ApplySlotFoodVisual(int32 SlotIndex, const FELB_FoodRow* Food)
+{
+	const TArray<UStaticMeshComponent*, TInlineAllocator<4>> Slots = GetFoodSlots();
+	const TArray<UWidgetComponent*, TInlineAllocator<4>> Labels = GetFoodLabels();
+	if (!Slots.IsValidIndex(SlotIndex) || Slots[SlotIndex] == nullptr || Food == nullptr)
+	{
+		return;
+	}
+
+	UStaticMesh* LoadedMesh = Food->FoodMesh.LoadSynchronous();
+	AppliedMeshes[SlotIndex] = LoadedMesh;
+	Slots[SlotIndex]->SetStaticMesh(LoadedMesh != nullptr ? LoadedMesh : DefaultPlateMesh.Get());
+
+	const FText LabelText = FText::Format(
+		FText::FromStringTable(TEXT("ST_UI"), TEXT("Hud_Food")),
+		FText::AsNumber(SlotIndex + 1),
+		Food->DisplayName);
+	AppliedLabels[SlotIndex] = LabelText;
+
+	UWidgetComponent* LabelComp = Labels[SlotIndex];
+	if (LabelComp != nullptr && GetWorld() != nullptr && FSlateApplication::IsInitialized() && !IsRunningCommandlet())
+	{
+		// 맵에 저장된 식탁도 음식을 낼 때 각 열의 바깥쪽으로 이름표를 펼친다.
+		LabelComp->SetPivot(FVector2D(SlotIndex % 2 == 0 ? 1.0f : 0.0f, SlotIndex < 2 ? 1.0f : 0.0f));
+		UELB_FoodLabelWidget* LabelWidget = Cast<UELB_FoodLabelWidget>(LabelComp->GetWidget());
+		if (LabelWidget == nullptr)
+		{
+			LabelWidget = UELB_FoodLabelWidget::Create(GetWorld(), LabelText);
+			LabelComp->SetWidget(LabelWidget);
+		}
+		else
+		{
+			LabelWidget->SetLabelText(LabelText);
+		}
+	}
+}
+
 void AELB_DiningTable::ServeAllFoods()
 {
 	for (int32 SlotIndex = 0; SlotIndex < GetFoodSlots().Num(); ++SlotIndex)
@@ -40,7 +199,6 @@ void AELB_DiningTable::ServeAllFoods()
 	}
 }
 
-// 모든 끼니가 끝나면 식탁을 비운다.
 void AELB_DiningTable::ClearAllFoods()
 {
 	for (int32 SlotIndex = 0; SlotIndex < GetFoodSlots().Num(); ++SlotIndex)
@@ -49,7 +207,6 @@ void AELB_DiningTable::ClearAllFoods()
 	}
 }
 
-// 클릭으로 맞은 컴포넌트를 음식 자리와 비교해 번호를 찾는다.
 int32 AELB_DiningTable::FindFoodSlotIndex(const UPrimitiveComponent* Component) const
 {
 	if (Component == nullptr)
@@ -57,23 +214,28 @@ int32 AELB_DiningTable::FindFoodSlotIndex(const UPrimitiveComponent* Component) 
 		return INDEX_NONE;
 	}
 
-	return GetFoodSlots().IndexOfByKey(Component);
+	const TArray<UStaticMeshComponent*, TInlineAllocator<4>> Slots = GetFoodSlots();
+	for (int32 SlotIndex = 0; SlotIndex < Slots.Num(); ++SlotIndex)
+	{
+		if (Component == Slots[SlotIndex] || Component->GetAttachParent() == Slots[SlotIndex])
+		{
+			return SlotIndex;
+		}
+	}
+	return INDEX_NONE;
 }
 
-// 숨겨진 음식 자리는 이미 먹은 것으로 본다.
 bool AELB_DiningTable::IsFoodServed(int32 SlotIndex) const
 {
 	const TArray<UStaticMeshComponent*, TInlineAllocator<4>> FoodSlots = GetFoodSlots();
-	return FoodSlots.IsValidIndex(SlotIndex) && FoodSlots[SlotIndex]->IsVisible();
+	return FoodSlots.IsValidIndex(SlotIndex) && FoodSlots[SlotIndex] != nullptr && FoodSlots[SlotIndex]->IsVisible();
 }
 
-// 먹은 음식을 식탁에서 치운다.
 void AELB_DiningTable::RemoveFood(int32 SlotIndex)
 {
 	SetFoodServed(SlotIndex, false);
 }
 
-// 남은 음식 자리 번호를 모은다. 제한 시간이 끝났을 때 무작위로 먹일 후보로 쓴다.
 TArray<int32> AELB_DiningTable::GetServedFoodSlotIndices() const
 {
 	TArray<int32> ServedIndices;
@@ -87,34 +249,213 @@ TArray<int32> AELB_DiningTable::GetServedFoodSlotIndices() const
 	return ServedIndices;
 }
 
-// 게임 모드가 끼니마다 뽑을 음식 수를 이 값에 맞춘다.
 int32 AELB_DiningTable::GetFoodSlotCount() const
 {
 	return GetFoodSlots().Num();
 }
 
-// 메시가 비어 있으면 컴포넌트 이름(FoodSlot1 등)으로 대신한다.
-FString AELB_DiningTable::GetFoodSlotShapeName(int32 SlotIndex) const
+const UStaticMesh* AELB_DiningTable::GetServedFoodMesh(int32 SlotIndex) const
 {
-	const TArray<UStaticMeshComponent*, TInlineAllocator<4>> FoodSlots = GetFoodSlots();
-	if (!FoodSlots.IsValidIndex(SlotIndex))
-	{
-		return FString();
-	}
-
-	const UStaticMesh* SlotMesh = FoodSlots[SlotIndex]->GetStaticMesh();
-	return SlotMesh != nullptr ? SlotMesh->GetName() : FoodSlots[SlotIndex]->GetName();
+	return AppliedMeshes.IsValidIndex(SlotIndex) ? AppliedMeshes[SlotIndex].Get() : nullptr;
 }
 
-// 보이지 않는 음식이 클릭되지 않도록 보이기와 충돌을 함께 바꾼다.
+FText AELB_DiningTable::GetServedFoodLabel(int32 SlotIndex) const
+{
+	return AppliedLabels.IsValidIndex(SlotIndex) ? AppliedLabels[SlotIndex] : FText::GetEmpty();
+}
+
 void AELB_DiningTable::SetFoodServed(int32 SlotIndex, bool bServed)
 {
-	const TArray<UStaticMeshComponent*, TInlineAllocator<4>> FoodSlots = GetFoodSlots();
-	if (!FoodSlots.IsValidIndex(SlotIndex))
+	const TArray<UStaticMeshComponent*, TInlineAllocator<4>> Slots = GetFoodSlots();
+	const TArray<UWidgetComponent*, TInlineAllocator<4>> Labels = GetFoodLabels();
+	if (!Slots.IsValidIndex(SlotIndex) || Slots[SlotIndex] == nullptr)
 	{
 		return;
 	}
 
-	FoodSlots[SlotIndex]->SetVisibility(bServed);
-	FoodSlots[SlotIndex]->SetCollisionEnabled(bServed ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+	Slots[SlotIndex]->SetVisibility(bServed);
+	Slots[SlotIndex]->SetCollisionEnabled(bServed ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+
+	if (Labels[SlotIndex] != nullptr)
+	{
+		const bool bShowLabel = bServed && Labels[SlotIndex]->GetWidget() != nullptr;
+		Labels[SlotIndex]->SetVisibility(bShowLabel);
+	}
 }
+
+#if !UE_BUILD_SHIPPING
+void AELB_DiningTable::ClearPreviewStage()
+{
+	if (PreviewStageActor.IsValid())
+	{
+		PreviewStageActor->Destroy();
+		PreviewStageActor.Reset();
+	}
+}
+
+void AELB_DiningTable::HandlePreviewFoodsCommand(const TArray<FString>& Args)
+{
+	UWorld* World = GetWorld();
+	APlayerController* PC = World != nullptr ? World->GetFirstPlayerController() : nullptr;
+	AELB_HUD* Hud = PC != nullptr ? PC->GetHUD<AELB_HUD>() : nullptr;
+	if (World == nullptr || PC == nullptr)
+	{
+		return;
+	}
+
+	const FString Mode = Args.IsEmpty() ? TEXT("1") : Args[0];
+	if (Mode.Equals(TEXT("Off"), ESearchCase::IgnoreCase))
+	{
+		ClearPreviewStage();
+		if (Hud != nullptr)
+		{
+			Hud->SetPreviewBanner(FText::GetEmpty());
+		}
+		for (TActorIterator<ACameraActor> It(World); It; ++It)
+		{
+			PC->SetViewTarget(*It);
+			break;
+		}
+		return;
+	}
+
+	UDataTable* FoodTable = LoadObject<UDataTable>(nullptr, TEXT("/Game/Data/DT_Foods.DT_Foods"));
+	if (FoodTable == nullptr)
+	{
+		return;
+	}
+
+	TArray<const FELB_FoodRow*> AllFoods;
+	for (const FName RowName : FoodTable->GetRowNames())
+	{
+		if (const FELB_FoodRow* Row = FoodTable->FindRow<FELB_FoodRow>(RowName, TEXT("PreviewFoods"), false))
+		{
+			AllFoods.Add(Row);
+		}
+	}
+	if (AllFoods.IsEmpty())
+	{
+		return;
+	}
+
+	if (Mode.Equals(TEXT("Table"), ESearchCase::IgnoreCase))
+	{
+		ClearPreviewStage();
+		const int32 StartIdx = Args.Num() >= 2 ? FMath::Clamp(FCString::Atoi(*Args[1]), 0, AllFoods.Num() - 1) : 0;
+		TArray<const FELB_FoodRow*> TableFoods;
+		for (int32 Offset = 0; Offset < 4; ++Offset)
+		{
+			TableFoods.Add(AllFoods[(StartIdx + Offset) % AllFoods.Num()]);
+		}
+		ServeFoods(TableFoods);
+		if (Hud != nullptr)
+		{
+			Hud->ClearScreen();
+			Hud->SetPreviewBanner(FText::FromString(FString::Printf(TEXT("식탁 3D 음식 미리보기 (%d~%d / %d)"), StartIdx + 1, StartIdx + 4, AllFoods.Num())));
+		}
+		for (TActorIterator<ACameraActor> It(World); It; ++It)
+		{
+			PC->SetViewTarget(*It);
+			break;
+		}
+		return;
+	}
+
+	const int32 Page = FMath::Clamp(FCString::Atoi(*Mode), 1, 3);
+	const int32 StartIndex = (Page - 1) * 9;
+	const int32 EndIndex = FMath::Min(StartIndex + 9, AllFoods.Num());
+
+	ClearPreviewStage();
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AActor* StageActor = World->SpawnActor<AActor>(AActor::StaticClass(), FVector(0.0f, 0.0f, -2600.0f), FRotator::ZeroRotator, SpawnParams);
+	if (StageActor == nullptr)
+	{
+		return;
+	}
+	PreviewStageActor = StageActor;
+
+	USceneComponent* StageRoot = NewObject<USceneComponent>(StageActor, TEXT("StageRoot"));
+	StageActor->SetRootComponent(StageRoot);
+	StageRoot->SetWorldLocation(FVector(0.0f, 0.0f, -2600.0f));
+	StageRoot->RegisterComponent();
+
+	// 어두운 식탁 상판 받침으로 3D 음식 입체감과 그림자를 살린다.
+	if (UStaticMesh* CubeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
+	{
+		UStaticMeshComponent* TableBoard = NewObject<UStaticMeshComponent>(StageActor, TEXT("TableBoard"));
+		TableBoard->SetupAttachment(StageRoot);
+		TableBoard->SetRelativeLocation(FVector(2.0f, 0.0f, -2.5f));
+		TableBoard->SetRelativeScale3D(FVector(1.55f, 2.20f, 0.05f));
+		TableBoard->SetStaticMesh(CubeMesh);
+		TableBoard->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		TableBoard->RegisterComponent();
+	}
+
+	UPointLightComponent* KeyLight = NewObject<UPointLightComponent>(StageActor, TEXT("KeyLight"));
+	KeyLight->SetupAttachment(StageRoot);
+	KeyLight->SetRelativeLocation(FVector(110.0f, -55.0f, 115.0f));
+	KeyLight->SetIntensity(9500.0f);
+	KeyLight->SetAttenuationRadius(750.0f);
+	KeyLight->RegisterComponent();
+
+	UPointLightComponent* FillLight = NewObject<UPointLightComponent>(StageActor, TEXT("FillLight"));
+	FillLight->SetupAttachment(StageRoot);
+	FillLight->SetRelativeLocation(FVector(95.0f, 70.0f, 85.0f));
+	FillLight->SetIntensity(4200.0f);
+	FillLight->SetAttenuationRadius(700.0f);
+	FillLight->RegisterComponent();
+
+	UCameraComponent* StageCam = NewObject<UCameraComponent>(StageActor, TEXT("StageCam"));
+	StageCam->SetupAttachment(StageRoot);
+	StageCam->SetRelativeLocation(FVector(162.0f, 0.0f, 118.0f));
+	StageCam->SetRelativeRotation(FRotator(-35.0f, 180.0f, 0.0f));
+	StageCam->SetFieldOfView(54.0f);
+	StageCam->RegisterComponent();
+
+	for (int32 Idx = StartIndex; Idx < EndIndex; ++Idx)
+	{
+		const int32 LocalIdx = Idx - StartIndex;
+		const int32 Row = LocalIdx / 3;
+		const int32 Col = LocalIdx % 3;
+		// 카메라가 +X 위에서 -X 아래로 내려다보므로 앞줄(+X)이 화면 아래, 뒷줄(-X)이 화면 위, +Y→-Y가 왼쪽→오른쪽이다.
+		const FVector CellPos((Row - 1) * 44.0f + 2.0f, (1 - Col) * 48.0f, 0.0f);
+
+		UStaticMeshComponent* FoodComp = NewObject<UStaticMeshComponent>(StageActor);
+		FoodComp->SetupAttachment(StageRoot);
+		FoodComp->SetRelativeLocation(CellPos);
+		FoodComp->SetRelativeRotation(FRotator(0.0f, -24.0f, 0.0f));
+		FoodComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		FoodComp->SetCastShadow(true);
+		if (UStaticMesh* LoadedFoodMesh = AllFoods[Idx]->FoodMesh.LoadSynchronous())
+		{
+			FoodComp->SetStaticMesh(LoadedFoodMesh);
+		}
+		FoodComp->RegisterComponent();
+
+		if (FSlateApplication::IsInitialized() && !IsRunningCommandlet())
+		{
+			UWidgetComponent* LabelComp = NewObject<UWidgetComponent>(StageActor);
+			LabelComp->SetupAttachment(StageRoot);
+			LabelComp->SetRelativeLocation(CellPos + FVector(12.0f, 0.0f, -1.2f));
+			LabelComp->SetWidgetSpace(EWidgetSpace::Screen);
+			LabelComp->SetDrawAtDesiredSize(true);
+			LabelComp->SetPivot(FVector2D(0.5f, 0.0f));
+			LabelComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			const FText ItemLabel = FText::Format(
+				FText::FromStringTable(TEXT("ST_UI"), TEXT("Hud_Food")),
+				FText::AsNumber(Idx + 1),
+				AllFoods[Idx]->DisplayName);
+			LabelComp->SetWidget(UELB_FoodLabelWidget::Create(World, ItemLabel));
+			LabelComp->RegisterComponent();
+		}
+	}
+
+	if (Hud != nullptr)
+	{
+		Hud->ClearScreen();
+		Hud->SetPreviewBanner(FText::FromString(FString::Printf(TEXT("1차 음식 3D 미리보기 %d/3 (%d~%d / %d)"), Page, StartIndex + 1, EndIndex, AllFoods.Num())));
+	}
+	PC->SetViewTarget(StageActor);
+}
+#endif

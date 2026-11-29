@@ -59,7 +59,7 @@ FELB_JudgeResult ELB_CowJudge::Judge(const FELB_CategoryScores& Scores, const FE
 
 	const bool bFullCow = Result.CowPower >= Thresholds.CowMinPower;
 	const bool bGolden = bFullCow && Golden.bOxYear && Golden.bAllMealsImmediate
-		&& Golden.TargetCategory.IsSet() && Golden.TargetCategory.GetValue() == Result.TopCategory;
+		&& Result.PurityPercent >= Thresholds.GoldenMinPurity;
 
 	if (bGolden)
 	{
@@ -104,10 +104,4 @@ int32 ELB_CowJudge::GetCowPartStage(const TArray<float>& PartThresholds, float C
 		Stage += CowPower >= Threshold ? 1 : 0;
 	}
 	return Stage;
-}
-
-bool ELB_CowJudge::IsTargetAchieved(const FELB_JudgeResult& Result, EELB_CowCategory TargetCategory)
-{
-	return Result.Outcome == EELB_JudgeOutcome::Golden
-		|| (Result.Outcome == EELB_JudgeOutcome::Cow && Result.TopCategory == TargetCategory);
 }

@@ -13,62 +13,33 @@ namespace
 	}
 }
 
-// 끼니 번호를 섞은 뒤 앞에서부터 보장 끼니로 표시한다.
-TArray<bool> ELB_MealPicker::PickGuaranteedMeals(int32 MealCount, int32 GuaranteedMealCount, FRandomStream& Random)
+// 섞은 순서대로 보며 계열이 겹치지 않는 음식을 먼저 담는다.
+TArray<int32> ELB_MealPicker::PickFoods(const TArray<TArray<EELB_CowCategory>>& FoodTags, int32 PickCount, FRandomStream& Random)
 {
-	TArray<int32> MealIndices;
-	for (int32 Index = 0; Index < MealCount; ++Index)
-	{
-		MealIndices.Add(Index);
-	}
-	ShuffleAll(MealIndices, Random);
-
-	TArray<bool> Guaranteed;
-	Guaranteed.Init(false, FMath::Max(0, MealCount));
-	const int32 Count = FMath::Clamp(GuaranteedMealCount, 0, MealCount);
-	for (int32 Index = 0; Index < Count; ++Index)
-	{
-		Guaranteed[MealIndices[Index]] = true;
-	}
-	return Guaranteed;
-}
-
-// 보장 음식 1개를 먼저 고르고, 나머지 자리는 남은 음식에서 겹치지 않게 채운다.
-TArray<int32> ELB_MealPicker::PickFoods(const TArray<TArray<EELB_CowCategory>>& FoodTags, int32 PickCount,
-	TOptional<EELB_CowCategory> GuaranteedCategory, FRandomStream& Random)
-{
-	TArray<int32> Remaining;
+	TArray<int32> Shuffled;
 	for (int32 Index = 0; Index < FoodTags.Num(); ++Index)
 	{
-		Remaining.Add(Index);
+		Shuffled.Add(Index);
 	}
+	ShuffleAll(Shuffled, Random);
 
 	TArray<int32> Picked;
+	TSet<EELB_CowCategory> UsedCategories;
 	const int32 Count = FMath::Clamp(PickCount, 0, FoodTags.Num());
-
-	if (GuaranteedCategory.IsSet() && Count > 0)
+	for (int32 Index = 0; Index < Shuffled.Num() && Picked.Num() < Count; ++Index)
 	{
-		TArray<int32> TargetFoods;
-		for (const int32 Index : Remaining)
+		const TArray<EELB_CowCategory>& Tags = FoodTags[Shuffled[Index]];
+		if (!Tags.ContainsByPredicate([&UsedCategories](EELB_CowCategory Tag) { return UsedCategories.Contains(Tag); }))
 		{
-			if (FoodTags[Index].Contains(GuaranteedCategory.GetValue()))
-			{
-				TargetFoods.Add(Index);
-			}
-		}
-
-		if (!TargetFoods.IsEmpty())
-		{
-			const int32 Chosen = TargetFoods[Random.RandRange(0, TargetFoods.Num() - 1)];
-			Picked.Add(Chosen);
-			Remaining.Remove(Chosen);
+			Picked.Add(Shuffled[Index]);
+			UsedCategories.Append(Tags);
 		}
 	}
 
-	ShuffleAll(Remaining, Random);
-	for (int32 Index = 0; Picked.Num() < Count; ++Index)
+	// 서로 다른 계열만으로 자리를 다 못 채우면 남은 음식으로 채운다.
+	for (int32 Index = 0; Index < Shuffled.Num() && Picked.Num() < Count; ++Index)
 	{
-		Picked.Add(Remaining[Index]);
+		Picked.AddUnique(Shuffled[Index]);
 	}
 
 	ShuffleAll(Picked, Random);

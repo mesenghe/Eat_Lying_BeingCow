@@ -1,8 +1,8 @@
 Key,SourceString
 Result_Human,Still human
 Result_HalfCow,Half cow
-Result_Hybrid,Hybrid of {0} x {1}
-Result_Golden,Golden cow ({0})
+Result_Hybrid,x {0} hybrid
+Result_Golden,Golden {0}
 CowWithCountry,{0} ({1})
 Title_GameName,"Eat, Lying, Being Cow"
 Title_Tagline,"Lie down right after eating, and you'll turn into a cow!"
@@ -36,8 +36,6 @@ Fortune_Lucky,Lucky cuisine today: {0}
 Fortune_NoLucky,None
 Fortune_OxBonus,Year of the Ox! You'll turn into a cow a little more easily.
 Fortune_Start,Let's eat
-Target_Title,Which cow do you want to become?
-Target_Hint,Eat that country's food and lie down right after eating.
 Hud_DayMeal,Day {0} · {1}  ({2}/{3})
 Hud_Breakfast,Breakfast
 Hud_Lunch,Lunch
@@ -59,9 +57,9 @@ Shape_Cylinder,Cylinder
 Shape_Cube,Cube
 Result_Title,Night of Day 3 - the transformation!
 Result_Purity,Cow purity: {0}%
-Result_Target,Goal: {0}
-Result_TargetAchieved,Goal achieved!
-Result_TargetMissed,Not quite your goal.
+Result_NewFound,New discovery!
+Result_NewBest,New best purity!
+Result_BestPurity,Best purity: {0}%
 Result_PlayAgain,Play again
 Comment_Human,"You're still human. Next time, lie down a little faster."
 Comment_HalfCow,"Half human, half cow. You were so close!"

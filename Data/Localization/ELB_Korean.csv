@@ -56,8 +56,8 @@ ST_Zodiacs,Aquarius,물병자리
 ST_Zodiacs,Pisces,물고기자리
 ST_UI,Result_Human,사람 그대로
 ST_UI,Result_HalfCow,반인반소
-ST_UI,Result_Hybrid,{0} × {1} 잡종소
-ST_UI,Result_Golden,황금소 ({0})
+ST_UI,Result_Hybrid,× {0} 잡종소
+ST_UI,Result_Golden,황금 {0}
 ST_UI,CowWithCountry,{0} ({1})
 ST_UI,Title_GameName,먹고 눕고 소되라
 ST_UI,Title_Tagline,먹고 바로 누우면 소 된다!
@@ -103,8 +103,6 @@ ST_Zodiacs,Animal_Monkey,원숭이띠
 ST_Zodiacs,Animal_Rooster,닭띠
 ST_Zodiacs,Animal_Dog,개띠
 ST_Zodiacs,Animal_Pig,돼지띠
-ST_UI,Target_Title,어떤 소가 되고 싶나요?
-ST_UI,Target_Hint,그 나라 음식을 먹고 바로 누우세요.
 ST_UI,Hud_DayMeal,{0}일차 {1} ({2}/{3}끼)
 ST_UI,Hud_Breakfast,아침
 ST_UI,Hud_Lunch,점심
@@ -135,9 +133,9 @@ ST_Cows,Comment_Chianina,거대한 하얀 키아니나가 되었어요. 피자 �
 ST_Cows,Comment_Holstein_Male,젖 안 나오는 젖소가 되었어요. 그래도 무늬는 멋져요.
 ST_UI,Result_Title,"3일차 밤, 변신!"
 ST_UI,Result_Purity,소 순도: {0}%
-ST_UI,Result_Target,목표: {0}
-ST_UI,Result_TargetAchieved,목표 달성!
-ST_UI,Result_TargetMissed,목표와는 달라요.
+ST_UI,Result_NewFound,새로 발견!
+ST_UI,Result_NewBest,최고 순도 갱신!
+ST_UI,Result_BestPurity,최고 순도: {0}%
 ST_UI,Result_PlayAgain,다시 하기
 ST_UI,Comment_Human,아직 사람이에요. 다음엔 먹고 더 빨리 누워 보세요.
 ST_UI,Comment_HalfCow,"반은 사람, 반은 소! 조금만 더 누웠으면..."

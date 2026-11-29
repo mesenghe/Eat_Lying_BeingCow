@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-27 05:07\n"
-"PO-Revision-Date: 2026-11-27 05:07\n"
+"POT-Creation-Date: 2026-11-29 11:15\n"
+"PO-Revision-Date: 2026-11-29 11:15\n"
 "Language-Team: \n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
@@ -734,12 +734,19 @@ msgctxt "ST_UI,Profile_YearBasis"
 msgid "Your zodiac animal year starts on"
 msgstr "띠 계산 기준"
 
+#. Key:	Result_BestPurity
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_BestPurity"
+msgid "Best purity: {0}%"
+msgstr "최고 순도: {0}%"
+
 #. Key:	Result_Golden
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,Result_Golden"
-msgid "Golden cow ({0})"
-msgstr "황금소 ({0})"
+msgid "Golden {0}"
+msgstr "황금 {0}"
 
 #. Key:	Result_HalfCow
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -759,8 +766,22 @@ msgstr "사람 그대로"
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,Result_Hybrid"
-msgid "Hybrid of {0} x {1}"
-msgstr "{0} × {1} 잡종소"
+msgid "x {0} hybrid"
+msgstr "× {0} 잡종소"
+
+#. Key:	Result_NewBest
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_NewBest"
+msgid "New best purity!"
+msgstr "최고 순도 갱신!"
+
+#. Key:	Result_NewFound
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_NewFound"
+msgid "New discovery!"
+msgstr "새로 발견!"
 
 #. Key:	Result_PlayAgain
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -775,27 +796,6 @@ msgstr "다시 하기"
 msgctxt "ST_UI,Result_Purity"
 msgid "Cow purity: {0}%"
 msgstr "소 순도: {0}%"
-
-#. Key:	Result_Target
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Result_Target"
-msgid "Goal: {0}"
-msgstr "목표: {0}"
-
-#. Key:	Result_TargetAchieved
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Result_TargetAchieved"
-msgid "Goal achieved!"
-msgstr "목표 달성!"
-
-#. Key:	Result_TargetMissed
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Result_TargetMissed"
-msgid "Not quite your goal."
-msgstr "목표와는 달라요."
 
 #. Key:	Result_Title
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -845,20 +845,6 @@ msgstr "원기둥"
 msgctxt "ST_UI,Shape_Sphere"
 msgid "Ball"
 msgstr "공"
-
-#. Key:	Target_Hint
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Target_Hint"
-msgid "Eat that country's food and lie down right after eating."
-msgstr "그 나라 음식을 먹고 바로 누우세요."
-
-#. Key:	Target_Title
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Target_Title"
-msgid "Which cow do you want to become?"
-msgstr "어떤 소가 되고 싶나요?"
 
 #. Key:	Title_CowDex
 #. SourceLocation:	StringTables/ST_UI.csv

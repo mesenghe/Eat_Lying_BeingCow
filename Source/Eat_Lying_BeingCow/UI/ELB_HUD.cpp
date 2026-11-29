@@ -2,14 +2,17 @@
 
 #include "../ELB_GameMode.h"
 #include "../ELB_SaveSubsystem.h"
+#include "../ELB_TransformComponent.h"
 #include "ELB_CowDexWidget.h"
 #include "ELB_FortuneWidget.h"
 #include "ELB_MealHudWidget.h"
+#include "ELB_PreviewBannerWidget.h"
 #include "ELB_ProfileWidget.h"
 #include "ELB_ResultCardWidget.h"
 #include "ELB_SettingsWidget.h"
-#include "ELB_TargetSelectWidget.h"
 #include "ELB_TitleWidget.h"
+#include "Components/TextBlock.h"
+#include "Components/VerticalBox.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
 #include "Engine/FontFace.h"
@@ -42,7 +45,7 @@ void AELB_HUD::BeginPlay()
 		TEXT("화면을 건너뛰고 게임 모드의 Temporary Profile로 바로 판을 시작한다(확인용)."),
 		FConsoleCommandDelegate::CreateUObject(this, &AELB_HUD::QuickStart));
 	ScreenCommand = IConsoleManager::Get().RegisterConsoleCommand(TEXT("ELB.Screen"),
-		TEXT("확인용으로 화면을 바로 연다. 예: ELB.Screen Profile (Title, Settings, Profile, Fortune, Target, Dex)"),
+		TEXT("확인용으로 화면을 바로 연다. 예: ELB.Screen Profile (Title, Settings, Profile, Fortune, Dex)"),
 		FConsoleCommandWithArgsDelegate::CreateUObject(this, &AELB_HUD::HandleScreenCommand));
 }
 
@@ -78,17 +81,13 @@ void AELB_HUD::HandleScreenCommand(const TArray<FString>& Args)
 	{
 		ShowFortune(LastProfile);
 	}
-	else if (Screen == TEXT("Target"))
-	{
-		ShowTargetSelect(LastProfile);
-	}
 	else if (Screen == TEXT("Dex"))
 	{
 		ShowCowDex();
 	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ELB_HUD: 사용법: ELB.Screen Title|Settings|Profile|Fortune|Target|Dex"));
+		UE_LOG(LogTemp, Warning, TEXT("ELB_HUD: 사용법: ELB.Screen Title|Settings|Profile|Fortune|Dex"));
 	}
 }
 
@@ -130,17 +129,7 @@ void AELB_HUD::ShowFortune(const FELB_PlayerProfile& Profile)
 	ReplaceScreen(EScreen::Fortune, Widget);
 }
 
-void AELB_HUD::ShowTargetSelect(const FELB_PlayerProfile& Profile)
-{
-	LastProfile = Profile;
-	UELB_TargetSelectWidget* Widget = UELB_MenuWidgetBase::Create<UELB_TargetSelectWidget>(*this, [&](UELB_TargetSelectWidget& NewWidget)
-	{
-		NewWidget.SetProfile(Profile);
-	});
-	ReplaceScreen(EScreen::TargetSelect, Widget);
-}
-
-void AELB_HUD::StartRun(const FELB_PlayerProfile& Profile, EELB_CowCategory TargetCategory)
+void AELB_HUD::StartRun(const FELB_PlayerProfile& Profile)
 {
 	AELB_GameMode* GameMode = GetGameMode();
 	if (GameMode == nullptr)
@@ -151,8 +140,16 @@ void AELB_HUD::StartRun(const FELB_PlayerProfile& Profile, EELB_CowCategory Targ
 	LastProfile = Profile;
 	ReplaceScreen(EScreen::None, nullptr);
 	GameMode->OnRunFinished.RemoveAll(this);
-	GameMode->OnRunFinished.AddUObject(this, &AELB_HUD::ShowResult);
-	if (!GameMode->StartRun(Profile, TargetCategory))
+	if (UELB_TransformComponent* TransformComp = GameMode->GetTransformComponent())
+	{
+		TransformComp->OnSequenceFinished.RemoveAll(this);
+		TransformComp->OnSequenceFinished.AddUObject(this, &AELB_HUD::ShowResult);
+	}
+	else
+	{
+		GameMode->OnRunFinished.AddUObject(this, &AELB_HUD::ShowResult);
+	}
+	if (!GameMode->StartRun(Profile))
 	{
 		ShowTitle();
 		return;
@@ -224,9 +221,6 @@ void AELB_HUD::ChangeLanguage(EELB_Language NewLanguage)
 	case EScreen::Fortune:
 		ShowFortune(LastProfile);
 		break;
-	case EScreen::TargetSelect:
-		ShowTargetSelect(LastProfile);
-		break;
 	case EScreen::CowDex:
 		ShowCowDex();
 		break;
@@ -235,6 +229,28 @@ void AELB_HUD::ChangeLanguage(EELB_Language NewLanguage)
 		break;
 	case EScreen::None:
 		break;
+	}
+}
+
+void AELB_HUD::ClearScreen()
+{
+	ReplaceScreen(EScreen::None, nullptr);
+}
+
+void AELB_HUD::SetPreviewBanner(const FText& BannerText)
+{
+	if (PreviewBannerWidget != nullptr)
+	{
+		PreviewBannerWidget->RemoveFromParent();
+		PreviewBannerWidget = nullptr;
+	}
+	if (!BannerText.IsEmpty())
+	{
+		PreviewBannerWidget = UELB_MenuWidgetBase::Create<UELB_PreviewBannerWidget>(*this, [&](UELB_PreviewBannerWidget& Widget)
+		{
+			Widget.SetBannerText(BannerText);
+		});
+		PreviewBannerWidget->AddToViewport(10);
 	}
 }
 
@@ -271,7 +287,7 @@ void AELB_HUD::ReplaceScreen(EScreen NewScreen, UELB_MenuWidgetBase* NewWidget)
 		CurrentWidget->RemoveFromParent();
 	}
 
-	static const TCHAR* const ScreenNames[] = { TEXT("없음(플레이)"), TEXT("타이틀"), TEXT("설정"), TEXT("프로필"), TEXT("운세"), TEXT("목표 소"), TEXT("도감"), TEXT("결과") };
+	static const TCHAR* const ScreenNames[] = { TEXT("없음(플레이)"), TEXT("타이틀"), TEXT("설정"), TEXT("프로필"), TEXT("운세"), TEXT("도감"), TEXT("결과") };
 	UE_LOG(LogTemp, Log, TEXT("ELB_HUD: 화면 전환: %s"), ScreenNames[static_cast<int32>(NewScreen)]);
 
 	CurrentScreen = NewScreen;
@@ -287,6 +303,6 @@ void AELB_HUD::QuickStart()
 	if (const AELB_GameMode* GameMode = GetGameMode())
 	{
 		UE_LOG(LogTemp, Log, TEXT("ELB_HUD: ELB.QuickStart - 임시 프로필로 바로 시작합니다."));
-		StartRun(GameMode->GetTemporaryProfile(), GameMode->GetTemporaryTargetCategory());
+		StartRun(GameMode->GetTemporaryProfile());
 	}
 }

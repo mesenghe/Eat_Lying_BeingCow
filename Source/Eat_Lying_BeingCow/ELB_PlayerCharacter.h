@@ -31,9 +31,22 @@ public:
 	// 플레이어가 클릭한 눕기 가구. 눕기가 확정되면 이 가구에 눕는다. 없으면 가장 가까운 눕기 가구를 쓴다.
 	void SetLieTarget(AELB_RoomObject* Target);
 
+	// 눕기 가구를 향해 출발하면 다음 끼니가 시작될 때까지 새 클릭 이동을 막는다.
+	bool CanAcceptRoomClick() const { return Pose == EPose::Standing; }
+
 	// 몸의 기준 컴포넌트(07-2에서 소 부위를 붙이는 자리). 머리와 몸통.
 	USceneComponent* GetHeadComponent() const;
 	USceneComponent* GetTorsoComponent() const;
+	USceneComponent* GetBodyRootComponent() const { return BodyRoot; }
+
+	// 3일차 밤 엔딩 무대 위치에 서 있는 자세로 세우고 지정한 방향을 보게 한다.
+	void PrepareForEnding(const FVector& FloorLocation, float FacingYaw);
+
+	// 사람 그대로 엔딩에서 돋아났던 중립 소 부위를 모두 숨긴다.
+	void HideNeutralCowParts();
+
+	// 확인용 엔딩 테스트에서 지정한 단계 수만큼 중립 소 부위를 보이게 한다.
+	void ShowNeutralCowPartsUpTo(int32 StageCount);
 
 protected:
 	// 게임 모드의 먹기·눕기·끼니 시작 알림에 연결한다.
@@ -71,6 +84,12 @@ private:
 
 	// 몸을 원래대로 세운다.
 	void StandUp();
+
+	// 자는 모습(작대기 눈)과 깬 모습(동그란 눈, 원래 몸통)을 바꾼다.
+	void SetSleeping(bool bSleeping);
+
+	// 누워 있는 동안 배가 천천히 오르내리게 몸통 두께를 바꾼다.
+	void UpdateBreathing();
 
 	// 걷기·먹기에 따라 팔다리 각도를 정한다.
 	void UpdateLimbs(float DeltaSeconds);
@@ -147,6 +166,14 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "Motion", meta = (ClampMin = "0.1"))
 	float EatDuration = 1.2f;
 
+	// 누워서 한 번 숨 쉬는 시간(초).
+	UPROPERTY(EditDefaultsOnly, Category = "Motion", meta = (ClampMin = "0.2"))
+	float BreathSeconds = 1.6f;
+
+	// 숨을 들이쉴 때 몸통이 두꺼워지는 비율.
+	UPROPERTY(EditDefaultsOnly, Category = "Motion", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float BreathAmount = 0.25f;
+
 	// 먹을 때 식탁이 이 거리 안에 있으면 식탁 쪽으로 돌아선다(cm).
 	UPROPERTY(EditDefaultsOnly, Category = "Motion", meta = (ClampMin = "0.0"))
 	float FaceTableDistance = 300.0f;
@@ -167,4 +194,7 @@ private:
 
 	// 가구로 가는 중 멈춰 있는 시간. 길이 막혀 도착하지 못해도 잠시 뒤 그 자리에서 눕게 한다.
 	float StuckSeconds = 0.0f;
+
+	// 다음 끼니에 일어날 때 로그에 남길 눕기 유지 시간.
+	float LyingSeconds = 0.0f;
 };

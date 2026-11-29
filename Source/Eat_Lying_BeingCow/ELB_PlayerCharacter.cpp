@@ -4,7 +4,10 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Controller.h"
 #include "ELB_DiningTable.h"
+#include "ELB_CowPartMeshComponent.h"
 #include "ELB_GameMode.h"
 #include "ELB_RoomObject.h"
 #include "Engine/StaticMesh.h"
@@ -20,6 +23,17 @@ namespace
 	// 누웠을 때 몸통 두께의 절반만큼 가구 위로 띄우고, 몸 중심(캡슐 중심보다 아래)을 가구 가운데에 맞춘다.
 	constexpr float LyingLift = 16.0f;
 	constexpr float BodyCenterBelowRoot = 15.0f;
+
+	const FVector TorsoLocation(0.0f, 0.0f, -14.0f);
+	const FVector TorsoSize(28.0f, 44.0f, 56.0f);
+
+	// 오른쪽(+Y) 눈 기준 위치. 왼쪽 눈은 Y를 뒤집는다.
+	const FVector EyeLocation(22.0f, 10.0f, 45.0f);
+	const FVector OpenEyeSize(8.0f, 8.0f, 8.0f);
+
+	// 감은 눈은 멀리 있는 방 카메라에서도 보이도록 뜬 눈보다 넓은 막대다. 둥근 머리 면을 따라 돌린다.
+	const FVector ClosedEyeSize(3.0f, 14.0f, 3.5f);
+	constexpr float ClosedEyeYaw = 24.0f;
 }
 
 // 캡슐 중심을 기준으로 머리가 큰 장난감 비율의 몸을 만든다. 캐릭터 앞쪽은 +X다.
@@ -30,10 +44,10 @@ AELB_PlayerCharacter::AELB_PlayerCharacter()
 	BodyRoot = CreateDefaultSubobject<USceneComponent>(TEXT("BodyRoot"));
 	BodyRoot->SetupAttachment(GetCapsuleComponent());
 
-	Torso = CreatePart(TEXT("Torso"), BodyRoot, FVector(0.0f, 0.0f, -14.0f), FVector(28.0f, 44.0f, 56.0f));
+	Torso = CreatePart(TEXT("Torso"), BodyRoot, TorsoLocation, TorsoSize);
 	Head = CreatePart(TEXT("Head"), BodyRoot, FVector(0.0f, 0.0f, 40.0f), FVector(50.0f, 50.0f, 50.0f));
-	EyeLeft = CreatePart(TEXT("EyeLeft"), BodyRoot, FVector(22.0f, -10.0f, 45.0f), FVector(8.0f, 8.0f, 8.0f));
-	EyeRight = CreatePart(TEXT("EyeRight"), BodyRoot, FVector(22.0f, 10.0f, 45.0f), FVector(8.0f, 8.0f, 8.0f));
+	EyeLeft = CreatePart(TEXT("EyeLeft"), BodyRoot, EyeLocation * FVector(1.0f, -1.0f, 1.0f), OpenEyeSize);
+	EyeRight = CreatePart(TEXT("EyeRight"), BodyRoot, EyeLocation, OpenEyeSize);
 
 	ShoulderLeft = CreateJoint(TEXT("ShoulderLeft"), BodyRoot, FVector(0.0f, -28.0f, 10.0f));
 	ShoulderRight = CreateJoint(TEXT("ShoulderRight"), BodyRoot, FVector(0.0f, 28.0f, 10.0f));
@@ -186,12 +200,22 @@ void AELB_PlayerCharacter::LieDown()
 	Pose = EPose::Lying;
 	EatTimeLeft = 0.0f;
 	PendingEatCount = 0;
+	LyingSeconds = 0.0f;
+
+	// 도착 판정은 걷는 중에 일어나므로 캡슐이 누운 몸을 끌고 가지 않게 남은 이동을 멈춘다.
+	if (AController* MyController = GetController())
+	{
+		MyController->StopMovement();
+	}
+	GetCharacterMovement()->StopMovementImmediately();
+	UE_LOG(LogTemp, Log, TEXT("%s: %s에 누웠습니다."), *GetName(), *LieTarget->GetName());
 
 	const FTransform LieTransform = LieTarget->GetLieTransform();
 	const FVector Forward = LieTransform.GetRotation().GetForwardVector();
 	const FRotator LyingRotation = FRotationMatrix::MakeFromXZ(FVector::UpVector, Forward).Rotator();
 	const FVector LyingLocation = LieTransform.GetLocation() + FVector::UpVector * LyingLift + Forward * BodyCenterBelowRoot;
 	BodyRoot->SetWorldLocationAndRotation(LyingLocation, LyingRotation);
+	SetSleeping(true);
 
 	if (AELB_GameMode* GameMode = GetWorld()->GetAuthGameMode<AELB_GameMode>())
 	{
@@ -201,8 +225,84 @@ void AELB_PlayerCharacter::LieDown()
 
 void AELB_PlayerCharacter::StandUp()
 {
+	if (Pose == EPose::Lying)
+	{
+		UE_LOG(LogTemp, Log, TEXT("%s: 일어났습니다(누운 지 %.1f초)."), *GetName(), LyingSeconds);
+	}
 	Pose = EPose::Standing;
 	BodyRoot->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator::ZeroRotator);
+	SetSleeping(false);
+}
+
+// 눈의 메시와 크기만 바꾸고 색 머티리얼은 그대로 쓴다. 깨면 숨쉬기로 바뀐 몸통도 되돌린다.
+void AELB_PlayerCharacter::SetSleeping(bool bSleeping)
+{
+	const float Yaw = bSleeping ? ClosedEyeYaw : 0.0f;
+	EyeLeft->SetRelativeRotation(FRotator(0.0f, -Yaw, 0.0f));
+	EyeRight->SetRelativeRotation(FRotator(0.0f, Yaw, 0.0f));
+	for (UStaticMeshComponent* Eye : { EyeLeft.Get(), EyeRight.Get() })
+	{
+		Eye->SetStaticMesh(bSleeping ? BoxMesh : BallMesh);
+		Eye->SetRelativeScale3D((bSleeping ? ClosedEyeSize : OpenEyeSize) / BasicShapeSize);
+	}
+
+	if (!bSleeping)
+	{
+		Torso->SetRelativeLocation(TorsoLocation);
+		Torso->SetRelativeScale3D(TorsoSize / BasicShapeSize);
+	}
+}
+
+// 누우면 몸 앞쪽(+X)이 위다. 등이 가구에 붙어 있도록 두꺼워진 만큼의 절반을 앞으로 옮긴다.
+void AELB_PlayerCharacter::UpdateBreathing()
+{
+	const float Inhale = (1.0f - FMath::Cos(LyingSeconds / BreathSeconds * 2.0f * PI)) * 0.5f;
+	const float ExtraThickness = TorsoSize.X * BreathAmount * Inhale;
+	Torso->SetRelativeLocation(TorsoLocation + FVector(ExtraThickness * 0.5f, 0.0f, 0.0f));
+	Torso->SetRelativeScale3D((TorsoSize + FVector(ExtraThickness, 0.0f, 0.0f)) / BasicShapeSize);
+}
+
+void AELB_PlayerCharacter::PrepareForEnding(const FVector& FloorLocation, float FacingYaw)
+{
+	if (AController* MyController = GetController())
+	{
+		MyController->StopMovement();
+	}
+	GetCharacterMovement()->StopMovementImmediately();
+	EatTimeLeft = 0.0f;
+	PendingEatCount = 0;
+	StandUp();
+	HipLeft->SetRelativeRotation(FRotator::ZeroRotator);
+	HipRight->SetRelativeRotation(FRotator::ZeroRotator);
+	ShoulderLeft->SetRelativeRotation(FRotator::ZeroRotator);
+	ShoulderRight->SetRelativeRotation(FRotator::ZeroRotator);
+
+	const float HalfHeight = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	SetActorLocationAndRotation(FloorLocation + FVector(0.0f, 0.0f, HalfHeight), FRotator(0.0f, FacingYaw, 0.0f));
+}
+
+void AELB_PlayerCharacter::HideNeutralCowParts()
+{
+	TInlineComponentArray<UELB_CowPartMeshComponent*> PartComps(this);
+	for (UELB_CowPartMeshComponent* Comp : PartComps)
+	{
+		if (Comp != nullptr)
+		{
+			Comp->SetHiddenInGame(true);
+		}
+	}
+}
+
+void AELB_PlayerCharacter::ShowNeutralCowPartsUpTo(int32 StageCount)
+{
+	TInlineComponentArray<UELB_CowPartMeshComponent*> PartComps(this);
+	for (UELB_CowPartMeshComponent* Comp : PartComps)
+	{
+		if (Comp != nullptr)
+		{
+			Comp->SetHiddenInGame(static_cast<int32>(Comp->GetPart()) >= StageCount);
+		}
+	}
 }
 
 void AELB_PlayerCharacter::Tick(float DeltaSeconds)
@@ -228,11 +328,8 @@ void AELB_PlayerCharacter::Tick(float DeltaSeconds)
 		break;
 
 	case EPose::Lying:
-		// 누운 뒤 다른 곳을 클릭해 걸어가면 일어난다.
-		if (Speed > 50.0f)
-		{
-			StandUp();
-		}
+		LyingSeconds += DeltaSeconds;
+		UpdateBreathing();
 		break;
 
 	case EPose::Standing:

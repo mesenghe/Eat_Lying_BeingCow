@@ -1,4 +1,4 @@
-// 화면 흐름(타이틀 → 설정 / 도감 / 프로필 → 운세 → 목표 소, 9끼 뒤 결과 카드 → 다시 하기)을 맡는다. 화면 위젯을 만들고 바꾸며, 흐름이 끝나면 게임 모드에 판 시작을 요청하고 플레이 HUD를 띄운다.
+// 화면 흐름(타이틀 → 설정 / 도감 / 프로필 → 운세, 9끼 뒤 결과 카드 → 다시 하기)을 맡는다. 화면 위젯을 만들고 바꾸며, 흐름이 끝나면 게임 모드에 판 시작을 요청하고 플레이 HUD를 띄운다.
 
 #pragma once
 
@@ -31,11 +31,8 @@ public:
 	// 프로필로 계산한 운세 화면을 보여 준다. 계산할 수 없으면 프로필 화면에 머문다.
 	void ShowFortune(const FELB_PlayerProfile& Profile);
 
-	// 목표 소 선택 화면을 보여 준다.
-	void ShowTargetSelect(const FELB_PlayerProfile& Profile);
-
 	// 화면을 모두 닫고 게임 모드에 판 시작을 요청한 뒤 플레이 HUD를 띄운다.
-	void StartRun(const FELB_PlayerProfile& Profile, EELB_CowCategory TargetCategory);
+	void StartRun(const FELB_PlayerProfile& Profile);
 
 	// 도감 화면을 보여 준다.
 	void ShowCowDex();
@@ -48,6 +45,12 @@ public:
 
 	// 언어를 바꾸고 지금 화면을 새 언어로 다시 만든다.
 	void ChangeLanguage(EELB_Language NewLanguage);
+
+	// 열려 있는 전체 화면 메뉴 위젯을 닫는다(확인용 미리보기 등).
+	void ClearScreen();
+
+	// 왼쪽 위에 한 줄 안내 배너를 띄우거나 비운다(확인용 소 외형 미리보기 등).
+	void SetPreviewBanner(const FText& BannerText);
 
 	// 화면 문구 글꼴. 게임 모드에 지정한 글꼴 면을 쓰고, 없으면 엔진 기본 글꼴을 쓴다.
 	FSlateFontInfo GetFont(int32 Size, bool bBold) const;
@@ -72,7 +75,6 @@ private:
 		Settings,
 		Profile,
 		Fortune,
-		TargetSelect,
 		CowDex,
 		Result
 	};
@@ -83,7 +85,7 @@ private:
 	// 화면을 건너뛰고 게임 모드의 임시 프로필로 바로 시작한다(콘솔 명령 ELB.QuickStart).
 	void QuickStart();
 
-	// 확인용으로 화면을 바로 연다(콘솔 명령 ELB.Screen Title|Settings|Profile|Fortune|Target|Dex). 운세·목표 소는 마지막 프로필로 연다.
+	// 확인용으로 화면을 바로 연다(콘솔 명령 ELB.Screen Title|Settings|Profile|Fortune|Dex). 운세는 마지막 프로필로 연다.
 	void HandleScreenCommand(const TArray<FString>& Args);
 
 	IConsoleObject* ScreenCommand = nullptr;
@@ -94,6 +96,10 @@ private:
 	// 플레이 중 왼쪽 위 HUD. 판을 시작할 때 만든다.
 	UPROPERTY(Transient)
 	TObjectPtr<UELB_MenuWidgetBase> MealHudWidget;
+
+	// 확인용 미리보기에서 왼쪽 위에 띄우는 안내 위젯.
+	UPROPERTY(Transient)
+	TObjectPtr<UELB_MenuWidgetBase> PreviewBannerWidget;
 
 	EScreen CurrentScreen = EScreen::None;
 

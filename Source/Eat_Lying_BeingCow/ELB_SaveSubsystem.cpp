@@ -1,5 +1,6 @@
 #include "ELB_SaveSubsystem.h"
 
+#include "ELB_RunSummary.h"
 #include "ELB_SaveGame.h"
 #include "Internationalization/Culture.h"
 #include "Internationalization/Internationalization.h"
@@ -85,14 +86,24 @@ void UELB_SaveSubsystem::HandleLanguageCommand(const TArray<FString>& Args)
 	SetLanguage(static_cast<EELB_Language>(Value));
 }
 
-bool UELB_SaveSubsystem::RecordJudgeResult(const FELB_JudgeResult& Result)
+EELB_DexRecordChange UELB_SaveSubsystem::PreviewRecordChange(const FELB_JudgeResult& Result) const
 {
-	const bool bChanged = ELB_CowDex::RecordResult(SaveGame->BestPurityByResult, ELB_CowDex::GetResultKey(Result), Result.PurityPercent);
-	if (bChanged)
+	const FName ResultKey = ELB_CowDex::GetResultKey(Result);
+	if (!IsDiscovered(ResultKey))
+	{
+		return EELB_DexRecordChange::NewFound;
+	}
+	return Result.PurityPercent > GetBestPurity(ResultKey) ? EELB_DexRecordChange::NewBest : EELB_DexRecordChange::None;
+}
+
+EELB_DexRecordChange UELB_SaveSubsystem::RecordJudgeResult(const FELB_JudgeResult& Result)
+{
+	const EELB_DexRecordChange Change = PreviewRecordChange(Result);
+	if (ELB_CowDex::RecordResult(SaveGame->BestPurityByResult, ELB_CowDex::GetResultKey(Result), Result.PurityPercent))
 	{
 		Save();
 	}
-	return bChanged;
+	return Change;
 }
 
 bool UELB_SaveSubsystem::IsDiscovered(FName ResultKey) const

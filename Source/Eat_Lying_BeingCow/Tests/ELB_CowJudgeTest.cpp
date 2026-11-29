@@ -1,7 +1,13 @@
-// 판정 계산(ELB_CowJudge)을 정해진 숫자 사례로 검증한다. 에디터의 Session Frontend → Automation에서 `EatLyingBeingCow`로 찾아 실행한다.
+// 판정 계산(ELB_CowJudge)과 소 부위 발현 시점(ELB_GameMode)을 검증한다. 에디터의 Session Frontend → Automation에서 `EatLyingBeingCow`로 찾아 실행한다.
 
 #include "../ELB_CowJudge.h"
+#include "../ELB_DiningTable.h"
+#include "../ELB_GameMode.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "GameFramework/WorldSettings.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/ScopeExit.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -114,12 +120,12 @@ bool FELB_CowJudgeOutcomeTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELB_CowJudgeHybridGoldenTest, "EatLyingBeingCow.CowJudge.HybridGolden",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
-// 잡종소 경계(1위의 15%)와 황금소 조건 세 가지, 황금소 우선순위, 목표 달성 판단을 확인한다.
+// 잡종소 경계(1위의 10%)와 황금소 조건 세 가지, 황금소 우선순위를 확인한다.
 bool FELB_CowJudgeHybridGoldenTest::RunTest(const FString& Parameters)
 {
 	const FELB_JudgeThresholds Thresholds;
 
-	// 한국 110, 일본 100: 차이 10 < 16.5 → 잡종소(한우 × 와규).
+	// 한국 110, 일본 100: 차이 10 < 11 → 잡종소(한우 × 와규).
 	FELB_CategoryScores CloseScores;
 	CloseScores.Add(EELB_CowCategory::Korea, 110.0f);
 	CloseScores.Add(EELB_CowCategory::Japan, 100.0f);
@@ -128,18 +134,15 @@ bool FELB_CowJudgeHybridGoldenTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("차이가 작으면 잡종소"), Result.Outcome == EELB_JudgeOutcome::Hybrid);
 		TestTrue(TEXT("잡종소 1위 한국"), Result.TopCategory == EELB_CowCategory::Korea);
 		TestTrue(TEXT("잡종소 2위 일본"), Result.SecondCategory == EELB_CowCategory::Japan);
-		TestFalse(TEXT("잡종소는 목표(한국) 달성이 아님"), ELB_CowJudge::IsTargetAchieved(Result, EELB_CowCategory::Korea));
 	}
 
-	// 한국 120, 일본 100: 차이 20 ≥ 18 → 한우.
+	// 한국 112, 일본 100: 차이 12 ≥ 11.2 → 한우.
 	{
 		FELB_CategoryScores Scores;
-		Scores.Add(EELB_CowCategory::Korea, 120.0f);
+		Scores.Add(EELB_CowCategory::Korea, 112.0f);
 		Scores.Add(EELB_CowCategory::Japan, 100.0f);
 		const FELB_JudgeResult Result = ELB_CowJudge::Judge(Scores, Thresholds);
-		TestTrue(TEXT("차이가 15% 이상이면 소"), Result.Outcome == EELB_JudgeOutcome::Cow);
-		TestTrue(TEXT("목표 한국 달성"), ELB_CowJudge::IsTargetAchieved(Result, EELB_CowCategory::Korea));
-		TestFalse(TEXT("목표 일본은 달성 못 함"), ELB_CowJudge::IsTargetAchieved(Result, EELB_CowCategory::Japan));
+		TestTrue(TEXT("차이가 10% 이상이면 소"), Result.Outcome == EELB_JudgeOutcome::Cow);
 	}
 
 	// 소력이 200 미만이면 점수가 비슷해도 반인반소.
@@ -150,15 +153,13 @@ bool FELB_CowJudgeHybridGoldenTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("소력 부족이면 잡종소 아님"), ELB_CowJudge::Judge(Scores, Thresholds).Outcome == EELB_JudgeOutcome::HalfCow);
 	}
 
-	// 황금소: 소띠 + 목표 한국이 1위 + 9끼 모두 즉시. 잡종소 조건보다 우선한다.
+	// 황금소: 소띠 + 9끼 모두 즉시 + 순도 35% 이상(여기서는 약 52%). 잡종소 조건보다 우선한다.
 	FELB_GoldenCheck Golden;
 	Golden.bOxYear = true;
-	Golden.TargetCategory = EELB_CowCategory::Korea;
 	Golden.bAllMealsImmediate = true;
 	{
 		const FELB_JudgeResult Result = ELB_CowJudge::Judge(CloseScores, Thresholds, Golden);
 		TestTrue(TEXT("조건을 모두 채우면 황금소(잡종소보다 우선)"), Result.Outcome == EELB_JudgeOutcome::Golden);
-		TestTrue(TEXT("황금소는 목표 달성"), ELB_CowJudge::IsTargetAchieved(Result, EELB_CowCategory::Korea));
 	}
 
 	FELB_GoldenCheck NotOx = Golden;
@@ -169,9 +170,17 @@ bool FELB_CowJudgeHybridGoldenTest::RunTest(const FString& Parameters)
 	NotImmediate.bAllMealsImmediate = false;
 	TestTrue(TEXT("한 끼라도 즉시가 아니면 황금소 아님"), ELB_CowJudge::Judge(CloseScores, Thresholds, NotImmediate).Outcome == EELB_JudgeOutcome::Hybrid);
 
-	FELB_GoldenCheck OtherTarget = Golden;
-	OtherTarget.TargetCategory = EELB_CowCategory::Japan;
-	TestTrue(TEXT("목표가 1위가 아니면 황금소 아님"), ELB_CowJudge::Judge(CloseScores, Thresholds, OtherTarget).Outcome == EELB_JudgeOutcome::Hybrid);
+	// 순도 경계: 35%면 황금소, 34%면 아니다(소력 300).
+	for (const float TopShare : { 35.0f, 34.0f })
+	{
+		FELB_CategoryScores Scores;
+		Scores.Add(EELB_CowCategory::Korea, TopShare * 3.0f);
+		Scores.Add(EELB_CowCategory::Japan, 22.0f * 3.0f);
+		Scores.Add(EELB_CowCategory::USA, 22.0f * 3.0f);
+		Scores.Add(EELB_CowCategory::UK, (56.0f - TopShare) * 3.0f);
+		const bool bGolden = ELB_CowJudge::Judge(Scores, Thresholds, Golden).Outcome == EELB_JudgeOutcome::Golden;
+		TestEqual(*FString::Printf(TEXT("순도 %.0f%% 황금소 여부"), TopShare), bGolden, TopShare >= 35.0f);
+	}
 
 	{
 		FELB_CategoryScores LowScores;
@@ -201,6 +210,107 @@ bool FELB_CowJudgeCowPartStageTest::RunTest(const FString& Parameters)
 	Scores.Add(EELB_CowCategory::Korea, 30.0f);
 	Scores.Add(EELB_CowCategory::Dairy, 12.5f);
 	TestEqual(TEXT("소력은 계열 점수 합"), ELB_CowJudge::GetCowPower(Scores), 42.5f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FELB_CowPartGrowAfterLyingTest, "EatLyingBeingCow.CowJudge.CowPartGrowAfterLying",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+// 침대·소파 클릭 직후 걸어가는 동안에는 부위가 돋아나지 않고 실제로 누운 뒤에 발현하며, 버팀 끼니도 다음 누움까지 보류되는지 확인한다.
+bool FELB_CowPartGrowAfterLyingTest::RunTest(const FString& Parameters)
+{
+	UClass* TableBPClass = LoadClass<AELB_DiningTable>(nullptr, TEXT("/Game/Blueprints/BP_Table.BP_Table_C"));
+	UClass* GameModeBPClass = LoadClass<AELB_GameMode>(nullptr, TEXT("/Game/Blueprints/BP_ELB_GameMode.BP_ELB_GameMode_C"));
+	if (!TestNotNull(TEXT("BP_Table 로드"), TableBPClass) || !TestNotNull(TEXT("BP_ELB_GameMode 로드"), GameModeBPClass) || GEngine == nullptr)
+	{
+		return false;
+	}
+
+	auto RunInTempWorld = [&](TFunctionRef<void(AELB_GameMode&, AELB_DiningTable&)> Body)
+	{
+		UWorld* TestWorld = UWorld::CreateWorld(EWorldType::Game, false, MakeUniqueObjectName(GetTransientPackage(), UWorld::StaticClass(), TEXT("ELBCowPartTimingWorld")));
+		FWorldContext& WorldContext = GEngine->CreateNewWorldContext(EWorldType::Game);
+		WorldContext.SetCurrentWorld(TestWorld);
+		ON_SCOPE_EXIT
+		{
+			if (TestWorld->HasBegunPlay())
+			{
+				TestWorld->EndPlay(EEndPlayReason::Quit);
+			}
+			GEngine->DestroyWorldContext(TestWorld);
+			TestWorld->DestroyWorld(false);
+		};
+
+		AELB_DiningTable* Table = TestWorld->SpawnActor<AELB_DiningTable>(TableBPClass);
+		AELB_GameMode* GameMode = TestWorld->SpawnActor<AELB_GameMode>(GameModeBPClass);
+		TestWorld->InitializeActorsForPlay(FURL());
+		if (AWorldSettings* WorldSettings = TestWorld->GetWorldSettings())
+		{
+			WorldSettings->NotifyBeginPlay();
+		}
+
+		if (TestNotNull(TEXT("임시 월드 식탁 스폰"), Table) && TestNotNull(TEXT("임시 월드 게임 모드 스폰"), GameMode))
+		{
+			Body(*GameMode, *Table);
+		}
+	};
+
+	FELB_PlayerProfile Profile;
+	Profile.BirthYear = 1995;
+	Profile.BirthMonth = 6;
+	Profile.BirthDay = 15;
+	Profile.YearBasis = EELB_ZodiacYearBasis::SolarYear;
+	Profile.Gender = EELB_Gender::Female;
+
+	// 1) 일반 눕기: 클릭 직후·걸어가는 동안에는 0단계 유지 → NotifyPlayerLaidDown 뒤 0.3초 경과 시 1단계 발현.
+	RunInTempWorld([&](AELB_GameMode& GameMode, AELB_DiningTable& Table)
+	{
+		TestTrue(TEXT("판 시작 성공"), GameMode.StartRun(Profile));
+		TestTrue(TEXT("1번 음식 먹기"), GameMode.TryEatFood(Table, 0));
+		TestTrue(TEXT("2번 음식 먹기"), GameMode.TryEatFood(Table, 1));
+		TestTrue(TEXT("즉시 눕기 확정(배율 x2.0, 소력 40 이상)"), GameMode.TryLieDown());
+
+		TestEqual(TEXT("가구 클릭 직후에는 부위 단계 0"), GameMode.GetCowPartStage(), 0);
+		TestEqual(TEXT("가구 클릭 직후 HUD 부위 단계도 0"), GameMode.GetMealHudState().CowPartStage, 0);
+
+		GameMode.Tick(0.6f);
+		GameMode.Tick(0.6f);
+		TestEqual(TEXT("가구로 걸어가는 동안(1.2초) 부위 단계 0 유지"), GameMode.GetCowPartStage(), 0);
+
+		GameMode.NotifyPlayerLaidDown();
+		GameMode.Tick(0.1f);
+		TestEqual(TEXT("누운 직후 0.1초에는 아직 0단계"), GameMode.GetCowPartStage(), 0);
+
+		GameMode.Tick(0.25f);
+		TestEqual(TEXT("누운 뒤 0.3초 경과 시 귀(1단계) 발현"), GameMode.GetCowPartStage(), 1);
+		TestEqual(TEXT("HUD 부위 단계도 1단계로 갱신"), GameMode.GetMealHudState().CowPartStage, 1);
+	});
+
+	// 2) 버팀 끼니 보류: 7끼 연속 버팀(최소 소력 42 >= 40) 동안에는 0단계 유지 → 8번째 끼니에 실제로 누운 뒤 발현.
+	RunInTempWorld([&](AELB_GameMode& GameMode, AELB_DiningTable& Table)
+	{
+		TestTrue(TEXT("버팀 검증 판 시작"), GameMode.StartRun(Profile));
+		for (int32 Meal = 0; Meal < 7; ++Meal)
+		{
+			TestTrue(TEXT("버팀 끼니 1번 음식 먹기"), GameMode.TryEatFood(Table, 0));
+			TestTrue(TEXT("버팀 끼니 2번 음식 먹기"), GameMode.TryEatFood(Table, 1));
+			GameMode.Tick(10.5f);
+		}
+
+		TestEqual(TEXT("7끼 연속 버팀(소력 40 초과) 후에도 눕기 전에는 0단계 유지"), GameMode.GetCowPartStage(), 0);
+
+		TestTrue(TEXT("8끼 1번 음식 먹기"), GameMode.TryEatFood(Table, 0));
+		TestTrue(TEXT("8끼 2번 음식 먹기"), GameMode.TryEatFood(Table, 1));
+		TestTrue(TEXT("8끼 눕기 확정"), GameMode.TryLieDown());
+
+		GameMode.Tick(0.5f);
+		TestEqual(TEXT("8끼 가구로 걸어가는 동안에도 0단계 유지"), GameMode.GetCowPartStage(), 0);
+
+		GameMode.NotifyPlayerLaidDown();
+		GameMode.Tick(0.35f);
+		TestTrue(TEXT("8끼 실제로 누운 뒤에 보류됐던 소 부위 발현"), GameMode.GetCowPartStage() >= 1);
+	});
+
 	return true;
 }
 

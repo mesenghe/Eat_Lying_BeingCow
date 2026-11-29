@@ -24,35 +24,49 @@ void UELB_ProfileWidget::BuildContent(UVerticalBox& Content)
 	}
 
 	const FDateTime Today = FDateTime::Today();
-	AddText(Content, UIText(TEXT("Profile_Title")), 44, true);
+	AddText(Content, UIText(TEXT("Profile_Title")), ELB_UITheme::ScreenTitleSize, true);
 
-	AddText(Content, UIText(TEXT("Profile_BirthDate")), 24);
-	UHorizontalBox* DateRow = AddRow(Content);
+	UVerticalBox* FormBox = AddSectionCard(Content, 520.0f);
+
+	UTextBlock* DateLabel = AddText(*FormBox, UIText(TEXT("Profile_BirthDate")), ELB_UITheme::BodySize, true);
+	DateLabel->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetInkSecondary()));
+	UHorizontalBox* DateRow = AddRow(*FormBox);
 	YearBox = AddNumberBox(*DateRow, MinBirthYear, Today.GetYear(), Profile.BirthYear, GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleYearChanged));
-	AddText(*DateRow, UIText(TEXT("Profile_Year")), 22);
+	AddText(*DateRow, UIText(TEXT("Profile_Year")), ELB_UITheme::BodySize);
 	MonthBox = AddNumberBox(*DateRow, 1, 12, Profile.BirthMonth, GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleMonthChanged));
-	AddText(*DateRow, UIText(TEXT("Profile_Month")), 22);
+	AddText(*DateRow, UIText(TEXT("Profile_Month")), ELB_UITheme::BodySize);
 	DayBox = AddNumberBox(*DateRow, 1, 31, Profile.BirthDay, GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleDayChanged));
-	AddText(*DateRow, UIText(TEXT("Profile_Day")), 22);
+	AddText(*DateRow, UIText(TEXT("Profile_Day")), ELB_UITheme::BodySize);
 
-	AddText(Content, UIText(TEXT("Profile_Gender")), 24);
-	UHorizontalBox* GenderRow = AddRow(Content);
-	FemaleButton = AddButton(*GenderRow, UIText(TEXT("Gender_Female")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleFemale), 22);
-	MaleButton = AddButton(*GenderRow, UIText(TEXT("Gender_Male")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleMale), 22);
+	UTextBlock* GenderLabel = AddText(*FormBox, UIText(TEXT("Profile_Gender")), ELB_UITheme::BodySize, true);
+	GenderLabel->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetInkSecondary()));
+	UHorizontalBox* GenderRow = AddRow(*FormBox);
+	FemaleButton = AddButton(*GenderRow, UIText(TEXT("Gender_Female")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleFemale),
+		ELB_UITheme::ButtonTextSize, EELB_ButtonTone::Secondary, 184.0f);
+	MaleButton = AddButton(*GenderRow, UIText(TEXT("Gender_Male")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleMale),
+		ELB_UITheme::ButtonTextSize, EELB_ButtonTone::Secondary, 184.0f);
 
-	AddText(Content, UIText(TEXT("Profile_YearBasis")), 24);
-	UHorizontalBox* BasisRow = AddRow(Content);
-	SolarButton = AddButton(*BasisRow, UIText(TEXT("Basis_Solar")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleSolarBasis), 22);
-	LunarButton = AddButton(*BasisRow, UIText(TEXT("Basis_Lunar")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleLunarBasis), 22);
+	UTextBlock* BasisLabel = AddText(*FormBox, UIText(TEXT("Profile_YearBasis")), ELB_UITheme::BodySize, true);
+	BasisLabel->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetInkSecondary()));
+	UHorizontalBox* BasisRow = AddRow(*FormBox);
+	SolarButton = AddButton(*BasisRow, UIText(TEXT("Basis_Solar")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleSolarBasis),
+		ELB_UITheme::ButtonTextSize, EELB_ButtonTone::Secondary, 184.0f);
+	LunarButton = AddButton(*BasisRow, UIText(TEXT("Basis_Lunar")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleLunarBasis),
+		ELB_UITheme::ButtonTextSize, EELB_ButtonTone::Secondary, 184.0f);
 
-	ErrorText = AddText(Content, UIText(TEXT("Profile_InvalidDate")), 22);
-	ErrorText->SetColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.35f, 0.3f)));
-	AddText(Content, UIText(TEXT("Profile_PrivacyNotice")), 18);
+	ErrorText = AddText(Content, UIText(TEXT("Profile_InvalidDate")), ELB_UITheme::CaptionSize, true, 540.0f);
+	ErrorText->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetInkError()));
+
+	UTextBlock* PrivacyText = AddText(Content, UIText(TEXT("Profile_PrivacyNotice")), ELB_UITheme::CaptionSize, false, 560.0f);
+	PrivacyText->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetInkSecondary()));
 
 	UHorizontalBox* ButtonRow = AddRow(Content);
-	AddButton(*ButtonRow, UIText(TEXT("Common_Back")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleBack));
-	AddButton(*ButtonRow, UIText(TEXT("Profile_Random")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleRandom));
-	NextButton = AddButton(*ButtonRow, UIText(TEXT("Common_Next")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleNext));
+	AddButton(*ButtonRow, UIText(TEXT("Common_Back")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleBack),
+		ELB_UITheme::ButtonTextSize, EELB_ButtonTone::Secondary, 148.0f);
+	AddButton(*ButtonRow, UIText(TEXT("Profile_Random")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleRandom),
+		ELB_UITheme::ButtonTextSize, EELB_ButtonTone::Secondary, 148.0f);
+	NextButton = AddButton(*ButtonRow, UIText(TEXT("Common_Next")), GET_FUNCTION_NAME_CHECKED(UELB_ProfileWidget, HandleNext),
+		ELB_UITheme::ButtonTextSize, EELB_ButtonTone::Primary, 168.0f);
 
 	RefreshState();
 }
@@ -60,10 +74,11 @@ void UELB_ProfileWidget::BuildContent(UVerticalBox& Content)
 USpinBox* UELB_ProfileWidget::AddNumberBox(UPanelWidget& Parent, int32 MinValue, int32 MaxValue, int32 Value, FName HandlerName)
 {
 	USizeBox* SizeBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-	SizeBox->SetWidthOverride(MinValue >= 1000 ? 110.0f : 70.0f);
-	SizeBox->SetHeightOverride(44.0f);
+	SizeBox->SetWidthOverride(MinValue >= 1000 ? 118.0f : 78.0f);
+	SizeBox->SetHeightOverride(46.0f);
 
 	USpinBox* SpinBox = WidgetTree->ConstructWidget<USpinBox>(USpinBox::StaticClass());
+	SpinBox->SetWidgetStyle(ELB_UITheme::GetSpinBoxStyle());
 	SpinBox->SetMinValue(MinValue);
 	SpinBox->SetMaxValue(MaxValue);
 	SpinBox->SetMinSliderValue(MinValue);
@@ -73,10 +88,11 @@ USpinBox* UELB_ProfileWidget::AddNumberBox(UPanelWidget& Parent, int32 MinValue,
 	SpinBox->SetMinFractionalDigits(0);
 	SpinBox->SetMaxFractionalDigits(0);
 	SpinBox->SetValue(FMath::Clamp(Value, MinValue, MaxValue));
-	SpinBox->SetForegroundColor(FSlateColor(FLinearColor::Black));
+	SpinBox->SetJustification(ETextJustify::Center);
+	SpinBox->SetForegroundColor(FSlateColor(ELB_UITheme::GetInkPrimary()));
 	if (const AELB_HUD* Hud = GetHud())
 	{
-		SpinBox->SetFont(Hud->GetFont(24, true));
+		SpinBox->SetFont(Hud->GetFont(ELB_UITheme::ButtonTextSize, true));
 	}
 
 	FScriptDelegate Handler;
@@ -155,14 +171,12 @@ void UELB_ProfileWidget::HandleLunarBasis()
 	RefreshState();
 }
 
-// 생년월일 입력이 부담스러운 사람을 위한 무작위 입력(GDD 12번). 실제로 있는 날짜만 고른다.
 void UELB_ProfileWidget::HandleRandom()
 {
-	const int32 Year = FMath::RandRange(1950, FMath::Min(2015, FDateTime::Today().GetYear()));
-	const int32 Month = FMath::RandRange(1, 12);
-	Profile.BirthYear = Year;
-	Profile.BirthMonth = Month;
-	Profile.BirthDay = FMath::RandRange(1, FDateTime::DaysInMonth(Year, Month));
+	const int32 MaxYear = FDateTime::Today().GetYear() - 1;
+	Profile.BirthYear = FMath::RandRange(1960, FMath::Max(1960, MaxYear));
+	Profile.BirthMonth = FMath::RandRange(1, 12);
+	Profile.BirthDay = FMath::RandRange(1, FDateTime::DaysInMonth(Profile.BirthYear, Profile.BirthMonth));
 	Profile.Gender = FMath::RandBool() ? EELB_Gender::Female : EELB_Gender::Male;
 	Profile.YearBasis = FMath::RandBool() ? EELB_ZodiacYearBasis::SolarYear : EELB_ZodiacYearBasis::LunarNewYear;
 
@@ -182,11 +196,8 @@ void UELB_ProfileWidget::HandleBack()
 
 void UELB_ProfileWidget::HandleNext()
 {
-	if (!IsBirthDateValid())
-	{
-		return;
-	}
-	if (AELB_HUD* Hud = GetHud())
+	AELB_HUD* Hud = GetHud();
+	if (Hud != nullptr && IsBirthDateValid())
 	{
 		Hud->ShowFortune(Profile);
 	}

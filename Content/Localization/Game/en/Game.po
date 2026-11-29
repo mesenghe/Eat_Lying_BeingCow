@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-27 05:07\n"
-"PO-Revision-Date: 2026-11-27 05:07\n"
+"POT-Creation-Date: 2026-11-29 11:15\n"
+"PO-Revision-Date: 2026-11-29 11:15\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -734,12 +734,19 @@ msgctxt "ST_UI,Profile_YearBasis"
 msgid "Your zodiac animal year starts on"
 msgstr "Your zodiac animal year starts on"
 
+#. Key:	Result_BestPurity
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_BestPurity"
+msgid "Best purity: {0}%"
+msgstr "Best purity: {0}%"
+
 #. Key:	Result_Golden
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,Result_Golden"
-msgid "Golden cow ({0})"
-msgstr "Golden cow ({0})"
+msgid "Golden {0}"
+msgstr "Golden {0}"
 
 #. Key:	Result_HalfCow
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -759,8 +766,22 @@ msgstr "Still human"
 #. SourceLocation:	StringTables/ST_UI.csv
 #: StringTables/ST_UI.csv
 msgctxt "ST_UI,Result_Hybrid"
-msgid "Hybrid of {0} x {1}"
-msgstr "Hybrid of {0} x {1}"
+msgid "x {0} hybrid"
+msgstr "x {0} hybrid"
+
+#. Key:	Result_NewBest
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_NewBest"
+msgid "New best purity!"
+msgstr "New best purity!"
+
+#. Key:	Result_NewFound
+#. SourceLocation:	StringTables/ST_UI.csv
+#: StringTables/ST_UI.csv
+msgctxt "ST_UI,Result_NewFound"
+msgid "New discovery!"
+msgstr "New discovery!"
 
 #. Key:	Result_PlayAgain
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -775,27 +796,6 @@ msgstr "Play again"
 msgctxt "ST_UI,Result_Purity"
 msgid "Cow purity: {0}%"
 msgstr "Cow purity: {0}%"
-
-#. Key:	Result_Target
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Result_Target"
-msgid "Goal: {0}"
-msgstr "Goal: {0}"
-
-#. Key:	Result_TargetAchieved
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Result_TargetAchieved"
-msgid "Goal achieved!"
-msgstr "Goal achieved!"
-
-#. Key:	Result_TargetMissed
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Result_TargetMissed"
-msgid "Not quite your goal."
-msgstr "Not quite your goal."
 
 #. Key:	Result_Title
 #. SourceLocation:	StringTables/ST_UI.csv
@@ -845,20 +845,6 @@ msgstr "Cylinder"
 msgctxt "ST_UI,Shape_Sphere"
 msgid "Ball"
 msgstr "Ball"
-
-#. Key:	Target_Hint
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Target_Hint"
-msgid "Eat that country's food and lie down right after eating."
-msgstr "Eat that country's food and lie down right after eating."
-
-#. Key:	Target_Title
-#. SourceLocation:	StringTables/ST_UI.csv
-#: StringTables/ST_UI.csv
-msgctxt "ST_UI,Target_Title"
-msgid "Which cow do you want to become?"
-msgstr "Which cow do you want to become?"
 
 #. Key:	Title_CowDex
 #. SourceLocation:	StringTables/ST_UI.csv

@@ -8,9 +8,6 @@
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "ELB_HUD.h"
-#include "Internationalization/StringTable.h"
-#include "Internationalization/StringTableCore.h"
-#include "Internationalization/StringTableRegistry.h"
 
 namespace
 {
@@ -25,17 +22,17 @@ namespace
 	{
 		if (Multiplier >= 2.0f)
 		{
-			return FLinearColor(0.3f, 0.9f, 0.35f);
+			return FLinearColor(0.32f, 0.92f, 0.40f);
 		}
 		if (Multiplier >= 1.5f)
 		{
-			return FLinearColor(1.0f, 0.85f, 0.2f);
+			return FLinearColor(1.0f, 0.84f, 0.22f);
 		}
 		if (Multiplier >= 1.0f)
 		{
-			return FLinearColor(1.0f, 0.5f, 0.15f);
+			return FLinearColor(1.0f, 0.52f, 0.18f);
 		}
-		return FLinearColor(0.9f, 0.2f, 0.2f);
+		return FLinearColor(0.92f, 0.24f, 0.22f);
 	}
 
 	FText FormatMultiplier(float Multiplier)
@@ -49,31 +46,29 @@ namespace
 
 void UELB_MealHudWidget::BuildContent(UVerticalBox& Content)
 {
-	MealText = AddText(Content, FText::GetEmpty(), 26, true);
-	StatusText = AddText(Content, FText::GetEmpty(), 22);
+	MealText = AddText(Content, FText::GetEmpty(), ELB_UITheme::EmphasisSize, true);
+	MealText->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetOverlayTitleColor()));
+
+	StatusText = AddText(Content, FText::GetEmpty(), 18, true);
 
 	USizeBox* GaugeBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-	GaugeBox->SetWidthOverride(360.0f);
-	GaugeBox->SetHeightOverride(14.0f);
+	GaugeBox->SetHeightOverride(13.0f);
 	Gauge = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass());
+	Gauge->SetWidgetStyle(ELB_UITheme::GetGaugeStyle());
 	GaugeBox->SetContent(Gauge);
 	if (UVerticalBoxSlot* GaugeSlot = Cast<UVerticalBoxSlot>(Content.AddChild(GaugeBox)))
 	{
 		GaugeSlot->SetPadding(FMargin(0.0f, 4.0f));
+		GaugeSlot->SetHorizontalAlignment(HAlign_Fill);
 	}
 
 	for (int32 Index = 0; Index < MaxFoodLines; ++Index)
 	{
-		FoodTexts.Add(AddText(Content, FText::GetEmpty(), 22));
+		FoodTexts.Add(AddText(Content, FText::GetEmpty(), 19, false));
 	}
-	PartsText = AddText(Content, FText::GetEmpty(), 20);
-}
 
-FText UELB_MealHudWidget::GetShapeText(const FString& ShapeName)
-{
-	const FString Key = TEXT("Shape_") + ShapeName;
-	const FStringTableConstPtr Table = FStringTableRegistry::Get().FindStringTable(TEXT("ST_UI"));
-	return Table.IsValid() && Table->FindEntry(Key).IsValid() ? FText::FromStringTable(TEXT("ST_UI"), Key) : FText::FromString(ShapeName);
+	PartsText = AddText(Content, FText::GetEmpty(), 18, true);
+	PartsText->SetColorAndOpacity(FSlateColor(ELB_UITheme::GetOverlayAccentColor()));
 }
 
 void UELB_MealHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
@@ -119,7 +114,7 @@ void UELB_MealHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
 		break;
 	}
 
-	// 게이지는 식후 단계에만 보인다. 남은 시간만큼 차 있고, 색은 지금 누우면 받는 배율 구간이다.
+	// 식후에만 게이지를 표시한다. 카드 너비는 문구와 게이지 표시 여부에 관계없이 일정하다.
 	const bool bShowGauge = State.Phase == EPhase::AfterMeal;
 	Gauge->GetParent()->SetVisibility(bShowGauge ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	if (bShowGauge)
@@ -135,8 +130,8 @@ void UELB_MealHudWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTi
 		if (bHasFood)
 		{
 			const FELB_MealHudState::FFood& Food = State.Foods[Index];
-			FoodTexts[Index]->SetText(FText::Format(UIText(Food.bEaten ? TEXT("Hud_FoodEaten") : TEXT("Hud_Food")), GetShapeText(Food.ShapeName), Food.Name));
-			FoodTexts[Index]->SetColorAndOpacity(FSlateColor(Food.bEaten ? FLinearColor(0.55f, 0.55f, 0.55f) : FLinearColor::White));
+			FoodTexts[Index]->SetText(FText::Format(UIText(Food.bEaten ? TEXT("Hud_FoodEaten") : TEXT("Hud_Food")), FText::AsNumber(Food.SlotNumber), Food.Name));
+			FoodTexts[Index]->SetColorAndOpacity(FSlateColor(Food.bEaten ? ELB_UITheme::GetOverlayMutedColor() : ELB_UITheme::GetOverlayTextColor()));
 		}
 	}
 

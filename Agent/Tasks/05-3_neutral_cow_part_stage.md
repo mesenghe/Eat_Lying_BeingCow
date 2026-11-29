@@ -27,7 +27,7 @@
 - `ELB_CowJudge`: 소력 합계 `GetCowPower`, 부위 단계 `GetCowPartStage`(기준값 중 소력 이하인 개수)
 - `ELB_GameMode`
   - `Cow Parts` 항목에 `Cow Part Thresholds`(40, 80, 120, 160)
-  - 끼니 점수가 쌓일 때마다 단계를 다시 계산하고, 새로 돋아난 부위마다 이벤트 `On Cow Part Grown`(Part, Stage)을 부름. 한 끼니에 기준을 두 개 넘으면 두 번 불림
+  - 끼니 점수가 쌓일 때마다 단계를 다시 계산하고, 새로 돋아난 부위마다 이벤트 `On Cow Part Grown`(Part, Stage)을 부름. 한 끼니에 기준을 두 개 넘으면 두 번 불림 (참고: 07-2 보완에서 배율·점수는 가구 클릭 순간에 확정하되 `UpdateCowPartStage` 호출은 캐릭터가 가구에 실제로 누운 뒤 0.3초 후로 조정)
   - Blueprint에서 읽을 수 있는 `Get Cow Part Stage`
   - 캐릭터 Blueprint는 이번에 고치지 않았다. 부위 메시를 붙이는 task에서 `BP_ELB_PlayerCharacter`가 게임 모드의 `On Cow Part Grown`에 연결한다.
 - 화면: 끼니 정보 아래 `Cow parts: none` → `Cow parts: Ears, Tail`처럼 돋아난 부위 이름만 보임

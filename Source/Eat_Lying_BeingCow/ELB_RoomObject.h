@@ -29,6 +29,9 @@ public:
 	// 캐릭터가 누울 때 몸 중심이 올 위치와 머리 방향(+X). 눕기 가구에서만 쓴다.
 	FTransform GetLieTransform() const;
 
+	// 가구 외형·충돌 메시 컴포넌트를 돌려준다.
+	const UStaticMeshComponent* GetMeshComponent() const { return Mesh; }
+
 private:
 	// 켜 두면 이 가구를 클릭할 때 눕기로 처리한다. 침대·소파 Blueprint의 Class Defaults에서 켠다.
 	UPROPERTY(EditDefaultsOnly, Category = "Room Object")
