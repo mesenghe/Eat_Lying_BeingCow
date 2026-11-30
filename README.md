@@ -5,6 +5,7 @@
 A short, comedic low-poly simulation based on an old Korean saying. Spend three days in a tiny studio apartment, eat food from around the world, and flop onto the bed or sofa. What you eat and how fast you lie down decide what you become on the third night.
 
 Made for **Game Off 2026** with Unreal Engine 5.8 (C++).
+https://mesenghe.itch.io/eat-lying-being-cow
 
 ## How to play
 
